@@ -1,0 +1,71 @@
+// 1. BẢNG SỰ KIỆN TRUNG TÂM
+Table Fact_Startup {
+  startup_id int [note: "Khóa định danh (Degenerate Key)"]
+  time_key int [note: "FK -> Dim_Time"]
+  industry_key int [note: "FK -> Dim_Industry"]
+  funding_key int [note: "FK -> Dim_Funding"]
+  founder_key int [note: "FK -> Dim_Founder"]
+  execution_key int [note: "FK -> Dim_Execution"]
+  outcome_key int [note: "FK -> Dim_Outcome"]
+  
+  total_raised_usd float
+  monthly_burn_rate float
+  runway_months float
+  n_cofounders int
+  pivots int
+  years_to_outcome float
+  product_market_fit_score float
+  unit_economics_score float
+  marketing_effectiveness float
+  cofounder_conflict float
+  team_completeness float
+  failed int [note: "Additive Count Flag"]
+  survived_5y int [note: "Additive Count Flag"]
+}
+
+// 2. CÁC BẢNG CHIỀU (DIMENSION TABLES)
+Table Dim_Time {
+  time_key int [pk]
+  founding_year int
+  outcome_year int
+}
+
+Table Dim_Industry {
+  industry_key int [pk]
+  industry varchar
+}
+
+Table Dim_Funding {
+  funding_key int [pk]
+  funding_path varchar
+}
+
+Table Dim_Founder {
+  founder_key int [pk]
+  founder_prior_exits int
+  prior_failures int
+  domain_experience_years float
+  technical_cofounder int
+  age_of_founder int
+}
+
+Table Dim_Execution {
+  execution_key int [pk]
+  did_customer_validation int
+  premature_scaling int
+}
+
+Table Dim_Outcome {
+  outcome_key int [pk]
+  outcome varchar
+  failure_reason varchar
+}
+
+// 3. THIẾT LẬP MỐI QUAN HỆ CHÍNH XÁC (1-Hop Join)
+// Cú pháp `<` biểu thị quan hệ One-to-Many (1-N) từ Khóa chính (Dim) tới Khóa ngoại (Fact)
+Ref: Dim_Time.time_key < Fact_Startup.time_key
+Ref: Dim_Industry.industry_key < Fact_Startup.industry_key
+Ref: Dim_Funding.funding_key < Fact_Startup.funding_key
+Ref: Dim_Founder.founder_key < Fact_Startup.founder_key
+Ref: Dim_Execution.execution_key < Fact_Startup.execution_key
+Ref: Dim_Outcome.outcome_key < Fact_Startup.outcome_key
