@@ -107,7 +107,7 @@ Lược đồ được chia thành 6 chiều bao quanh `Fact_Startup` nhằm gi�
 
 | STT | Thuộc tính gốc (`data_dictionary_startup.csv`) | Vị trí phân bổ trong DW | Loại thuộc tính / Kiểu DL | Lý do phân bổ theo Nguyên tắc Kimball |
 | :---: | :--- | :--- | :---: | :--- |
-| **1** | `startup_id` [cite: 48] | `Fact_Startup.startup_id` [cite: 32] | Degenerate Key (`INT`) [cite: 32] | Khóa định danh gốc của từng startup, giữ dưới dạng Khóa thoái hóa ngay tại Fact để xác định mức hạt dữ liệu (`Grain = 1 dòng/1 Startup`) mà không cần bảng Dim phụ [cite: 30, 32]. |
+| **1** | `startup_id` [cite: 48] | `Fact_Startup.startup_id` [cite: 32] | Degenerate Key (`VARCHAR(50)`) [cite: 32] | Khóa định danh gốc dạng chuỗi (STP000000,...), giữ dưới dạng Khóa thoái hóa ngay tại Fact để xác định mức hạt dữ liệu (`Grain = 1 dòng/1 Startup`) mà không cần bảng Dim phụ [cite: 30, 32]. |
 | **2** | `industry` [cite: 48] | `Dim_Industry.industry` [cite: 35] | Attribute (`NVARCHAR`) [cite: 35] | Thuộc tính văn bản mô tả 11 ngành nghề [cite: 48], dùng để cắt lát (`Slice`) và so sánh Định mức Ngành (Industry Benchmark) [cite: 35, 38]. |
 | **3** | `founding_year` [cite: 48] | `Dim_Time.founding_year` [cite: 34] | Attribute (`INT`) [cite: 34] | Năm thành lập (2008–2021) [cite: 48], đưa vào `Dim_Time` để dựng phân cấp thời gian, hỗ trợ các hàm MDX `YTD()`, `ParallelPeriod()` [cite: 34, 39]. |
 | **4** | `macro_climate` [cite: 48] | *Pipeline Data Mining* | Feature (`Float`) | Điểm bối cảnh vĩ mô tĩnh lúc khởi nghiệp [cite: 48]. Giữ lại ở Staging để huấn luyện Machine Learning, không đưa vào DW để tránh làm phình bảng Fact. |
@@ -142,31 +142,31 @@ Lược đồ được chia thành 6 chiều bao quanh `Fact_Startup` nhằm gi�
 
 ## PHẦN 3: PHÂN TÍCH CHI TIẾT TỪNG NHÓM THUỘC TÍNH `INT` TRONG BẢNG FACT
 
-Các thuộc tính có kiểu dữ liệu **`INT`** trong bảng **`Fact_Startup`** hiện tại **HOÀN TOÀN ĐÚNG VÀ CHUẨN MỰC** theo thiết kế Kho dữ liệu Kimball [cite: 31, 65, 66]. Chúng được chia làm 3 nhóm chức năng kỹ thuật rõ ràng [cite: 31, 32]:
+Các thuộc tính khóa và độ đo rời rạc trong bảng **`Fact_Startup`** hiện tại **HOÀN TOÀN ĐÚNG VÀ CHUẨN MỰC** theo thiết kế Kho dữ liệu Kimball [cite: 31, 65, 66]. Chúng được chia làm 3 nhóm chức năng kỹ thuật rõ ràng [cite: 31, 32]:
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                          3 NHÓM THUỘC TÍNH INT TRONG FACT_STARTUP                      │
+│                        3 NHÓM THUỘC TÍNH KHÓA & ĐỘ ĐO RỜI RẠC                          │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
-│  1. SURROGATE FOREIGN KEYS & DEGENERATE KEY                                            │
-│     - startup_id (Degenerate Key xác định Grain 1 dòng / 1 Startup)                    │
-│     - time_key, industry_key, funding_key, founder_key, execution_key, outcome_key (7 FKs)│
+│  1. SURROGATE FOREIGN KEYS (INT) & DEGENERATE KEY (VARCHAR)                            │
+│     - startup_id (Degenerate Key kiểu VARCHAR(50) xác định Grain 1 dòng / 1 Startup)   │
+│     - time_key, industry_key, funding_key, founder_key, execution_key, outcome_key (6 FKs INT)│
 ├────────────────────────────────────────────────────────────────────────────────────────┤
-│  2. NUMERIC DISCRETE MEASURES                                                          │
+│  2. NUMERIC DISCRETE MEASURES (INT)                                                    │
 │     - n_cofounders (Số lượng Co-founders - Độ đo đếm số học)                           │
 │     - pivots (Số lần chuyển hướng mô hình - Độ đo tần suất)                            │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
-│  3. ADDITIVE COUNT FLAGS (FACT FLAGS)                                                  │
+│  3. ADDITIVE COUNT FLAGS (INT)                                                         │
 │     - failed (Cờ đếm nhị phân 1/0 đếm tổng số vụ thất bại)                             │
 │     - survived_5y (Cờ đếm nhị phân 1/0 đếm tổng số vụ sống sót > 5 năm)                 │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### 3.1. Nhóm 1: Khóa ngoại Thay thế & Khóa thoái hóa (`Surrogate Foreign Keys & Degenerate Key`)
-* **Danh sách cột:** `startup_id`, `time_key`, `industry_key`, `funding_key`, `founder_key`, `execution_key`, `outcome_key` [cite: 31, 32].
+* **Danh sách cột:** `startup_id` (VARCHAR(50)), `time_key`, `industry_key`, `funding_key`, `founder_key`, `execution_key`, `outcome_key` (6 FKs INT) [cite: 31, 32].
 * **Lý do Kỹ thuật Chuẩn mực:**
   * Theo chuẩn Kimball, tất cả các **Khóa ngoại (Foreign Keys - FKs)** liên kết từ Bảng Fact sang các Bảng Chiều **bắt buộc phải là kiểu số nguyên `INT`** (Surrogate Keys) [cite: 66, 85]. Sử dụng `INT` giúp giảm kích thước Bảng Fact, tối ưu bộ nhớ RAM cho SSAS Cube Engine và đẩy tốc độ phép Nối (1-Hop Join) đạt mức tối đa [cite: 42, 66].
-  * `startup_id` đóng vai trò là **Khóa thoái hóa (Degenerate Key)** kiểu `INT` [cite: 31, 32]. Khóa này xác định hạt dữ liệu duy nhất (`Grain = 1 dòng / 1 Startup`) mà không cần tạo một bảng Dim_Startup thừa thãi, hoàn toàn tuân thủ lý thuyết Kho dữ liệu [cite: 30, 32, 73].
+  * `startup_id` đóng vai trò là **Khóa thoái hóa (Degenerate Key)** kiểu `VARCHAR(50)` (chuỗi mã định danh từ dataset: `STP000000`, `STP000001`,...). Khóa này xác định hạt dữ liệu duy nhất (`Grain = 1 dòng / 1 Startup`) mà không cần tạo một bảng Dim_Startup thừa thãi, hoàn toàn tuân thủ lý thuyết Kho dữ liệu [cite: 30, 32, 73].
 
 ---
 

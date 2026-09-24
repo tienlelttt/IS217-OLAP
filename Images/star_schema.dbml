@@ -1,6 +1,6 @@
 // 1. BẢNG SỰ KIỆN TRUNG TÂM
 Table Fact_Startup {
-  startup_id int [note: "Khóa định danh (Degenerate Key)"]
+  startup_id varchar [note: "Khóa định danh (Degenerate Key)"]
   time_key int [note: "FK -> Dim_Time"]
   industry_key int [note: "FK -> Dim_Industry"]
   funding_key int [note: "FK -> Dim_Funding"]

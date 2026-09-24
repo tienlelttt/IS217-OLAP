@@ -124,7 +124,7 @@ Lược đồ được thiết kế dạng **Star Schema thuần túy** với tr
 
 ### 1. Phân loại thành phần trong Bảng Fact
 
-* **7 Khóa ngoại (Surrogate Foreign Keys - FK):** `startup_id`, `time_key`, `industry_key`, `funding_key`, `founder_key`, `execution_key`, `outcome_key` [cite: 14].
+* **Khóa liên kết & Khóa thoái hóa:** 1 Khóa thoái hóa `startup_id` (`VARCHAR(50)`, Degenerate Key) và 6 Khóa ngoại (`INT` FKs: `time_key`, `industry_key`, `funding_key`, `founder_key`, `execution_key`, `outcome_key`) [cite: 14].
 * **11 Độ đo định lượng (Numeric Measures):**
   * *Tài chính & Quy mô:* `total_raised_usd`, `monthly_burn_rate`, `runway_months`, `n_cofounders`, `pivots`, `years_to_outcome` [cite: 14].
   * *Chẩn đoán & Thang điểm (0–10):* `product_market_fit_score`, `unit_economics_score`, `marketing_effectiveness`, `cofounder_conflict`, `team_completeness` [cite: 14].
@@ -136,7 +136,7 @@ Lược đồ được thiết kế dạng **Star Schema thuần túy** với tr
 
 | STT | Tên thuộc tính | Kiểu dữ liệu | Loại khóa | NULL / Default | Ý nghĩa nghiệp vụ & Quy tắc ETL |
 | :---: | :--- | :---: | :---: | :---: | :--- |
-| **1** | `startup_id` | `INT` | FK (Degenerate) | `NOT NULL` | Khóa định danh khóa thay thế cho từng Startup cụ thể [cite: 14]. |
+| **1** | `startup_id` | `VARCHAR(50)` | FK (Degenerate) | `NOT NULL` | Khóa định danh thoái hóa cho từng Startup cụ thể (STP000000,...) [cite: 14]. |
 | **2** | `time_key` | `INT` | FK | `NOT NULL` | Liên kết đến `Dim_Time` chứa mốc Năm thành lập & Năm kết thúc [cite: 14]. |
 | **3** | `industry_key` | `INT` | FK | `NOT NULL` | Liên kết đến `Dim_Industry` phân loại Ngành nghề [cite: 14]. |
 | **4** | `funding_key` | `INT` | FK | `NOT NULL` | Liên kết đến `Dim_Funding` phân loại Hình thức nguồn vốn [cite: 14]. |

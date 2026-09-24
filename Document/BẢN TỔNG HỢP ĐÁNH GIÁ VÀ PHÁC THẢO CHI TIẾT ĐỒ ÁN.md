@@ -25,7 +25,7 @@
 Sử dụng **Lược đồ Hình sao (Star Schema)** thuần túy với trung tâm là `Fact_Startup` kết nối trực tiếp với 6 bảng chiều (`Dim_Time`, `Dim_Industry`, `Dim_Funding`, `Dim_Founder`, `Dim_Execution`, `Dim_Outcome`). Giữ cấu trúc 1-hop join để tối ưu hiệu năng truy vấn và giúp người dùng kéo thả mượt mà trên SSAS Cube, Power BI và Excel.
 
 #### 1. Bảng Sự kiện Trung tâm: `Fact_Startup`
-* **Surrogate Foreign Keys (7 FKs):** `startup_id` (Degenerate Key), `time_key`, `industry_key`, `funding_key`, `founder_key`, `execution_key`, `outcome_key`.
+* **Khóa liên kết & Khóa thoái hóa:** `startup_id` (`VARCHAR(50)`, Degenerate Key), `time_key`, `industry_key`, `funding_key`, `founder_key`, `execution_key`, `outcome_key` (6 Khóa ngoại `INT`).
 * **Measures (12 Độ đo):** `total_raised_usd`, `monthly_burn_rate`, `runway_months`, `n_cofounders`, `pivots`, `years_to_outcome`, `product_market_fit_score`, `unit_economics_score`, `marketing_effectiveness`, `cofounder_conflict`, `team_completeness`.
 * **Additive Count Flags (2 Độ đo đếm):** `failed`, `survived_5y` (Dùng để tính toán các công thức % Tỷ lệ sống sót / % Tỷ lệ thất bại).  
   *(Cột `weekly_hours` dư thừa đã được loại bỏ để tối ưu bộ nhớ).*
@@ -255,6 +255,6 @@ Xây dựng mạch kể chuyện dữ liệu (**Data Storytelling**) qua **3 t�
 | Tiêu chí | Trạng thái | Đánh giá thực tế |
 | :--- | :---: | :--- |
 | **Tính đáp ứng đề tài** | **100%** | Bao phủ đầy đủ 4 chân kiềng: Thời gian/Thị trường, Nguồn vốn, Con người, Thực thi và đo lường bằng Kết quả. |
-| **Bảng Fact gọn nhẹ** | **Tối ưu** | Chỉ chứa 7 Khóa ngoại `INT` và 12 Độ đo `Measures` tham gia tính toán. Cột không dùng (`weekly_hours`) đã loại bỏ. |
+| **Bảng Fact gọn nhẹ** | **Tối ưu** | Chứa 1 Khóa thoái hóa `VARCHAR(50)`, 6 Khóa ngoại `INT` và 11 Độ đo `Measures` + 2 Cờ đếm. Cột không dùng (`weekly_hours`) đã loại bỏ. |
 | **Bao phủ 35 Queries & 6 Reports** | **100%** | Toàn bộ các thuộc tính dùng trong 35 queries và 6 reports đều hiện diện chính xác trong Lược đồ Hình sao. |
 | **Tính toàn vẹn cho Data Mining** | **100%** | Giữ nguyên trạng thái `NULL` cho Measures trong DW, phục vụ khâu Imputation linh hoạt trong pipeline ML. |
