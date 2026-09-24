@@ -15,7 +15,7 @@
 * **Quy chuẩn kỹ thuật ETL trên SSIS:**
   * **Cấu hình Connection:** Đảm bảo **Flat File Connection Manager** đồng bộ sang **Code Page 65001 (UTF-8)**.
   * **Ép kiểu chuỗi:** Dùng **Data Conversion** chuyển đổi kiểu dữ liệu sang `DT_WSTR` (Unicode) với độ dài dư dả (ví dụ `NVARCHAR(100)` cho `industry`, `failure_reason`) để loại bỏ triệt me lỗi *"Text was truncated"*.
-  * **Thao tác dữ liệu:** Dùng **Derived Column** tính `OutcomeYear = founding_year + years_to_outcome`, **Conditional Split** phân tách nhóm startup đóng cửa vs hoạt động, và **Lookup Join** để cấp phát/ánh xạ Surrogate Keys (`INT` tự tăng).
+  * **Thao tác dữ liệu:** Dùng **Derived Column** tính `outcome_year = founding_year + years_to_outcome`, **Conditional Split** phân tách nhóm startup đóng cửa vs hoạt động, và **Lookup Join** để cấp phát/ánh xạ Surrogate Keys (`INT` tự tăng).
 
 ---
 
@@ -25,37 +25,37 @@
 Sử dụng **Lược đồ Hình sao (Star Schema)** thuần túy với trung tâm là `Fact_Startup` kết nối trực tiếp với 6 bảng chiều (`Dim_Time`, `Dim_Industry`, `Dim_Funding`, `Dim_Founder`, `Dim_Execution`, `Dim_Outcome`). Giữ cấu trúc 1-hop join để tối ưu hiệu năng truy vấn và giúp người dùng kéo thả mượt mà trên SSAS Cube, Power BI và Excel.
 
 #### 1. Bảng Sự kiện Trung tâm: `Fact_Startup`
-* **Surrogate Foreign Keys (7 FKs):** `StartupKey`, `TimeKey`, `IndustryKey`, `FundingKey`, `FounderKey`, `ExecutionKey`, `OutcomeKey`.
-* **Measures (12 Độ đo):** `TotalRaisedUSD`, `MonthlyBurnRate`, `RunwayMonths`, `NCofounders`, `Pivots`, `YearsToOutcome`, `ProductMarketFitScore`, `UnitEconomicsScore`, `MarketingEffectivenessScore`, `CofounderConflictScore`, `TeamCompletenessScore`.
-* **Additive Count Flags (2 Độ đo đếm):** `FailedCount`, `Survived5yCount` (Dùng để tính toán các công thức % Tỷ lệ sống sót / % Tỷ lệ thất bại).  
+* **Surrogate Foreign Keys (7 FKs):** `startup_id` (Degenerate Key), `time_key`, `industry_key`, `funding_key`, `founder_key`, `execution_key`, `outcome_key`.
+* **Measures (12 Độ đo):** `total_raised_usd`, `monthly_burn_rate`, `runway_months`, `n_cofounders`, `pivots`, `years_to_outcome`, `product_market_fit_score`, `unit_economics_score`, `marketing_effectiveness`, `cofounder_conflict`, `team_completeness`.
+* **Additive Count Flags (2 Độ đo đếm):** `failed`, `survived_5y` (Dùng để tính toán các công thức % Tỷ lệ sống sót / % Tỷ lệ thất bại).  
   *(Cột `weekly_hours` dư thừa đã được loại bỏ để tối ưu bộ nhớ).*
 
 #### 2. Chi tiết 6 Bảng Chiều (Dimension Tables)
-* **`Dim_Time`**: `TimeKey` (PK), `FoundingYear`, `OutcomeYear`.
-* **`Dim_Industry`**: `IndustryKey` (PK), `IndustryName`.
-* **`Dim_Funding`**: `FundingKey` (PK), `FundingPath` (`bootstrapped`, `angel`, `vc_seed`, `vc_series_a_plus`).
-* **`Dim_Founder`**: `FounderKey` (PK), `FounderPriorExits`, `PriorFailures`, `DomainExperienceYears`, `TechnicalCofounder`, `AgeOfFounder`.
-* **`Dim_Execution`**: `ExecutionKey` (PK), `DidCustomerValidation`, `PrematureScaling`.
-* **`Dim_Outcome`**: `OutcomeKey` (PK), `OutcomeStatus` (`failed`, `still_operating`, `acquired`, `ipo`), `FailureReason`.
+* **`Dim_Time`**: `time_key` (PK), `founding_year`, `outcome_year`.
+* **`Dim_Industry`**: `industry_key` (PK), `industry`.
+* **`Dim_Funding`**: `funding_key` (PK), `funding_path` (`bootstrapped`, `angel`, `vc_seed`, `vc_series_a_plus`).
+* **`Dim_Founder`**: `founder_key` (PK), `founder_prior_exits`, `prior_failures`, `domain_experience_years`, `technical_cofounder`, `age_of_founder`.
+* **`Dim_Execution`**: `execution_key` (PK), `did_customer_validation`, `premature_scaling`.
+* **`Dim_Outcome`**: `outcome_key` (PK), `outcome` (`failed`, `still_operating`, `acquired`, `ipo`), `failure_reason`.
 
 ---
 
 ### B. 15 Câu truy vấn Thao tác Thủ công trên SSAS (Manual OLAP)
-1. **Manual Q1 (Slice & Roll-up):** Xem tổng vốn gọi được (`TotalRaisedUSD`) và burn rate trung bình theo ngành nghề (`Dim_Industry`).
+1. **Manual Q1 (Slice & Roll-up):** Xem tổng vốn gọi được (`total_raised_usd`) và burn rate trung bình theo ngành nghề (`Dim_Industry`).
 2. **Manual Q2 (Dice & Slice):** Lọc tỷ lệ sống sót 5 năm nhóm Startup gọi vốn `vc_seed` thuộc ngành `tech_saas`.
-3. **Manual Q3 (Drill-down & Pivot):** Phân tích điểm PMF trung bình từ cấp `FoundingYear` khoan sâu xuống chi tiết `OutcomeStatus`.
-4. **Manual Q4 (Slice & Dice):** Tìm ngành có mức độ mâu thuẫn đồng sáng lập (`CofounderConflictScore`) cao nhất ở nhóm bị thất bại (`FailedCount = 1`).
-5. **Manual Q5 (Roll-up & Pivot):** Xoay ma trận số lượng Startup theo `FoundingYear` x `OutcomeStatus`.
-6. **Manual Q6 (Slice & Drill-down):** Vốn huy động trung bình theo số lần thoái vốn của Founder (`FounderPriorExits`) qua từng ngành.
-7. **Manual Q7 (Dice & Slice):** Tỷ lệ mở rộng quá sớm (`PrematureScaling = 1`) theo hình thức gọi vốn ở nhóm có điểm PMF < 5.0.
-8. **Manual Q8 (Slice & Roll-up):** Tính số lần chuyển hướng mô hình (`Pivots`) trung bình của các Startup đạt kết quả `acquired` hoặc `ipo`.
-9. **Manual Q9 (Slice & Pivot):** Phân bổ nguyên nhân thất bại hàng đầu (`FailureReason`) xoay theo từng Ngành nghề.
-10. **Manual Q10 (Dice):** Tương quan giữa `NCofounders` và `TeamCompletenessScore` ở nhóm có `TechnicalCofounder = 1`.
-11. **Manual Q11 (Slice & Drill-down):** Vốn huy động và tỷ lệ sống sót theo nhóm độ tuổi của Lead Founder (`AgeOfFounder`).
-12. **Manual Q12 (Dice):** Phân tích `RunwayMonths` và `MonthlyBurnRate` của nhóm `DidCustomerValidation = 1` vs `0`.
-13. **Manual Q13 (Slice & Pivot):** Ma trận Dung lượng thị trường (`MarketSizeScore`) x Trạng thái kết quả (`OutcomeStatus`).
-14. **Manual Q14 (Dice & Drill-down):** Nhóm rủi ro tài chính cao (`MonthlyBurnRate > $50,000` + `RunwayMonths < 12`) theo hình thức gọi vốn.
-15. **Manual Q15 (Roll-up & Slice):** So sánh `MarketingEffectivenessScore` và `UnitEconomicsScore` trung bình giữa các ngành công nghệ (`tech_saas`, `fintech`, `healthtech`).
+3. **Manual Q3 (Drill-down & Pivot):** Phân tích điểm PMF trung bình từ cấp `founding_year` khoan sâu xuống chi tiết `outcome`.
+4. **Manual Q4 (Slice & Dice):** Tìm ngành có mức độ mâu thuẫn đồng sáng lập (`cofounder_conflict`) cao nhất ở nhóm bị thất bại (`failed = 1`).
+5. **Manual Q5 (Roll-up & Pivot):** Xoay ma trận số lượng Startup theo `founding_year` x `outcome`.
+6. **Manual Q6 (Slice & Drill-down):** Vốn huy động trung bình theo số lần thoái vốn của Founder (`founder_prior_exits`) qua từng ngành.
+7. **Manual Q7 (Dice & Slice):** Tỷ lệ mở rộng quá sớm (`premature_scaling = 1`) theo hình thức gọi vốn ở nhóm có điểm PMF < 5.0.
+8. **Manual Q8 (Slice & Roll-up):** Tính số lần chuyển hướng mô hình (`pivots`) trung bình của các Startup đạt kết quả `acquired` hoặc `ipo`.
+9. **Manual Q9 (Slice & Pivot):** Phân bổ nguyên nhân thất bại hàng đầu (`failure_reason`) xoay theo từng Ngành nghề.
+10. **Manual Q10 (Dice):** Tương quan giữa `n_cofounders` và `team_completeness` ở nhóm có `technical_cofounder = 1`.
+11. **Manual Q11 (Slice & Drill-down):** Vốn huy động và tỷ lệ sống sót theo nhóm độ tuổi của Lead Founder (`age_of_founder`).
+12. **Manual Q12 (Dice):** Phân tích `runway_months` và `monthly_burn_rate` của nhóm `did_customer_validation = 1` vs `0`.
+13. **Manual Q13 (Slice & Pivot):** Ma trận Dung lượng thị trường (`market_size_score`) x Trạng thái kết quả (`outcome`).
+14. **Manual Q14 (Dice & Drill-down):** Nhóm rủi ro tài chính cao (`monthly_burn_rate > $50,000` + `runway_months < 12`) theo hình thức gọi vốn.
+15. **Manual Q15 (Roll-up & Slice):** So sánh `marketing_effectiveness` và `unit_economics_score` trung bình giữa các ngành công nghệ (`tech_saas`, `fintech`, `healthtech`).
 
 ---
 
@@ -64,8 +64,8 @@ Sử dụng **Lược đồ Hình sao (Star Schema)** thuần túy với trung t
 #### MDX 1: Thống kê tổng vốn gọi và Burn Rate trung bình theo ngành (Tối ưu với `NON EMPTY`)
 ```mdx
 SELECT 
-  NON EMPTY {[Measures].[TotalRaisedUSD], [Measures].[MonthlyBurnRate]} ON COLUMNS,
-  NON EMPTY [Dim Industry].[Industry Name].[Industry Name].Members ON ROWS
+  NON EMPTY {[Measures].[total_raised_usd], [Measures].[monthly_burn_rate]} ON COLUMNS,
+  NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
 FROM [Startup Cube]
 ```
 
@@ -73,20 +73,20 @@ FROM [Startup Cube]
 ```mdx
 WITH MEMBER [Measures].[Survival Rate 5Y %] AS
   IIF([Measures].[Fact Startup Count] = 0, NULL,
-      [Measures].[Survived5yCount] / [Measures].[Fact Startup Count]), 
+      [Measures].[survived_5y] / [Measures].[Fact Startup Count]), 
   FORMAT_STRING = "Percent"
 SELECT 
-  NON EMPTY {[Measures].[Fact Startup Count], [Measures].[Survived5yCount], [Measures].[Survival Rate 5Y %]} ON COLUMNS,
-  NON EMPTY [Dim Funding].[Funding Path].[Funding Path].Members ON ROWS
+  NON EMPTY {[Measures].[Fact Startup Count], [Measures].[survived_5y], [Measures].[Survival Rate 5Y %]} ON COLUMNS,
+  NON EMPTY [Dim Funding].[funding_path].[funding_path].Members ON ROWS
 FROM [Startup Cube]
 ```
 
 #### MDX 3: Tận dụng Named Set `[High Risk Startups]` (Runway < 12 tháng)
 ```mdx
 WITH SET [High Risk Startups] AS
-  Filter([Dim Execution].[Execution Key].[Execution Key].Members, [Measures].[RunwayMonths] < 12)
+  Filter([Dim Execution].[execution_key].[execution_key].Members, [Measures].[runway_months] < 12)
 SELECT
-  NON EMPTY {[Measures].[MonthlyBurnRate], [Measures].[RunwayMonths]} ON COLUMNS,
+  NON EMPTY {[Measures].[monthly_burn_rate], [Measures].[runway_months]} ON COLUMNS,
   NON EMPTY [High Risk Startups] ON ROWS
 FROM [Startup Cube]
 ```
@@ -94,17 +94,17 @@ FROM [Startup Cube]
 #### MDX 4: Phép nhân ma trận `Crossjoin` giữa Ngành nghề và Nguồn vốn
 ```mdx
 SELECT
-  NON EMPTY [Dim Funding].[Funding Path].[Funding Path].Members ON COLUMNS,
-  NON EMPTY Crossjoin([Dim Industry].[Industry Name].[Industry Name].Members, 
-                      {[Measures].[TotalRaisedUSD]}) ON ROWS
+  NON EMPTY [Dim Funding].[funding_path].[funding_path].Members ON COLUMNS,
+  NON EMPTY Crossjoin([Dim Industry].[industry].[industry].Members, 
+                      {[Measures].[total_raised_usd]}) ON ROWS
 FROM [Startup Cube]
 ```
 
 #### MDX 5: Lấy Top 3 ngành nghề thu hút vốn lớn nhất (`TopCount`)
 ```mdx
 SELECT
-  NON EMPTY {[Measures].[TotalRaisedUSD]} ON COLUMNS,
-  NON EMPTY TopCount([Dim Industry].[Industry Name].[Industry Name].Members, 3, [Measures].[TotalRaisedUSD]) ON ROWS
+  NON EMPTY {[Measures].[total_raised_usd]} ON COLUMNS,
+  NON EMPTY TopCount([Dim Industry].[industry].[industry].Members, 3, [Measures].[total_raised_usd]) ON ROWS
 FROM [Startup Cube]
 ```
 
@@ -112,31 +112,31 @@ FROM [Startup Cube]
 ```mdx
 WITH 
 MEMBER [Measures].[Total Market Capital] AS
-  ([Dim Industry].[Industry Name].[All], [Measures].[TotalRaisedUSD])
+  ([Dim Industry].[industry].[All], [Measures].[total_raised_usd])
 MEMBER [Measures].[Capital Share %] AS
   IIF([Measures].[Total Market Capital] = 0, NULL,
-      [Measures].[TotalRaisedUSD] / [Measures].[Total Market Capital]), 
+      [Measures].[total_raised_usd] / [Measures].[Total Market Capital]), 
   FORMAT_STRING = "Percent"
 SELECT
-  NON EMPTY {[Measures].[TotalRaisedUSD], [Measures].[Capital Share %]} ON COLUMNS,
-  NON EMPTY [Dim Industry].[Industry Name].[Industry Name].Members ON ROWS
+  NON EMPTY {[Measures].[total_raised_usd], [Measures].[Capital Share %]} ON COLUMNS,
+  NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
 FROM [Startup Cube]
 ```
 
-#### MDX 7: Lọc các trường hợp mâu thuẫn cofounder cao (`CofounderConflictScore > 5`)
+#### MDX 7: Lọc các trường hợp mâu thuẫn cofounder cao (`cofounder_conflict > 5`)
 ```mdx
 SELECT
-  NON EMPTY {[Measures].[CofounderConflictScore], [Measures].[TeamCompletenessScore]} ON COLUMNS,
-  NON EMPTY Filter([Dim Founder].[Founder Key].[Founder Key].Members, 
-                    [Measures].[CofounderConflictScore] > 5) ON ROWS
+  NON EMPTY {[Measures].[cofounder_conflict], [Measures].[team_completeness]} ON COLUMNS,
+  NON EMPTY Filter([Dim Founder].[founder_key].[founder_key].Members, 
+                    [Measures].[cofounder_conflict] > 5) ON ROWS
 FROM [Startup Cube]
 ```
 
 #### MDX 8: Điều hướng phân cấp thời gian bằng hàm `DESCENDANTS()`
 ```mdx
 SELECT
-  NON EMPTY {[Measures].[Fact Startup Count], [Measures].[FailedCount]} ON COLUMNS,
-  NON EMPTY Descendants([Dim Time].[Founding Year].[All], [Dim Time].[Founding Year].[Founding Year]) ON ROWS
+  NON EMPTY {[Measures].[Fact Startup Count], [Measures].[failed]} ON COLUMNS,
+  NON EMPTY Descendants([Dim Time].[founding_year].[All], [Dim Time].[founding_year].[founding_year]) ON ROWS
 FROM [Startup Cube]
 ```
 
@@ -144,38 +144,38 @@ FROM [Startup Cube]
 ```mdx
 WITH MEMBER [Measures].[Failure Rate %] AS
   IIF([Measures].[Fact Startup Count] = 0, NULL,
-      [Measures].[FailedCount] / [Measures].[Fact Startup Count]), 
+      [Measures].[failed] / [Measures].[Fact Startup Count]), 
   FORMAT_STRING = "Percent"
 SELECT
-  NON EMPTY {[Measures].[FailedCount], [Measures].[Failure Rate %]} ON COLUMNS,
-  NON EMPTY [Dim Outcome].[Failure Reason].[Failure Reason].Members ON ROWS
+  NON EMPTY {[Measures].[failed], [Measures].[Failure Rate %]} ON COLUMNS,
+  NON EMPTY [Dim Outcome].[failure_reason].[failure_reason].Members ON ROWS
 FROM [Startup Cube]
 ```
 
 #### MDX 10: Cắt lát dữ liệu (`Slice`) chỉ cho ngành `tech_saas` bằng mệnh đề `WHERE`
 ```mdx
 SELECT
-  NON EMPTY {[Measures].[TotalRaisedUSD], [Measures].[MonthlyBurnRate], [Measures].[RunwayMonths]} ON COLUMNS,
-  NON EMPTY [Dim Funding].[Funding Path].[Funding Path].Members ON ROWS
+  NON EMPTY {[Measures].[total_raised_usd], [Measures].[monthly_burn_rate], [Measures].[runway_months]} ON COLUMNS,
+  NON EMPTY [Dim Funding].[funding_path].[funding_path].Members ON ROWS
 FROM [Startup Cube]
-WHERE ([Dim Industry].[Industry Name].&[tech_saas])
+WHERE ([Dim Industry].[industry].&[tech_saas])
 ```
 
-#### MDX 11: So sánh điểm PMF giữa các nhóm `PrematureScaling`
+#### MDX 11: So sánh điểm PMF giữa các nhóm `premature_scaling`
 ```mdx
 SELECT
-  NON EMPTY {[Measures].[ProductMarketFitScore], [Measures].[UnitEconomicsScore]} ON COLUMNS,
-  NON EMPTY [Dim Execution].[Premature Scaling].[Premature Scaling].Members ON ROWS
+  NON EMPTY {[Measures].[product_market_fit_score], [Measures].[unit_economics_score]} ON COLUMNS,
+  NON EMPTY [Dim Execution].[premature_scaling].[premature_scaling].Members ON ROWS
 FROM [Startup Cube]
 ```
 
 #### MDX 12: Tính vốn gọi lũy kế theo năm thành lập bằng `YTD()`
 ```mdx
 WITH MEMBER [Measures].[YTD Total Raised] AS
-  Sum(YTD([Dim Time].[Founding Year].CurrentMember), [Measures].[TotalRaisedUSD])
+  Sum(YTD([Dim Time].[founding_year].CurrentMember), [Measures].[total_raised_usd])
 SELECT
-  NON EMPTY {[Measures].[TotalRaisedUSD], [Measures].[YTD Total Raised]} ON COLUMNS,
-  NON EMPTY [Dim Time].[Founding Year].[Founding Year].Members ON ROWS
+  NON EMPTY {[Measures].[total_raised_usd], [Measures].[YTD Total Raised]} ON COLUMNS,
+  NON EMPTY [Dim Time].[founding_year].[founding_year].Members ON ROWS
 FROM [Startup Cube]
 ```
 
@@ -183,10 +183,10 @@ FROM [Startup Cube]
 ```mdx
 WITH MEMBER [Measures].[Prev Year Startups] AS
   ([Measures].[Fact Startup Count], 
-   ParallelPeriod([Dim Time].[Founding Year].[Founding Year], 1, [Dim Time].[Founding Year].CurrentMember))
+   ParallelPeriod([Dim Time].[founding_year].[founding_year], 1, [Dim Time].[founding_year].CurrentMember))
 SELECT
   NON EMPTY {[Measures].[Fact Startup Count], [Measures].[Prev Year Startups]} ON COLUMNS,
-  NON EMPTY [Dim Time].[Founding Year].[Founding Year].Members ON ROWS
+  NON EMPTY [Dim Time].[founding_year].[founding_year].Members ON ROWS
 FROM [Startup Cube]
 ```
 
@@ -195,21 +195,21 @@ FROM [Startup Cube]
 WITH 
 MEMBER [Measures].[Survival Rate %] AS
   IIF([Measures].[Fact Startup Count] = 0, NULL, 
-      [Measures].[Survived5yCount] / [Measures].[Fact Startup Count]), 
+      [Measures].[survived_5y] / [Measures].[Fact Startup Count]), 
   FORMAT_STRING = "Percent"
 SET [OrderedFunding] AS
-  Order([Dim Funding].[Funding Path].[Funding Path].Members, [Measures].[Survival Rate %], BDESC)
+  Order([Dim Funding].[funding_path].[funding_path].Members, [Measures].[Survival Rate %], BDESC)
 SELECT
   NON EMPTY {[Measures].[Fact Startup Count], [Measures].[Survival Rate %]} ON COLUMNS,
   NON EMPTY [OrderedFunding] ON ROWS
 FROM [Startup Cube]
 ```
 
-#### MDX 15: Phân tích ảnh hưởng của `TechnicalCofounder` đến hiệu quả tiếp thị
+#### MDX 15: Phân tích ảnh hưởng của `technical_cofounder` đến hiệu quả tiếp thị
 ```mdx
 SELECT
-  NON EMPTY {[Measures].[ProductMarketFitScore], [Measures].[MarketingEffectivenessScore]} ON COLUMNS,
-  NON EMPTY [Dim Founder].[Technical Cofounder].[Technical Cofounder].Members ON ROWS
+  NON EMPTY {[Measures].[product_market_fit_score], [Measures].[marketing_effectiveness]} ON COLUMNS,
+  NON EMPTY [Dim Founder].[technical_cofounder].[technical_cofounder].Members ON ROWS
 FROM [Startup Cube]
 ```
 
@@ -217,10 +217,10 @@ FROM [Startup Cube]
 
 ### D. 5 Câu truy vấn Excel Pivot Table kết nối SSAS
 1. **Excel Pivot 1:** Ma trận `Dim_Industry` x `Dim_Funding` phân tích `Survival Rate 5Y %` (Dùng Stacked Column Pivot Chart).
-2. **Excel Pivot 2:** Chẩn đoán `MonthlyBurnRate` & `RunwayMonths` theo `FailureReason` (Dùng Dual-axis Combo Chart).
-3. **Excel Pivot 3:** Tác động của `FounderPriorExits` và `TechnicalCofounder` lên `TotalRaisedUSD` và `PMF Score`.
-4. **Excel Pivot 4:** Ma trận rủi ro vận hành `DidCustomerValidation` x `PrematureScaling` (Dùng Conditional Formatting Heatmap).
-5. **Excel Pivot 5:** Xu hướng kết quả Startup `FoundingYear` x `OutcomeStatus` giai đoạn 2008–2021 (Dùng 100% Stacked Area Chart).
+2. **Excel Pivot 2:** Chẩn đoán `monthly_burn_rate` & `runway_months` theo `failure_reason` (Dùng Dual-axis Combo Chart).
+3. **Excel Pivot 3:** Tác động của `founder_prior_exits` và `technical_cofounder` lên `total_raised_usd` và điểm `product_market_fit_score`.
+4. **Excel Pivot 4:** Ma trận rủi ro vận hành `did_customer_validation` x `premature_scaling` (Dùng Conditional Formatting Heatmap).
+5. **Excel Pivot 5:** Xu hướng kết quả Startup `founding_year` x `outcome` giai đoạn 2008–2021 (Dùng 100% Stacked Area Chart).
 
 ---
 
@@ -245,7 +245,7 @@ Xây dựng mạch kể chuyện dữ liệu (**Data Storytelling**) qua **3 t�
 * **Bài toán:** Dự đoán khả năng Thất bại / Sống sót của Startup (**Classification Problem**).
 * **Biến mục tiêu (Target):** Biến nhị phân `failed` (1: Thất bại, 0: Sống sót) / `survived_5y` hoặc biến đa lớp `outcome`.
 * **Chiến thuật Mô hình đôi (Ensemble Strategy):**
-  * **Decision Tree Classifier:** Trích xuất các bộ luật kinh doanh `IF...THEN...` trực quan phục vụ giải thích góc nhìn nghiệp vụ cho Hội đồng chấm thi (ví dụ: *Nếu PMF Score < 4.5 VÀ Runway < 6 tháng → Xác suất thất bại 85%*).
+  * **Decision Tree Classifier:** Trích xuất các bộ luật kinh doanh `IF...THEN...` trực quan phục vụ giải thích góc nhìn nghiệp vụ cho Hội đồng chấm thi (ví dụ: *Nếu product_market_fit_score < 4.5 VÀ runway_months < 6 tháng → Xác suất thất bại 85%*).
   * **Random Forest / XGBoost / Logistic Regression:** Gánh vác hiệu năng mô hình, tối ưu các chỉ số `Accuracy`, `F1-Score`, `ROC-AUC` và đánh giá độ quan trọng thuộc tính (Feature Importance).
 
 ---

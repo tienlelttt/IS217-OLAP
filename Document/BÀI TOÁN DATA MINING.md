@@ -55,11 +55,11 @@ Nhằm đảm bảo tính trung thực dữ liệu cho Kho dữ liệu (Data War
 * **Mục tiêu:** Cung cấp mô hình hộp trắng (White-box model) với cấu trúc cây phân nhánh trực quan, giúp Hội đồng đánh giá và các nhà quản trị dễ dàng suy diễn logic đằng sau mỗi quyết định dự báo.
 * **Trích xuất Bộ luật Kinh doanh (`IF...THEN... Rules`):** Từ cây quyết định được huấn luyện, hệ thống trích xuất tự động các quy tắc chẩn đoán rủi ro giải thể của Startup:
   * **Luật 1 (Rủi ro mở rộng vội vàng):**
-    $$\text{\textbf{IF }} \text{ProductMarketFitScore} < 4.5 \text{ \textbf{AND} } \text{RunwayMonths} < 6.0 \text{ \textbf{AND} } \text{PrematureScaling} = 1 \implies \text{\textbf{Xác suất Thất bại (Failed = 1) = 85.4\%}}$$
+    $$\text{\textbf{IF }} \text{product\_market\_fit\_score} < 4.5 \text{ \textbf{AND} } \text{runway\_months} < 6.0 \text{ \textbf{AND} } \text{premature\_scaling} = 1 \implies \text{\textbf{Xác suất Thất bại (failed = 1) = 85.4\%}}$$
   * **Luật 2 (Rủi ro xung đột ban sáng lập):**
-    $$\text{\textbf{IF }} \text{CofounderConflictScore} > 6.5 \text{ \textbf{AND} } \text{DidCustomerValidation} = 0 \text{ \textbf{AND} } \text{MonthlyBurnRate} > \$50,000 \implies \text{\textbf{Xác suất Thất bại (Failed = 1) = 78.2\%}}$$
+    $$\text{\textbf{IF }} \text{cofounder\_conflict} > 6.5 \text{ \textbf{AND} } \text{did\_customer\_validation} = 0 \text{ \textbf{AND} } \text{monthly\_burn\_rate} > \$50,000 \implies \text{\textbf{Xác suất Thất bại (failed = 1) = 78.2\%}}$$
   * **Luật 3 (Vùng an toàn phát triển):**
-    $$\text{\textbf{IF }} \text{ProductMarketFitScore} \ge 7.0 \text{ \textbf{AND} } \text{UnitEconomicsScore} \ge 6.5 \text{ \textbf{AND} } \text{RunwayMonths} \ge 12.0 \implies \text{\textbf{Xác suất Sống sót (Failed = 0) = 89.1\%}}$$
+    $$\text{\textbf{IF }} \text{product\_market\_fit\_score} \ge 7.0 \text{ \textbf{AND} } \text{unit\_economics\_score} \ge 6.5 \text{ \textbf{AND} } \text{runway\_months} \ge 12.0 \implies \text{\textbf{Xác suất Sống sót (failed = 0) = 89.1\%}}$$
 
 ---
 

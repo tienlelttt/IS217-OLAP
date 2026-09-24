@@ -16,17 +16,17 @@ Hệ thống báo cáo trên **Looker Studio (hoặc SQL Server Reporting Servic
   * *Xung đột / Thách thức (Tension):* Áp dụng cùng một tiêu chí đánh giá chung cho tất cả các ngành sẽ dẫn đến nhận định sai lệch; những ngành đòi hỏi R&D cao như HealthTech thường có điểm Unit Economics ban đầu thấp và Burn Rate cao nhưng không đồng nghĩa với hiệu quả kém.
   * *Hành động / Định hướng (Action):* So sánh chỉ số của doanh nghiệp với **Định mức Ngành (Industry Benchmark)** để xác định doanh nghiệp đang vận hành vượt trội hay dưới mức trung bình của thị trường.
 * **Thành phần dữ liệu & Thẻ chỉ số KPI (KPI Cards):**
-  * **KPI 1 - Điểm PMF định mức ngành:** `AVG([Measures].[ProductMarketFitScore])` (Thang điểm 0–10).
-  * **KPI 2 - Điểm Unit Economics định mức:** `AVG([Measures].[UnitEconomicsScore])` (Thang điểm 0–10).
-  * **KPI 3 - Mức đốt tiền định mức ngành:** `AVG([Measures].[MonthlyBurnRate])` (USD/tháng).
-  * **KPI 4 - Hiệu quả tiếp thị định mức:** `AVG([Measures].[MarketingEffectivenessScore])` (Thang điểm 0–10).
+  * **KPI 1 - Điểm PMF định mức ngành:** `AVG([Measures].[product_market_fit_score])` (Thang điểm 0–10).
+  * **KPI 2 - Điểm Unit Economics định mức:** `AVG([Measures].[unit_economics_score])` (Thang điểm 0–10).
+  * **KPI 3 - Mức đốt tiền định mức ngành:** `AVG([Measures].[monthly_burn_rate])` (USD/tháng).
+  * **KPI 4 - Hiệu quả tiếp thị định mức:** `AVG([Measures].[marketing_effectiveness])` (Thang điểm 0–10).
 * **Cấu trúc Trực quan hóa (Visual Components):**
-  1. *Bảng định mức phân cấp ngành (Tabular Benchmark Scorecard):* Cột `[Dim_Industry].[IndustryName]`, đi kèm các cột chỉ số trung bình `AVG(ProductMarketFitScore)`, `AVG(UnitEconomicsScore)`, `AVG(MonthlyBurnRate)` và `AVG(MarketingEffectivenessScore)`.
+  1. *Bảng định mức phân cấp ngành (Tabular Benchmark Scorecard):* Cột `[Dim_Industry].[industry]`, đi kèm các cột chỉ số trung bình `AVG(product_market_fit_score)`, `AVG(unit_economics_score)`, `AVG(monthly_burn_rate)` và `AVG(marketing_effectiveness)`.
   2. *Thanh định dạng màu sắc điều kiện (Heatmap Color Scales):* Tự động tô dải màu từ Xanh (Vượt định mức) sang Đỏ (Dưới định mức) cho từng chỉ số của từng ngành.
-  3. *Biểu đồ cột so sánh đối ứng (Clustered Bar Chart):* So sánh mức `MonthlyBurnRate` trung bình của từng ngành với mức trung bình toàn thị trường (`[All]`).
+  3. *Biểu đồ cột so sánh đối ứng (Clustered Bar Chart):* So sánh mức `monthly_burn_rate` trung bình của từng ngành với mức trung bình toàn thị trường (`[All]`).
 * **Bộ lọc tương tác (Slicers & Controls):**
-  * Filter chọn Nhóm ngành nghề (`IndustryName`).
-  * Filter chọn Trạng thái kết quả (`OutcomeStatus`).
+  * Filter chọn Nhóm ngành nghề (`industry`).
+  * Filter chọn Trạng thái kết quả (`outcome`).
 
 ---
 
@@ -38,16 +38,16 @@ Hệ thống báo cáo trên **Looker Studio (hoặc SQL Server Reporting Servic
   * *Xung đột / Thách thức (Tension):* Sự suy giảm dòng tiền khiến các startup thuộc danh mục rơi vào dải nguy cấp (< 6 tháng Runway) có nguy cơ giải thể đột ngột nếu không kịp nhận vốn tài trợ nối ứng (Bridge Round).
   * *Hành động / Định hướng (Action):* Phân loại danh mục thành 3 dải màu rủi ro (**Red - Yellow - Green**) để kích hoạt ngay lập tức phương án can thiệp tài chính hoặc tái cơ cấu.
 * **Thành phần dữ liệu & Phân dải Rủi ro (Risk Color Bands):**
-  * 🔴 **Red Band (Cảnh báo Nguy cấp):** `[RunwayMonths] < 6` tháng (Rủi ro vỡ nợ cao, cần can thiệp khẩn cấp).
-  * 🟡 **Yellow Band (Cảnh báo Vàng):** `6 <= [RunwayMonths] <= 12` tháng (Cần lên kế hoạch gọi vốn vòng tiếp theo).
-  * 🟢 **Green Band (Vùng An toàn):** `[RunwayMonths] > 12` tháng (Đảm bảo an toàn tài chính).
+  * 🔴 **Red Band (Cảnh báo Nguy cấp):** `[runway_months] < 6` tháng (Rủi ro vỡ nợ cao, cần can thiệp khẩn cấp).
+  * 🟡 **Yellow Band (Cảnh báo Vàng):** `6 <= [runway_months] <= 12` tháng (Cần lên kế hoạch gọi vốn vòng tiếp theo).
+  * 🟢 **Green Band (Vùng An toàn):** `[runway_months] > 12` tháng (Đảm bảo an toàn tài chính).
 * **Cấu trúc Trực quan hóa (Visual Components):**
-  1. *Bảng ma trận rủi ro phân dải màu (Risk Matrix Band Table):* Dòng `[Dim_Funding].[FundingPath]`, Cột `Risk Level` (Red/Yellow/Green), Giá trị hiển thị `COUNT([Fact Startup Count])` và `SUM([TotalRaisedUSD])`.
+  1. *Bảng ma trận rủi ro phân dải màu (Risk Matrix Band Table):* Dòng `[Dim_Funding].[funding_path]`, Cột `Risk Level` (Red/Yellow/Green), Giá trị hiển thị `COUNT([Fact Startup Count])` và `SUM([total_raised_usd])`.
   2. *Thẻ đếm tổng quan rủi ro (Risk Summary Scorecards):* 3 Thẻ điểm đếm số lượng startup và tổng số vốn nằm trong dải Red, Yellow và Green.
   3. *Biểu đồ thanh dải ngang (100% Stacked Bar Chart):* Thể hiện cơ cấu % tỷ lệ startup thuộc dải Red/Yellow/Green trong từng kênh gọi vốn (`bootstrapped`, `angel`, `vc_seed`, `vc_series_a_plus`).
 * **Bộ lọc tương tác (Slicers & Controls):**
   * Filter chọn Dải rủi ro (`Red`, `Yellow`, `Green`).
-  * Filter chọn Lộ trình gọi vốn (`FundingPath`).
+  * Filter chọn Lộ trình gọi vốn (`funding_path`).
 
 ---
 
@@ -59,17 +59,17 @@ Hệ thống báo cáo trên **Looker Studio (hoặc SQL Server Reporting Servic
   * *Xung đột / Thách thức (Tension):* Founder thiếu kinh nghiệm thực chiến (`domain_experience_years`) hoặc đội ngũ xảy ra mâu thuẫn gay gắt (`cofounder_conflict > 5.0`) sẽ làm suy giảm nghiêm trọng khả năng sống sót, ngay cả khi startup huy động được lượng vốn lớn.
   * *Hành động / Định hướng (Action):* Thẩm định kỹ hồ sơ năng lực Founder trước khi ra quyết định đầu tư, đồng thời đưa ra các chương trình cố vấn (Mentorship) bổ sung nhân sự kỹ thuật còn thiếu (`technical_cofounder`).
 * **Thành phần dữ liệu & Thẻ chỉ số KPI (KPI Cards):**
-  * **KPI 1 - Kinh nghiệm Founder trung bình:** `AVG([Measures].[DomainExperienceYears])` (Số năm kinh nghiệm ngành).
+  * **KPI 1 - Kinh nghiệm Founder trung bình:** `AVG([Measures].[domain_experience_years])` (Số năm kinh nghiệm ngành).
   * **KPI 2 - Tỷ lệ Founder đã Exit thành công:** Calculated DAX `[Prior Exit Rate %]` (% Founder từng thoái vốn thành công).
-  * **KPI 3 - Điểm mâu thuẫn đội ngũ:** `AVG([Measures].[CofounderConflictScore])` (Thang điểm 0–10).
-  * **KPI 4 - Điểm hoàn thiện bộ máy:** `AVG([Measures].[TeamCompletenessScore])` (Thang điểm 0–10).
+  * **KPI 3 - Điểm mâu thuẫn đội ngũ:** `AVG([Measures].[cofounder_conflict])` (Thang điểm 0–10).
+  * **KPI 4 - Điểm hoàn thiện bộ máy:** `AVG([Measures].[team_completeness])` (Thang điểm 0–10).
 * **Cấu trúc Trực quan hóa (Visual Components):**
-  1. *Bảng chi tiết hồ sơ Founder (Tabular Founder Profile Scorecard):* Liệt kê nhóm Founder theo `[FounderPriorExits]` (0, 1, 2+), `[PriorFailures]`, `[TechnicalCofounder]` tương ứng với chỉ số `AVG(ProductMarketFitScore)` và `[Survival Rate 5Y %]`.
-  2. *Biểu đồ bóng bong bóng tương quan (Bubble Chart):* Trục X `[DomainExperienceYears]`, Trục Y `[CofounderConflictScore]`, Kích thước bóng `[TotalRaisedUSD]`, Phân màu theo `[TechnicalCofounder]`.
-  3. *Bảng ma trận chẩn đoán mâu thuẫn nội bộ (Conflict Impact Matrix):* Đánh giá mối quan hệ giữa `CofounderConflictScore` và `TeamCompletenessScore` tới tỷ lệ giải thể của doanh nghiệp.
+  1. *Bảng chi tiết hồ sơ Founder (Tabular Founder Profile Scorecard):* Liệt kê nhóm Founder theo `[founder_prior_exits]` (0, 1, 2+), `[prior_failures]`, `[technical_cofounder]` tương ứng với chỉ số `AVG(product_market_fit_score)` và `[Survival Rate 5Y %]`.
+  2. *Biểu đồ bóng bong bóng tương quan (Bubble Chart):* Trục X `[domain_experience_years]`, Trục Y `[cofounder_conflict]`, Kích thước bóng `[total_raised_usd]`, Phân màu theo `[technical_cofounder]`.
+  3. *Bảng ma trận chẩn đoán mâu thuẫn nội bộ (Conflict Impact Matrix):* Đánh giá mối quan hệ giữa `cofounder_conflict` và `team_completeness` tới tỷ lệ giải thể của doanh nghiệp.
 * **Bộ lọc tương tác (Slicers & Controls):**
-  * Filter chọn Số lần Exit trước đây (`FounderPriorExits`).
-  * Filter chọn Cờ Co-founder kỹ thuật (`TechnicalCofounder`).
+  * Filter chọn Số lần Exit trước đây (`founder_prior_exits`).
+  * Filter chọn Cờ Co-founder kỹ thuật (`technical_cofounder`).
 
 ---
 
