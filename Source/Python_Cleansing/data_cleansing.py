@@ -1,11 +1,26 @@
 # =============================================================
 # BƯỚC 1: IMPORT THƯ VIỆN VÀ ĐỌC DỮ LIỆU NGUỒN
 # =============================================================
+import os
+import sys
 import numpy as np
 import pandas as pd
 
+# Đảm bảo console Windows in ký tự tiếng Việt không bị lỗi encoding
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 # Đọc file dataset gốc
-df_raw = pd.read_csv("startup_survival_master.csv")
+input_path = "startup_survival_master.csv"
+if not os.path.exists(input_path):
+    input_path = os.path.join("Data", "startup_survival_master.csv")
+if not os.path.exists(input_path):
+    input_path = os.path.join(os.path.dirname(__file__), "..", "..", "Data", "startup_survival_master.csv")
+
+df_raw = pd.read_csv(input_path)
 print(f"Kích thước ban đầu: {df_raw.shape} dòng, {df_raw.shape} cột")
 
 # =============================================================
@@ -55,5 +70,9 @@ df_clean = df_clean[(df_clean["founding_year"] >= 2008) & (df_clean["founding_ye
 # =============================================================
 # BƯỚC 8: XUẤT FILE DỮ LIỆU SẠCH SẴN SÀNG CHO SSIS ETL
 # =============================================================
-df_clean.to_csv("startup_survival_cleaned.csv", index=False)
+output_path = "startup_survival_cleaned.csv"
+if os.path.exists("Data"):
+    output_path = os.path.join("Data", "startup_survival_cleaned.csv")
+
+df_clean.to_csv(output_path, index=False)
 print(f"Kích thước sau làm sạch: {df_clean.shape} dòng, {df_clean.shape} cột")
