@@ -14,11 +14,14 @@ if sys.platform == "win32":
         pass
 
 # Đọc file dataset gốc
-input_path = "startup_survival_master.csv"
-if not os.path.exists(input_path):
-    input_path = os.path.join("Data", "startup_survival_master.csv")
-if not os.path.exists(input_path):
-    input_path = os.path.join(os.path.dirname(__file__), "..", "..", "Data", "startup_survival_master.csv")
+possible_inputs = [
+    os.path.join("Data", "Raw", "startup_survival_master.csv"),
+    os.path.join("Data", "startup_survival_master.csv"),
+    os.path.join(os.path.dirname(__file__), "..", "..", "Data", "Raw", "startup_survival_master.csv"),
+    os.path.join(os.path.dirname(__file__), "..", "..", "Data", "startup_survival_master.csv"),
+    "startup_survival_master.csv",
+]
+input_path = next((p for p in possible_inputs if os.path.exists(p)), "startup_survival_master.csv")
 
 df_raw = pd.read_csv(input_path)
 print(f"Kích thước ban đầu: {df_raw.shape} dòng, {df_raw.shape} cột")
@@ -70,9 +73,14 @@ df_clean = df_clean[(df_clean["founding_year"] >= 2008) & (df_clean["founding_ye
 # =============================================================
 # BƯỚC 8: XUẤT FILE DỮ LIỆU SẠCH SẴN SÀNG CHO SSIS ETL
 # =============================================================
-output_path = "startup_survival_cleaned.csv"
-if os.path.exists("Data"):
-    output_path = os.path.join("Data", "startup_survival_cleaned.csv")
+output_dir = os.path.join("Data", "Processed")
+if not os.path.exists(output_dir):
+    alt_output_dir = os.path.join(os.path.dirname(__file__), "..", "..", "Data", "Processed")
+    if os.path.exists(os.path.dirname(alt_output_dir)):
+        output_dir = alt_output_dir
+
+os.makedirs(output_dir, exist_ok=True)
+output_path = os.path.join(output_dir, "startup_survival_cleaned.csv")
 
 df_clean.to_csv(output_path, index=False)
 print(f"Kích thước sau làm sạch: {df_clean.shape} dòng, {df_clean.shape} cột")
