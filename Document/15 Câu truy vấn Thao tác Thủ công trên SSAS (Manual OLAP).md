@@ -100,17 +100,17 @@ Các câu truy vấn dưới đây được thực hiện trực tiếp trên gi
 
 ---
 
-#### 3.6.8. Câu 8: Đo lường tần suất chuyển hướng mô hình kinh doanh (Pivots) ở các doanh nghiệp thoái vốn thành công
-* **Mục tiêu nghiệp vụ:** Thống kê số lần thay đổi toàn diện định vị sản phẩm/mô hình kinh doanh trung bình (`pivots`) của các doanh nghiệp đạt kết quả kỳ vọng cao (bị thâu tóm `acquired` hoặc lên sàn `ipo`).
+#### 3.6.8. Câu 8: Đo lường tần suất chuyển hướng mô hình kinh doanh (Pivots) và số năm hoạt động trung bình (YearsToOutcome) của các startup đạt kết quả acquired hoặc ipo
+* **Mục tiêu nghiệp vụ:** Tính số lần chuyển hướng mô hình kinh doanh (`pivots`) và số năm hoạt động trung bình (`years_to_outcome`) của các startup đạt kết quả `acquired` hoặc `ipo`.
 * **Thao tác OLAP áp dụng:** `Slice` (Lọc trạng thái thành công) & `Roll-up` (Gom nhóm tính chỉ số).
 * **Thành phần dữ liệu chuẩn hóa:**
-  * *Độ đo (Measures):* `AVG([Measures].[pivots])`.
+  * *Độ đo (Measures):* `AVG([Measures].[pivots])`, `AVG([Measures].[years_to_outcome])`.
   * *Điều kiện lọc (Filters):* `[Dim_Outcome].[outcome] IN ('acquired', 'ipo')`.
   * *Trục chiều (Dimensions):* `[Dim_Outcome].[outcome]`.
 * **Thao tác thực hiện trên SSAS Cube Browser:**
   1. Đưa thuộc tính `[Dim_Outcome].[outcome]` vào vùng **Filters**, chọn hai giá trị `'acquired'` và `'ipo'`.
   2. Kéo `[Dim_Outcome].[outcome]` thả vào vùng **Rows**.
-  3. Kéo `[pivots]` vào vùng **Values** và thiết lập hàm tổng hợp `AVG`.
+  3. Kéo đồng thời `[pivots]` và `[years_to_outcome]` vào vùng **Values** và thiết lập hàm tổng hợp `AVG`.
 
 ---
 
@@ -192,17 +192,15 @@ Các câu truy vấn dưới đây được thực hiện trực tiếp trên gi
 
 ---
 
-#### 3.6.15. Câu 15: So sánh chỉ số hiệu quả tiếp thị và sức khỏe kinh tế đơn vị giữa các ngành công nghệ trọng điểm
-* **Mục tiêu nghiệp vụ:** So sánh đối ứng hai chỉ số chất lượng vận hành bao gồm hiệu suất chuyển đổi tiếp thị (`marketing_effectiveness`) và tính bền vững mô hình kinh tế trên từng đơn vị sản phẩm (`unit_economics_score`) giữa 3 ngành công nghệ: `tech_saas`, `fintech` và `healthtech`.
-* **Thao tác OLAP áp dụng:** `Roll-up` (Tính chỉ số trung bình khối) & `Slice` (Lọc tập 3 ngành công nghệ).
+#### 3.6.15. Câu 15: So sánh hiệu quả tiếp thị và sức khỏe kinh tế đơn vị trung bình giữa nhóm startup có Co-founder kỹ thuật và nhóm không có
+* **Mục tiêu nghiệp vụ:** So sánh hiệu quả tiếp thị (`marketing_effectiveness`) và sức khỏe kinh tế đơn vị (`unit_economics_score`) trung bình giữa nhóm startup có Co-founder kỹ thuật (`technical_cofounder = 1`) và nhóm không có (`technical_cofounder = 0`).
+* **Thao tác OLAP áp dụng:** `Roll-up` (Tính chỉ số trung bình khối) & `Dice` (Phân nhóm theo cờ Co-founder kỹ thuật).
 * **Thành phần dữ liệu chuẩn hóa:**
   * *Độ đo (Measures):* `AVG([Measures].[marketing_effectiveness])`, `AVG([Measures].[unit_economics_score])`.
-  * *Điều kiện lọc (Filters):* `[Dim_Industry].[industry] IN ('tech_saas', 'fintech', 'healthtech')`.
-  * *Trục chiều (Dimensions):* `[Dim_Industry].[industry]`.
+  * *Trục chiều (Dimensions):* `[Dim_Founder].[technical_cofounder]`.
 * **Thao tác thực hiện trên SSAS Cube Browser:**
-  1. Đưa `[Dim_Industry].[industry]` vào vùng **Filters** và tích chọn 3 ngành: `'tech_saas'`, `'fintech'`, `'healthtech'`.
-  2. Kéo `[Dim_Industry].[industry]` thả vào vùng **Rows**.
-  3. Đưa hai độ đo `[marketing_effectiveness]` và `[unit_economics_score]` vào vùng **Values** ở chế độ `AVG`.
+  1. Kéo thuộc tính `[Dim_Founder].[technical_cofounder]` thả vào vùng **Rows**.
+  2. Đưa hai độ đo `[marketing_effectiveness]` và `[unit_economics_score]` vào vùng **Values** ở chế độ `AVG`.
 
 ---
 
@@ -217,10 +215,10 @@ Các câu truy vấn dưới đây được thực hiện trực tiếp trên gi
 | **Q5** | Ma trận Startup theo Năm x Outcome | Roll-up, Pivot | `Fact Startup Count` | `Dim_Time.founding_year`, `Dim_Outcome.outcome` |
 | **Q6** | Vốn gọi theo Lịch sử Thoái vốn của Founder | Slice, Drill-down | `total_raised_usd` | `Dim_Founder.founder_prior_exits`, `Dim_Industry.industry` |
 | **Q7** | Rủi ro Premature Scaling khi PMF thấp | Dice, Slice | `Fact Startup Count`, `unit_economics_score` | `Dim_Execution.premature_scaling`, `Dim_Funding.funding_path` |
-| **Q8** | Tần suất Pivots ở nhóm Thành công | Slice, Roll-up | `pivots` | `Dim_Outcome.outcome` (`acquired`, `ipo`) |
+| **Q8** | Tần suất Pivots & Vòng đời ở nhóm Thành công | Slice, Roll-up | `pivots`, `years_to_outcome` | `Dim_Outcome.outcome` (`acquired`, `ipo`) |
 | **Q9** | Cơ cấu Nguyên nhân Thất bại theo Ngành | Slice, Pivot | `failed` | `Dim_Industry.industry`, `Dim_Outcome.failure_reason` |
 | **Q10** | Tương quan Co-founders & Team Completeness | Dice | `team_completeness`, `n_cofounders` | `Dim_Founder.technical_cofounder` |
 | **Q11** | Vốn gọi & Tỷ lệ sống sót theo Tuổi Founder | Slice, Drill-down | `total_raised_usd`, `survived_5y` | `Dim_Founder.age_of_founder` |
 | **Q12** | Tác động của Customer Validation tới Dòng tiền | Dice | `monthly_burn_rate`, `runway_months` | `Dim_Execution.did_customer_validation` |
 | **Q13** | Điểm Quy mô Thị trường x Outcome Status | Slice, Pivot | `Fact Startup Count` | `Fact_Startup.market_size_score`, `Dim_Outcome.outcome` |
-| **Q15** | So sánh Tiếp thị & Unit Economics 3 ngành Tech | Roll-up, Slice | `marketing_effectiveness`, `unit_economics_score` | `Dim_Industry.industry` |
+| **Q15** | So sánh Tiếp thị & Unit Economics theo Technical Cofounder | Roll-up, Dice | `marketing_effectiveness`, `unit_economics_score` | `Dim_Founder.technical_cofounder` |

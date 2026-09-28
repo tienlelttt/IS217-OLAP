@@ -135,19 +135,19 @@ FROM [Startup Cube]
 
 ---
 
-#### 3.7.8. Câu 8: Điều hướng phân cấp thời gian linh hoạt bằng hàm `DESCENDANTS()`
-* **Mục tiêu nghiệp vụ:** Trích xuất toàn bộ các nút thành viên thuộc cấp bậc Năm thành lập (`founding_year`) nằm dưới nút gốc `[All]` của phân cấp chiều thời gian `Dim_Time`.
-* **Kỹ thuật MDX áp dụng:** Hàm điều hướng phân cấp cây `Descendants()`.
+#### 3.7.8. Câu 8: Phân tích tần suất chuyển hướng mô hình (Pivots) và vòng đời trung bình của nhóm Startup thoái vốn thành công
+* **Mục tiêu nghiệp vụ:** Tính số lần chuyển hướng mô hình kinh doanh (`pivots`) và số năm hoạt động trung bình (`years_to_outcome`) của các startup đạt kết quả `acquired` hoặc `ipo`.
+* **Kỹ thuật MDX áp dụng:** Lọc tập thuộc tính thành viên `{[Dim Outcome].[outcome].&[acquired], [Dim Outcome].[outcome].&[ipo]}` trên trục dòng và đưa hai độ đo lên trục cột.
 * **Đoạn mã truy vấn MDX:**
 
 ```mdx
 SELECT
-  NON EMPTY {[Measures].[Fact Startup Count], [Measures].[failed]} ON COLUMNS,
-  NON EMPTY Descendants([Dim Time].[founding_year].[All], [Dim Time].[founding_year].[founding_year]) ON ROWS
+  NON EMPTY {[Measures].[pivots], [Measures].[years_to_outcome]} ON COLUMNS,
+  NON EMPTY {[Dim Outcome].[outcome].&[acquired], [Dim Outcome].[outcome].&[ipo]} ON ROWS
 FROM [Startup Cube]
 ```
 
-* **Diễn giải cú pháp:** Hàm `Descendants()` giúp duyệt cây phân cấp linh hoạt đến đúng cấp bậc `founding_year` mà không bị giới hạn bởi quan hệ cha-con trực tiếp `.Children`.
+* **Diễn giải cú pháp:** Truy vấn tập trung bóc tách hai thước đo thành công cốt lõi cho nhóm các doanh nghiệp thoái vốn thành công.
 
 ---
 
@@ -264,19 +264,19 @@ FROM [Startup Cube]
 
 ---
 
-#### 3.7.15. Câu 15: Phân tích ảnh hưởng của Co-founder Kỹ thuật tới chỉ số hiệu quả tiếp thị
-* **Mục tiêu nghiệp vụ:** Khảo sát sự khác biệt về điểm số phù hợp thị trường (`product_market_fit_score`) và hiệu quả tiếp thị (`marketing_effectiveness`) giữa nhóm startup có nhà đồng sáng lập phụ trách kỹ thuật (`technical_cofounder = 1`) và nhóm không có (`technical_cofounder = 0`).
+#### 3.7.15. Câu 15: Phân tích ảnh hưởng của Co-founder Kỹ thuật tới chỉ số hiệu quả tiếp thị và sức khỏe kinh tế đơn vị
+* **Mục tiêu nghiệp vụ:** So sánh hiệu quả tiếp thị (`marketing_effectiveness`) và sức khỏe kinh tế đơn vị (`unit_economics_score`) giữa nhóm startup có nhà đồng sáng lập phụ trách kỹ thuật (`technical_cofounder = 1`) và nhóm không có (`technical_cofounder = 0`).
 * **Kỹ thuật MDX áp dụng:** Đưa thuộc tính `technical_cofounder` từ `Dim_Founder` làm trục định danh.
 * **Đoạn mã truy vấn MDX:**
 
 ```mdx
 SELECT
-  NON EMPTY {[Measures].[product_market_fit_score], [Measures].[marketing_effectiveness]} ON COLUMNS,
+  NON EMPTY {[Measures].[marketing_effectiveness], [Measures].[unit_economics_score]} ON COLUMNS,
   NON EMPTY [Dim Founder].[technical_cofounder].[technical_cofounder].Members ON ROWS
 FROM [Startup Cube]
 ```
 
-* **Diễn giải cú pháp:** TRUY VẤN đối chiếu sự chênh lệch chất lượng vận hành theo sự hiện diện của nhân sự kỹ thuật trong ban sáng lập.
+* **Diễn giải cú pháp:** Truy vấn đối chiếu sự chênh lệch chất lượng vận hành theo sự hiện diện của nhân sự kỹ thuật trong ban sáng lập.
 
 ---
 
@@ -291,11 +291,11 @@ FROM [Startup Cube]
 | **MDX 5** | Top 3 ngành nghề thu hút vốn lớn nhất | `TopCount()` | `total_raised_usd` | `Dim_Industry.industry` |
 | **MDX 6** | Tỷ lệ % vốn đóng góp so với toàn thị trường | Tuple `([All], [Measure])` | `total_raised_usd` | `Dim_Industry.industry` |
 | **MDX 7** | Lọc mâu thuẫn cofounder > 5.0 | `Filter()` | `cofounder_conflict`, `team_completeness` | `Dim_Founder.founder_key` |
-| **MDX 8** | Điều hướng phân cấp Năm thành lập | `Descendants()` | `Fact Startup Count`, `failed` | `Dim_Time.founding_year` |
+| **MDX 8** | Pivots & Vòng đời ở nhóm Thoái vốn thành công | Trục `ROWS` lọc `acquired`/`ipo` | `pivots`, `years_to_outcome` | `Dim_Outcome.outcome` |
 | **MDX 9** | Tỷ lệ % Thất bại theo Nguyên nhân | `WITH MEMBER`, `IIF()` | `failed`, `Fact Startup Count` | `Dim_Outcome.failure_reason` |
 | **MDX 10** | Cắt lát dữ liệu ngành `tech_saas` | Mệnh đề `WHERE` | `total_raised_usd`, `monthly_burn_rate`, `runway_months` | `Dim_Industry.industry` (`tech_saas`) |
 | **MDX 11** | So sánh PMF theo Premature Scaling | Trục `ROWS` nhị phân | `product_market_fit_score`, `unit_economics_score` | `Dim_Execution.premature_scaling` |
 | **MDX 12** | Vốn gọi lũy kế theo năm thành lập | `YTD()`, `Sum()`, `CurrentMember` | `total_raised_usd` | `Dim_Time.founding_year` |
 | **MDX 13** | So sánh số Startup thành lập với năm trước | `ParallelPeriod()` | `Fact Startup Count` | `Dim_Time.founding_year` |
 | **MDX 14** | Sắp xếp Nguồn vốn theo tỷ lệ sống sót | `Order()`, `BDESC`, `WITH SET` | `survived_5y`, `Fact Startup Count` | `Dim_Funding.funding_path` |
-| **MDX 15** | Tác động của Technical Cofounder tới Tiếp thị | Trục `ROWS` nhị phân | `product_market_fit_score`, `marketing_effectiveness` | `Dim_Founder.technical_cofounder` |
+| **MDX 15** | Tác động của Technical Cofounder tới Tiếp thị & Unit Economics | Trục `ROWS` nhị phân | `marketing_effectiveness`, `unit_economics_score` | `Dim_Founder.technical_cofounder` |

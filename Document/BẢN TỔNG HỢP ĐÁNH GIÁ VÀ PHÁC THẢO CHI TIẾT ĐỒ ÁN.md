@@ -48,14 +48,14 @@ Sử dụng **Lược đồ Hình sao (Star Schema)** thuần túy với trung t
 5. **Manual Q5 (Roll-up & Pivot):** Xoay ma trận số lượng Startup theo `founding_year` x `outcome`.
 6. **Manual Q6 (Slice & Drill-down):** Vốn huy động trung bình theo số lần thoái vốn của Founder (`founder_prior_exits`) qua từng ngành.
 7. **Manual Q7 (Dice & Slice):** Tỷ lệ mở rộng quá sớm (`premature_scaling = 1`) theo hình thức gọi vốn ở nhóm có điểm PMF < 5.0.
-8. **Manual Q8 (Slice & Roll-up):** Tính số lần chuyển hướng mô hình (`pivots`) trung bình của các Startup đạt kết quả `acquired` hoặc `ipo`.
+8. **Manual Q8 (Slice & Roll-up):** Tính số lần chuyển hướng mô hình (`pivots`) và số năm hoạt động trung bình (`years_to_outcome`) của các Startup đạt kết quả `acquired` hoặc `ipo`.
 9. **Manual Q9 (Slice & Pivot):** Phân bổ nguyên nhân thất bại hàng đầu (`failure_reason`) xoay theo từng Ngành nghề.
 10. **Manual Q10 (Dice):** Tương quan giữa `n_cofounders` và `team_completeness` ở nhóm có `technical_cofounder = 1`.
 11. **Manual Q11 (Slice & Drill-down):** Vốn huy động và tỷ lệ sống sót theo nhóm độ tuổi của Lead Founder (`age_of_founder`).
 12. **Manual Q12 (Dice):** Phân tích `runway_months` và `monthly_burn_rate` của nhóm `did_customer_validation = 1` vs `0`.
 13. **Manual Q13 (Slice & Pivot):** Ma trận Dung lượng thị trường (`market_size_score`) x Trạng thái kết quả (`outcome`).
 14. **Manual Q14 (Dice & Drill-down):** Nhóm rủi ro tài chính cao (`monthly_burn_rate > $50,000` + `runway_months < 12`) theo hình thức gọi vốn.
-15. **Manual Q15 (Roll-up & Slice):** So sánh `marketing_effectiveness` và `unit_economics_score` trung bình giữa các ngành công nghệ (`tech_saas`, `fintech`, `healthtech`).
+15. **Manual Q15 (Roll-up & Slice):** So sánh `marketing_effectiveness` và `unit_economics_score` trung bình giữa nhóm startup có Co-founder kỹ thuật (`technical_cofounder = 1`) và nhóm không có (`0`).
 
 ---
 
@@ -132,11 +132,11 @@ SELECT
 FROM [Startup Cube]
 ```
 
-#### MDX 8: Điều hướng phân cấp thời gian bằng hàm `DESCENDANTS()`
+#### MDX 8: Phân tích tần suất Pivots và vòng đời của nhóm Startup thoái vốn thành công
 ```mdx
 SELECT
-  NON EMPTY {[Measures].[Fact Startup Count], [Measures].[failed]} ON COLUMNS,
-  NON EMPTY Descendants([Dim Time].[founding_year].[All], [Dim Time].[founding_year].[founding_year]) ON ROWS
+  NON EMPTY {[Measures].[pivots], [Measures].[years_to_outcome]} ON COLUMNS,
+  NON EMPTY {[Dim Outcome].[outcome].&[acquired], [Dim Outcome].[outcome].&[ipo]} ON ROWS
 FROM [Startup Cube]
 ```
 
@@ -205,10 +205,10 @@ SELECT
 FROM [Startup Cube]
 ```
 
-#### MDX 15: Phân tích ảnh hưởng của `technical_cofounder` đến hiệu quả tiếp thị
+#### MDX 15: Phân tích ảnh hưởng của `technical_cofounder` đến hiệu quả tiếp thị và Unit Economics
 ```mdx
 SELECT
-  NON EMPTY {[Measures].[product_market_fit_score], [Measures].[marketing_effectiveness]} ON COLUMNS,
+  NON EMPTY {[Measures].[marketing_effectiveness], [Measures].[unit_economics_score]} ON COLUMNS,
   NON EMPTY [Dim Founder].[technical_cofounder].[technical_cofounder].Members ON ROWS
 FROM [Startup Cube]
 ```
