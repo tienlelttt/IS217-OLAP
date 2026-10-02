@@ -72,7 +72,7 @@ CREATE TABLE dbo.Dim_Founder (
     founder_key              INT IDENTITY(1,1) NOT NULL,
     founder_prior_exits      INT NOT NULL,               -- Số lần thoái vốn thành công trước đó (0: Chưa, 1: 1 lần, 2+: Nhiều lần)
     prior_failures           INT NOT NULL,               -- Số lần thất bại ở các dự án khởi nghiệp trước
-    domain_experience_years  FLOAT NOT NULL,             -- Số năm kinh nghiệm làm việc trong ngành của Lead Founder
+    domain_experience_years  DECIMAL(5,2) NOT NULL,      -- Số năm kinh nghiệm làm việc trong ngành của Lead Founder (Dùng DECIMAL để hỗ trợ SSIS Lookup)
     technical_cofounder      INT NOT NULL,               -- Cờ nhị phân: 1 nếu có Co-founder kỹ thuật, 0 nếu không
     age_of_founder           INT NOT NULL,               -- Độ tuổi của Lead Founder tại thời điểm thành lập
     CONSTRAINT PK_Dim_Founder PRIMARY KEY CLUSTERED (founder_key)

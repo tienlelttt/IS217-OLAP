@@ -38,3 +38,11 @@ Desktop.ini
 
 # Video (often large)
 Video/*.mp4
+
+# Visual Studio & SSIS build artifacts
+.vs/
+[Bb]in/
+[Oo]bj/
+*.bak
+*.ispac
+
