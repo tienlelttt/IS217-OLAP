@@ -111,6 +111,7 @@ Trong cửa sổ **Connection Managers** ở góc dưới giao diện Visual Stu
 
 #### 2. Kết nối Đích Kho dữ liệu (`OLE DB Connection Manager`):
 1. Nhấp chuột phải ➔ Chọn **New OLE DB Connection...** ➔ Bấm **New...**
+2. **Provider:** Microsoft OLE DB Driver for SQL Server. 
 2. **Server name:** Nhập **`.`** *(dấu chấm)* hoặc `localhost` (tương ứng với Instance SQL Server cục bộ).
 3. **Log on to the server:** Chọn **`Use Windows NT Integrated Security`** (Windows Authentication).
 4. **Initial catalog (Database):** Chọn CSDL **`StartupSurvival_DW`**.
@@ -541,21 +542,6 @@ UNION ALL
 SELECT 'Dim_Founder', COUNT(*) - 1 FROM dbo.Dim_Founder
 UNION ALL
 SELECT 'Dim_Time', COUNT(*) - 1 FROM dbo.Dim_Time;
-
--- 3. Kiểm tra phép Nối Star Schema toàn vẹn 100%
-SELECT TOP 5 
-    f.startup_id,
-    i.industry,
-    fn.funding_path,
-    o.outcome,
-    fo.domain_experience_years,
-    f.total_raised_usd,
-    f.product_market_fit_score
-FROM dbo.Fact_Startup f
-JOIN dbo.Dim_Industry i ON f.industry_key = i.industry_key
-JOIN dbo.Dim_Funding fn ON f.funding_key = fn.funding_key
-JOIN dbo.Dim_Outcome o ON f.outcome_key = o.outcome_key
-JOIN dbo.Dim_Founder fo ON f.founder_key = fo.founder_key;
 ```
 
 #### 📊 Bảng Kết Quả Kỳ Vọng Hiển Thị Trên Màn Hình SSMS:
@@ -582,3 +568,120 @@ JOIN dbo.Dim_Founder fo ON f.founder_key = fo.founder_key;
 4. **Kiểm tra ô Sort loại trùng ở cả 6 Bảng Dim:** Đảm bảo ô **`Remove rows with duplicate sort values`** đã được tick chọn ở tất cả 6 khối Sort của 6 Data Flow Dim.
 5. **Kiểm tra Output khi nối mũi tên Lookup:** Khi kéo mũi tên từ khối Lookup này sang khối tiếp theo trong `DF_Fact_Startup`, luôn luôn chọn chính xác **`Lookup Match Output`**.
 
+---
+Dưới đây là các câu truy vấn SQL được tách riêng biệt cho từng bảng (1 bảng Fact và 6 bảng Dim). Bạn có thể bôi đen từng câu trong SSMS rồi nhấn **F5** để chạy và chụp màn hình kết quả riêng của từng bảng đưa vào báo cáo:
+
+---
+
+```sql
+USE StartupSurvival_DW;
+GO
+```
+
+### 1. Bảng Sự kiện trung tâm: `Fact_Startup`
+> **Kỳ vọng:** Đúng **48,000** dòng (khớp 100% dữ liệu gốc).
+```sql
+-- 1.1. Đếm tổng số dòng
+SELECT COUNT(*) AS [Tong_So_Dong_Fact_Startup] 
+FROM dbo.Fact_Startup;
+
+-- 1.2. Xem 10 dòng dữ liệu thực tế
+SELECT TOP 10 * 
+FROM dbo.Fact_Startup;
+```
+
+---
+
+### 2. Bảng Chiều Thời gian: `Dim_Time`
+> **Kỳ vọng:** **267** dòng (gồm **266** cặp năm từ 2008 đến 2021 + **1** dòng mặc định `SK = -1`).
+```sql
+-- 2.1. Đếm tổng số dòng
+SELECT COUNT(*) AS [Tong_So_Dong_Dim_Time] 
+FROM dbo.Dim_Time;
+
+-- 2.2. Xem dữ liệu thực tế (bỏ qua dòng SK = -1)
+SELECT TOP 10 * 
+FROM dbo.Dim_Time 
+WHERE time_key <> -1 
+ORDER BY founding_year, outcome_year;
+```
+
+---
+
+### 3. Bảng Chiều Ngành nghề: `Dim_Industry`
+> **Kỳ vọng:** **12** dòng (gồm **11** lĩnh vực hoạt động + **1** dòng mặc định `SK = -1`).
+```sql
+-- 3.1. Đếm tổng số dòng
+SELECT COUNT(*) AS [Tong_So_Dong_Dim_Industry] 
+FROM dbo.Dim_Industry;
+
+-- 3.2. Xem toàn bộ 11 ngành nghề
+SELECT * 
+FROM dbo.Dim_Industry 
+WHERE industry_key <> -1;
+```
+
+---
+
+### 4. Bảng Chiều Lộ trình Vốn: `Dim_Funding`
+> **Kỳ vọng:** **5** dòng (gồm **4** hình thức gọi vốn + **1** dòng mặc định `SK = -1`).
+```sql
+-- 4.1. Đếm tổng số dòng
+SELECT COUNT(*) AS [Tong_So_Dong_Dim_Funding] 
+FROM dbo.Dim_Funding;
+
+-- 4.2. Xem toàn bộ 4 hình thức gọi vốn
+SELECT * 
+FROM dbo.Dim_Funding 
+WHERE funding_key <> -1;
+```
+
+---
+
+### 5. Bảng Chiều Ban sáng lập: `Dim_Founder`
+> **Kỳ vọng:** **23,694** dòng (gồm **23,693** hồ sơ sáng lập độc nhất + **1** dòng mặc định `SK = -1`).
+```sql
+-- 5.1. Đếm tổng số dòng
+SELECT COUNT(*) AS [Tong_So_Dong_Dim_Founder] 
+FROM dbo.Dim_Founder;
+
+-- 5.2. Xem 10 hồ sơ Founder mẫu
+SELECT TOP 10 * 
+FROM dbo.Dim_Founder 
+WHERE founder_key <> -1;
+```
+
+---
+
+### 6. Bảng Chiều Thực thi & Rủi ro: `Dim_Execution`
+> **Kỳ vọng:** **5** dòng (gồm **4** tổ hợp thực thi cờ nhị phân + **1** dòng mặc định `SK = -1`).
+```sql
+-- 6.1. Đếm tổng số dòng
+SELECT COUNT(*) AS [Tong_So_Dong_Dim_Execution] 
+FROM dbo.Dim_Execution;
+
+-- 6.2. Xem toàn bộ 4 tổ hợp thực thi
+SELECT * 
+FROM dbo.Dim_Execution 
+WHERE execution_key <> -1;
+```
+
+---
+
+### 7. Bảng Chiều Kết quả & Lý do thất bại: `Dim_Outcome`
+> **Kỳ vọng:** **12** dòng (gồm **11** tổ hợp kết quả + **1** dòng mặc định `SK = -1`).
+```sql
+-- 7.1. Đếm tổng số dòng
+SELECT COUNT(*) AS [Tong_So_Dong_Dim_Outcome] 
+FROM dbo.Dim_Outcome;
+
+-- 7.2. Xem toàn bộ 11 kết quả & nguyên nhân thất bại
+SELECT * 
+FROM dbo.Dim_Outcome 
+WHERE outcome_key <> -1;
+```
+
+---
+
+### 💡 Mẹo chụp ảnh cho báo cáo:
+* Với các bảng danh mục ít dòng (**`Dim_Industry`**, **`Dim_Funding`**, **`Dim_Execution`**, **`Dim_Outcome`**), bạn chạy câu lệnh `SELECT *` sẽ hiển thị trọn vẹn toàn bộ các dòng trên cùng 1 khung hình SSMS, chụp vào báo cáo sẽ rất đầy đủ và đẹp mắt!

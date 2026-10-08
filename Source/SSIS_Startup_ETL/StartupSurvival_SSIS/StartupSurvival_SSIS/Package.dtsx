@@ -1,37 +1,37 @@
 ﻿<?xml version="1.0"?>
 <DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
   DTS:refId="Package"
-  DTS:CreationDate="10/2/2026 5:52:46 PM"
+  DTS:CreationDate="10/7/2026 7:46:27 AM"
   DTS:CreationName="Microsoft.Package"
   DTS:CreatorComputerName="LAPTOP-T4G2DU80"
   DTS:CreatorName="LAPTOP-T4G2DU80\asus"
-  DTS:DTSID="{8BD4F422-B517-41D4-8AE5-B1D51096F6DB}"
+  DTS:DTSID="{0E1D65B4-88E1-4BCD-A29B-2DF7D10412B2}"
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="17.0.1016.0"
   DTS:LocaleID="1066"
   DTS:ObjectName="Package"
   DTS:PackageType="5"
-  DTS:VersionBuild="26"
-  DTS:VersionGUID="{2EAB1F85-729E-41BA-9B31-100FDD0B1222}">
+  DTS:VersionBuild="32"
+  DTS:VersionGUID="{B8A569C9-04A8-4AE5-981D-E2670D17A80A}">
   <DTS:Property
     DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
     <DTS:ConnectionManager
       DTS:refId="Package.ConnectionManagers[localhost.StartupSurvival_DW]"
       DTS:CreationName="OLEDB"
-      DTS:DTSID="{B4E76B42-50CD-4EB2-B969-E518592E37C1}"
+      DTS:DTSID="{22EFFB6F-5FAB-4B3E-BEB9-5121FB750D8A}"
       DTS:ObjectName="localhost.StartupSurvival_DW">
       <DTS:ObjectData>
         <DTS:ConnectionManager
           DTS:ConnectRetryCount="1"
           DTS:ConnectRetryInterval="5"
-          DTS:ConnectionString="Data Source=localhost;Initial Catalog=StartupSurvival_DW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Application Name=SSIS-Package-{B4E76B42-50CD-4EB2-B969-E518592E37C1}localhost.StartupSurvival_DW;Auto Translate=False;" />
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=StartupSurvival_DW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Application Name=SSIS-Package-{22EFFB6F-5FAB-4B3E-BEB9-5121FB750D8A}localhost.StartupSurvival_DW;Auto Translate=False;" />
       </DTS:ObjectData>
     </DTS:ConnectionManager>
     <DTS:ConnectionManager
       DTS:refId="Package.ConnectionManagers[Source_Startup_CSV]"
       DTS:CreationName="FLATFILE"
-      DTS:DTSID="{42EBFD0B-8A57-4D0D-8BA4-E083BF4D369C}"
+      DTS:DTSID="{5B44F16A-9DA2-4CC6-84EA-69F588639890}"
       DTS:ObjectName="Source_Startup_CSV">
       <DTS:ObjectData>
         <DTS:ConnectionManager
@@ -51,7 +51,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="startup_id"
-              DTS:DTSID="{234BEAA0-86D4-490B-AD4B-782C0A412C24}"
+              DTS:DTSID="{36332587-FBD9-4623-BEB8-C6A85974F301}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -60,7 +60,7 @@
               DTS:DataType="130"
               DTS:TextQualified="True"
               DTS:ObjectName="industry"
-              DTS:DTSID="{7949C791-F2C3-4D8C-9BD3-5213B7AC2CA1}"
+              DTS:DTSID="{CF541D9C-2330-4484-9CFA-CCE4E0FDFFB1}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -68,7 +68,7 @@
               DTS:DataType="3"
               DTS:TextQualified="True"
               DTS:ObjectName="founding_year"
-              DTS:DTSID="{704A78CB-18DD-4131-A628-13031B803742}"
+              DTS:DTSID="{51EB0340-5A02-4FE3-BDF8-D7B600A83202}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -77,7 +77,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="macro_climate"
-              DTS:DTSID="{EA07E002-73A3-4D94-8E08-92CDBDCE02C4}"
+              DTS:DTSID="{3A5E3BF9-4515-4C37-868C-25E19BA41E05}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -86,7 +86,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="market_size_score"
-              DTS:DTSID="{67C2D043-2CE1-4518-AF4A-E667A46677E8}"
+              DTS:DTSID="{C0D4E1DB-23BF-40F0-BB2E-A65F14F90B5C}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -95,7 +95,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="competition_intensity"
-              DTS:DTSID="{3F1EC529-9725-4B07-B09D-4F3A15E81219}"
+              DTS:DTSID="{83055A86-471E-4303-BD04-74AF15BEB818}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -103,7 +103,7 @@
               DTS:DataType="3"
               DTS:TextQualified="True"
               DTS:ObjectName="founder_prior_exits"
-              DTS:DTSID="{82BD982C-75D1-4B4C-AD31-E77D14EAC824}"
+              DTS:DTSID="{E5DD4A58-C692-43CD-822A-CA4E55FFB358}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -111,7 +111,7 @@
               DTS:DataType="3"
               DTS:TextQualified="True"
               DTS:ObjectName="prior_failures"
-              DTS:DTSID="{432C00E4-97F6-43DC-8747-D48F0CD6B657}"
+              DTS:DTSID="{A7B53EF8-4362-4E47-8E46-A8313719D276}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -121,7 +121,7 @@
               DTS:DataScale="2"
               DTS:TextQualified="True"
               DTS:ObjectName="domain_experience_years"
-              DTS:DTSID="{14840157-E7C4-42F2-A4DA-19047B93B59A}"
+              DTS:DTSID="{50B51AA7-2202-4757-909E-65EC460F7039}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -129,7 +129,7 @@
               DTS:DataType="3"
               DTS:TextQualified="True"
               DTS:ObjectName="technical_cofounder"
-              DTS:DTSID="{5E54EF0D-0618-4E29-A33B-E01BDBE8B19C}"
+              DTS:DTSID="{C44A2D63-D6B6-4BB7-A9AC-A5D092321370}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -138,7 +138,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="n_cofounders"
-              DTS:DTSID="{E57DA5B0-83A7-4DF1-8EE6-641164CA85F4}"
+              DTS:DTSID="{418A7EF2-6FED-417B-B8CE-DC54B2884817}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -147,7 +147,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="cofounder_conflict"
-              DTS:DTSID="{084D1F73-E25B-4642-B9B0-A8D5B0DB6EC6}"
+              DTS:DTSID="{DDAAE268-3959-4F1B-A520-859E0154590D}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -156,7 +156,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="team_completeness"
-              DTS:DTSID="{61BA208E-2744-4D97-B998-B5CAA7A49FF6}"
+              DTS:DTSID="{CC50E792-1E3E-47D7-9F0F-1077C1F4EF01}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -164,7 +164,7 @@
               DTS:DataType="3"
               DTS:TextQualified="True"
               DTS:ObjectName="age_of_founder"
-              DTS:DTSID="{B931F03E-518B-479F-86C3-BAC1FE584809}"
+              DTS:DTSID="{B79C32C3-4B4B-4F78-AD99-A66A45680F37}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -173,7 +173,7 @@
               DTS:DataType="130"
               DTS:TextQualified="True"
               DTS:ObjectName="funding_path"
-              DTS:DTSID="{1766EFD6-C58A-4E53-B94F-5C8ECB5429C0}"
+              DTS:DTSID="{FA07B3CA-D441-4C3D-9FF4-31B7B867C61D}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -182,7 +182,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="total_raised_usd"
-              DTS:DTSID="{18B8E66D-4230-4B35-A385-523F83855FF5}"
+              DTS:DTSID="{8F5CA603-B6BF-4378-A1A9-BC58C04E9005}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -191,7 +191,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="monthly_burn_rate"
-              DTS:DTSID="{0CB4FFF4-9362-4C9E-890A-D1FD9A367374}"
+              DTS:DTSID="{4E6E950F-C751-4B63-90AB-CEF8C215EF33}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -200,7 +200,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="runway_months"
-              DTS:DTSID="{EB249982-99D8-4328-9138-FF10A909AF69}"
+              DTS:DTSID="{AD47B4D9-BC96-4272-9B8D-F5CEE781A842}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -209,7 +209,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="product_market_fit_score"
-              DTS:DTSID="{B939E948-1B2E-40AF-9F86-A46AD134B7D7}"
+              DTS:DTSID="{158D6848-562F-4E2A-B52B-1247C4243A3B}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -217,7 +217,7 @@
               DTS:DataType="3"
               DTS:TextQualified="True"
               DTS:ObjectName="did_customer_validation"
-              DTS:DTSID="{54FF8DCE-7CFE-4F58-8114-B5C49563235A}"
+              DTS:DTSID="{06E11989-B748-413A-B674-BA3C73E77F14}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -225,7 +225,7 @@
               DTS:DataType="3"
               DTS:TextQualified="True"
               DTS:ObjectName="premature_scaling"
-              DTS:DTSID="{836913D4-8614-403A-AA7A-FE5C2D1B4AF6}"
+              DTS:DTSID="{DE042B9F-7483-4A34-9A22-FE2A5D70D6DE}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -234,7 +234,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="pivots"
-              DTS:DTSID="{3B865053-FD8C-48DE-9C94-E5F300712BBC}"
+              DTS:DTSID="{E1A440C0-0819-488A-9603-12B0A3A512CB}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -243,7 +243,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="unit_economics_score"
-              DTS:DTSID="{33A38734-1126-4195-82E8-F9ADEB1D2CDF}"
+              DTS:DTSID="{8EB627A9-AA30-4CB0-8B90-5E5EBEE6B5C8}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -252,7 +252,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="marketing_effectiveness"
-              DTS:DTSID="{287F8EE2-EB57-441D-AE34-AA8758ACE4BA}"
+              DTS:DTSID="{6F8F46A5-6680-498D-A83E-C921D90E09E7}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -260,7 +260,7 @@
               DTS:DataType="3"
               DTS:TextQualified="True"
               DTS:ObjectName="years_to_outcome"
-              DTS:DTSID="{FD93FBA8-1F8E-4EF0-8130-A71A3FCE5D05}"
+              DTS:DTSID="{1E5C41EF-9916-4658-9364-A31DD636ED64}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -269,7 +269,7 @@
               DTS:DataType="130"
               DTS:TextQualified="True"
               DTS:ObjectName="failure_reason"
-              DTS:DTSID="{357439A5-5693-4591-BD9B-36161A798D3A}"
+              DTS:DTSID="{AAD7A045-EDB7-401A-B761-DD043D147534}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -278,7 +278,7 @@
               DTS:DataType="130"
               DTS:TextQualified="True"
               DTS:ObjectName="outcome"
-              DTS:DTSID="{35869E5F-27C9-4FE4-BE10-52C42C714F48}"
+              DTS:DTSID="{0BCFBFAD-CE2D-42F2-8AEB-14132077676D}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -287,7 +287,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="survived_5y"
-              DTS:DTSID="{5EDD2B12-5291-4604-8E21-3E325A0DC90F}"
+              DTS:DTSID="{AE83FF1D-B685-4FBF-B3D4-53C12F81FF8D}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -296,7 +296,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="failed"
-              DTS:DTSID="{03500E09-289F-4EE9-85D4-E53FCE467AC7}"
+              DTS:DTSID="{48DC0B00-F9B9-4CF3-8051-230DF89FA139}"
               DTS:CreationName="" />
           </DTS:FlatFileColumns>
         </DTS:ConnectionManager>
@@ -309,7 +309,7 @@
       DTS:refId="Package\DF_Dim_Execution"
       DTS:CreationName="Microsoft.Pipeline"
       DTS:Description="Data Flow Task"
-      DTS:DTSID="{D8EA45EF-F029-4AA3-9FF9-1ED8483ED203}"
+      DTS:DTSID="{9096E516-1386-4FC1-A577-962624757819}"
       DTS:ExecutableType="Microsoft.Pipeline"
       DTS:LocaleID="-1"
       DTS:ObjectName="DF_Dim_Execution"
@@ -556,7 +556,7 @@
                   <outputColumns>
                     <outputColumn
                       refId="Package\DF_Dim_Execution\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
-                      codePage="65001"
+                      codePage="1252"
                       dataType="text"
                       description="Flat File Source Error Output Column"
                       lineageId="Package\DF_Dim_Execution\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
@@ -825,7 +825,7 @@
       DTS:refId="Package\DF_Dim_Founder"
       DTS:CreationName="Microsoft.Pipeline"
       DTS:Description="Data Flow Task"
-      DTS:DTSID="{2E638D55-0746-4A0B-A479-AD14F7ED38F4}"
+      DTS:DTSID="{70E9870B-2C80-4697-9E8D-2AED9F70A444}"
       DTS:ExecutableType="Microsoft.Pipeline"
       DTS:LocaleID="-1"
       DTS:ObjectName="DF_Dim_Founder"
@@ -910,13 +910,13 @@
                       refId="Package\DF_Dim_Founder\Flat File Source.Outputs[Flat File Source Output].Columns[domain_experience_years]"
                       dataType="numeric"
                       errorOrTruncationOperation="Conversion"
-                      errorRowDisposition="IgnoreFailure"
+                      errorRowDisposition="FailComponent"
                       externalMetadataColumnId="Package\DF_Dim_Founder\Flat File Source.Outputs[Flat File Source Output].ExternalColumns[domain_experience_years]"
                       lineageId="Package\DF_Dim_Founder\Flat File Source.Outputs[Flat File Source Output].Columns[domain_experience_years]"
                       name="domain_experience_years"
                       precision="5"
                       scale="2"
-                      truncationRowDisposition="IgnoreFailure">
+                      truncationRowDisposition="FailComponent">
                       <properties>
                         <property
                           dataType="System.Boolean"
@@ -1134,7 +1134,7 @@
                   <outputColumns>
                     <outputColumn
                       refId="Package\DF_Dim_Founder\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
-                      codePage="65001"
+                      codePage="1252"
                       dataType="text"
                       description="Flat File Source Error Output Column"
                       lineageId="Package\DF_Dim_Founder\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
@@ -1534,7 +1534,7 @@
       DTS:refId="Package\DF_Dim_Funding"
       DTS:CreationName="Microsoft.Pipeline"
       DTS:Description="Data Flow Task"
-      DTS:DTSID="{2DB1AA3F-9B66-4927-8C35-F2859B63F599}"
+      DTS:DTSID="{43B08B01-E473-41EF-BE1B-6E8C258CDB94}"
       DTS:ExecutableType="Microsoft.Pipeline"
       DTS:LocaleID="-1"
       DTS:ObjectName="DF_Dim_Funding"
@@ -1840,7 +1840,7 @@
                   <outputColumns>
                     <outputColumn
                       refId="Package\DF_Dim_Funding\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
-                      codePage="65001"
+                      codePage="1252"
                       dataType="text"
                       description="Flat File Source Error Output Column"
                       lineageId="Package\DF_Dim_Funding\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
@@ -2076,7 +2076,7 @@
       DTS:refId="Package\DF_Dim_Industry"
       DTS:CreationName="Microsoft.Pipeline"
       DTS:Description="Data Flow Task"
-      DTS:DTSID="{4DE60DE9-28A2-4583-BA90-3F68425BC03B}"
+      DTS:DTSID="{8ECA8E9D-9A60-43A7-A972-CEC563A4FD6B}"
       DTS:ExecutableType="Microsoft.Pipeline"
       DTS:LocaleID="-1"
       DTS:ObjectName="DF_Dim_Industry"
@@ -2382,7 +2382,7 @@
                   <outputColumns>
                     <outputColumn
                       refId="Package\DF_Dim_Industry\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
-                      codePage="65001"
+                      codePage="1252"
                       dataType="text"
                       description="Flat File Source Error Output Column"
                       lineageId="Package\DF_Dim_Industry\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
@@ -2618,7 +2618,7 @@
       DTS:refId="Package\DF_Dim_Outcome"
       DTS:CreationName="Microsoft.Pipeline"
       DTS:Description="Data Flow Task"
-      DTS:DTSID="{075203C2-0B01-45FB-9F61-19D1CBEAD74B}"
+      DTS:DTSID="{BC468D58-F4E6-4943-8797-80FEE03B8396}"
       DTS:ExecutableType="Microsoft.Pipeline"
       DTS:LocaleID="-1"
       DTS:ObjectName="DF_Dim_Outcome"
@@ -2973,7 +2973,7 @@
                   <outputColumns>
                     <outputColumn
                       refId="Package\DF_Dim_Outcome\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
-                      codePage="65001"
+                      codePage="1252"
                       dataType="text"
                       description="Flat File Source Error Output Column"
                       lineageId="Package\DF_Dim_Outcome\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
@@ -3253,7 +3253,7 @@
       DTS:refId="Package\DF_Dim_Time"
       DTS:CreationName="Microsoft.Pipeline"
       DTS:Description="Data Flow Task"
-      DTS:DTSID="{4FD4E9B8-6DD8-488B-B305-948EA32761D0}"
+      DTS:DTSID="{02488F42-0042-4A7C-9EB5-16E8E158F7FA}"
       DTS:ExecutableType="Microsoft.Pipeline"
       DTS:LocaleID="-1"
       DTS:ObjectName="DF_Dim_Time"
@@ -3585,7 +3585,7 @@
                   <outputColumns>
                     <outputColumn
                       refId="Package\DF_Dim_Time\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
-                      codePage="65001"
+                      codePage="1252"
                       dataType="text"
                       description="Flat File Source Error Output Column"
                       lineageId="Package\DF_Dim_Time\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
@@ -3888,7 +3888,7 @@
       DTS:refId="Package\DF_Fact_Startup"
       DTS:CreationName="Microsoft.Pipeline"
       DTS:Description="Data Flow Task"
-      DTS:DTSID="{020B6837-BA6F-4A61-8E14-DB6DCC966273}"
+      DTS:DTSID="{20FA6581-C7C1-4C96-A224-4537943AE2F6}"
       DTS:ExecutableType="Microsoft.Pipeline"
       DTS:LocaleID="-1"
       DTS:ObjectName="DF_Fact_Startup"
@@ -4102,13 +4102,13 @@
                       refId="Package\DF_Fact_Startup\Flat File Source.Outputs[Flat File Source Output].Columns[domain_experience_years]"
                       dataType="numeric"
                       errorOrTruncationOperation="Conversion"
-                      errorRowDisposition="IgnoreFailure"
+                      errorRowDisposition="FailComponent"
                       externalMetadataColumnId="Package\DF_Fact_Startup\Flat File Source.Outputs[Flat File Source Output].ExternalColumns[domain_experience_years]"
                       lineageId="Package\DF_Fact_Startup\Flat File Source.Outputs[Flat File Source Output].Columns[domain_experience_years]"
                       name="domain_experience_years"
                       precision="5"
                       scale="2"
-                      truncationRowDisposition="IgnoreFailure">
+                      truncationRowDisposition="FailComponent">
                       <properties>
                         <property
                           dataType="System.Boolean"
@@ -4713,7 +4713,7 @@
                   <outputColumns>
                     <outputColumn
                       refId="Package\DF_Fact_Startup\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
-                      codePage="65001"
+                      codePage="1252"
                       dataType="text"
                       description="Flat File Source Error Output Column"
                       lineageId="Package\DF_Fact_Startup\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
@@ -4816,22 +4816,6 @@ where [refTable].[did_customer_validation] = ? and [refTable].[premature_scaling
                   name="Lookup Input">
                   <inputColumns>
                     <inputColumn
-                      refId="Package\DF_Fact_Startup\Lookup_Execution.Inputs[Lookup Input].Columns[premature_scaling]"
-                      cachedDataType="i4"
-                      cachedName="premature_scaling"
-                      lineageId="Package\DF_Fact_Startup\Flat File Source.Outputs[Flat File Source Output].Columns[premature_scaling]">
-                      <properties>
-                        <property
-                          dataType="System.String"
-                          description="Specifies the column in the reference table that a column joins."
-                          name="JoinToReferenceColumn">premature_scaling</property>
-                        <property
-                          dataType="System.Null"
-                          description="Specifies the column in the reference table from which a column is copied."
-                          name="CopyFromReferenceColumn" />
-                      </properties>
-                    </inputColumn>
-                    <inputColumn
                       refId="Package\DF_Fact_Startup\Lookup_Execution.Inputs[Lookup Input].Columns[did_customer_validation]"
                       cachedDataType="i4"
                       cachedName="did_customer_validation"
@@ -4841,6 +4825,22 @@ where [refTable].[did_customer_validation] = ? and [refTable].[premature_scaling
                           dataType="System.String"
                           description="Specifies the column in the reference table that a column joins."
                           name="JoinToReferenceColumn">did_customer_validation</property>
+                        <property
+                          dataType="System.Null"
+                          description="Specifies the column in the reference table from which a column is copied."
+                          name="CopyFromReferenceColumn" />
+                      </properties>
+                    </inputColumn>
+                    <inputColumn
+                      refId="Package\DF_Fact_Startup\Lookup_Execution.Inputs[Lookup Input].Columns[premature_scaling]"
+                      cachedDataType="i4"
+                      cachedName="premature_scaling"
+                      lineageId="Package\DF_Fact_Startup\Flat File Source.Outputs[Flat File Source Output].Columns[premature_scaling]">
+                      <properties>
+                        <property
+                          dataType="System.String"
+                          description="Specifies the column in the reference table that a column joins."
+                          name="JoinToReferenceColumn">premature_scaling</property>
                         <property
                           dataType="System.Null"
                           description="Specifies the column in the reference table from which a column is copied."
@@ -6155,7 +6155,7 @@ where [refTable].[founding_year] = ?</property>
       DTS:refId="Package\SQL_Reset_DW_Data"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
       DTS:Description="Execute SQL Task"
-      DTS:DTSID="{C6795F85-985F-4FED-89F8-7F47F7A638A7}"
+      DTS:DTSID="{B4F30B6A-FF79-4156-8D35-A664B0604F8F}"
       DTS:ExecutableType="Microsoft.ExecuteSQLTask"
       DTS:LocaleID="-1"
       DTS:ObjectName="SQL_Reset_DW_Data"
@@ -6164,7 +6164,7 @@ where [refTable].[founding_year] = ?</property>
       <DTS:Variables />
       <DTS:ObjectData>
         <SQLTask:SqlTaskData
-          SQLTask:Connection="{B4E76B42-50CD-4EB2-B969-E518592E37C1}"
+          SQLTask:Connection="{22EFFB6F-5FAB-4B3E-BEB9-5121FB750D8A}"
           SQLTask:SqlStatementSource="USE StartupSurvival_DW;&#xA;GO&#xA;&#xA;BEGIN TRY&#xA;    BEGIN TRANSACTION;&#xA;&#xA;    TRUNCATE TABLE dbo.Fact_Startup;&#xA;&#xA;    DELETE FROM dbo.Dim_Time WHERE time_key &lt;&gt; -1;&#xA;    DELETE FROM dbo.Dim_Industry WHERE industry_key &lt;&gt; -1;&#xA;    DELETE FROM dbo.Dim_Funding WHERE funding_key &lt;&gt; -1;&#xA;    DELETE FROM dbo.Dim_Founder WHERE founder_key &lt;&gt; -1;&#xA;    DELETE FROM dbo.Dim_Execution WHERE execution_key &lt;&gt; -1;&#xA;    DELETE FROM dbo.Dim_Outcome WHERE outcome_key &lt;&gt; -1;&#xA;&#xA;    DBCC CHECKIDENT ('dbo.Dim_Time', RESEED, 0);&#xA;    DBCC CHECKIDENT ('dbo.Dim_Industry', RESEED, 0);&#xA;    DBCC CHECKIDENT ('dbo.Dim_Funding', RESEED, 0);&#xA;    DBCC CHECKIDENT ('dbo.Dim_Founder', RESEED, 0);&#xA;    DBCC CHECKIDENT ('dbo.Dim_Execution', RESEED, 0);&#xA;    DBCC CHECKIDENT ('dbo.Dim_Outcome', RESEED, 0);&#xA;&#xA;    COMMIT TRANSACTION;&#xA;    PRINT N'[Thành công] Đã dọn dẹp dữ liệu và bảo tồn bản ghi mặc định SK = -1!';&#xA;END TRY&#xA;BEGIN CATCH&#xA;    IF @@TRANCOUNT &gt; 0&#xA;        ROLLBACK TRANSACTION;&#xA;        &#xA;    PRINT N'[Lỗi] Quá trình dọn dẹp thất bại: ' + ERROR_MESSAGE();&#xA;    THROW;&#xA;END CATCH;&#xA;GO&#xA;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
       </DTS:ObjectData>
     </DTS:Executable>
@@ -6173,7 +6173,7 @@ where [refTable].[founding_year] = ?</property>
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint]"
       DTS:CreationName=""
-      DTS:DTSID="{524E284D-864D-4C27-9790-9810B9B7C05D}"
+      DTS:DTSID="{30F8C572-B2C0-4E79-9910-DB8A5EBCEE43}"
       DTS:From="Package\SQL_Reset_DW_Data"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint"
@@ -6181,7 +6181,7 @@ where [refTable].[founding_year] = ?</property>
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
       DTS:CreationName=""
-      DTS:DTSID="{8160FFBD-2B2D-4FF1-BA8B-8D7A5998B32E}"
+      DTS:DTSID="{D9293512-CB70-4BE4-92DE-4BC8745D6885}"
       DTS:From="Package\SQL_Reset_DW_Data"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
@@ -6189,7 +6189,7 @@ where [refTable].[founding_year] = ?</property>
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 10]"
       DTS:CreationName=""
-      DTS:DTSID="{478357DD-750F-4371-81B5-B059680AA94D}"
+      DTS:DTSID="{BDD0F878-9F94-4DBB-A6C4-3CAB11BF6FBE}"
       DTS:From="Package\DF_Dim_Execution"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 10"
@@ -6197,7 +6197,7 @@ where [refTable].[founding_year] = ?</property>
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 11]"
       DTS:CreationName=""
-      DTS:DTSID="{E1634A2A-1371-4E53-8161-7C96CFD9FAE1}"
+      DTS:DTSID="{02871D07-74DF-4D89-8ED2-218425072B06}"
       DTS:From="Package\DF_Dim_Outcome"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 11"
@@ -6205,7 +6205,7 @@ where [refTable].[founding_year] = ?</property>
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
       DTS:CreationName=""
-      DTS:DTSID="{6168FC83-CA40-423C-BA60-F559D19F1E19}"
+      DTS:DTSID="{DD0DAC5C-37AB-491F-A542-DA9A4F8ADD9C}"
       DTS:From="Package\SQL_Reset_DW_Data"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
@@ -6213,7 +6213,7 @@ where [refTable].[founding_year] = ?</property>
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
       DTS:CreationName=""
-      DTS:DTSID="{7F5A21F3-D287-4384-BECB-48BD0E819274}"
+      DTS:DTSID="{7147771A-EA24-4B52-9834-0603BFE87E00}"
       DTS:From="Package\SQL_Reset_DW_Data"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 3"
@@ -6221,7 +6221,7 @@ where [refTable].[founding_year] = ?</property>
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 4]"
       DTS:CreationName=""
-      DTS:DTSID="{5AC5D008-82C9-41F8-BD3F-35A11DB74C82}"
+      DTS:DTSID="{174C9532-83DC-4B8F-A939-7C47897460E1}"
       DTS:From="Package\SQL_Reset_DW_Data"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 4"
@@ -6229,7 +6229,7 @@ where [refTable].[founding_year] = ?</property>
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 5]"
       DTS:CreationName=""
-      DTS:DTSID="{A964C17E-3EB0-4020-A899-562A41E2BC7B}"
+      DTS:DTSID="{BB7064A5-6E48-4D31-AC2F-218C1EA6F53C}"
       DTS:From="Package\SQL_Reset_DW_Data"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 5"
@@ -6237,7 +6237,7 @@ where [refTable].[founding_year] = ?</property>
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 6]"
       DTS:CreationName=""
-      DTS:DTSID="{D6E46580-C66D-42B6-A6D4-106EBEAF4A77}"
+      DTS:DTSID="{F8112A20-D5EA-4936-8541-1A885A2F90B5}"
       DTS:From="Package\DF_Dim_Time"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 6"
@@ -6245,7 +6245,7 @@ where [refTable].[founding_year] = ?</property>
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 7]"
       DTS:CreationName=""
-      DTS:DTSID="{F5B1F55C-6BDA-4E7A-AEF0-8CA0F33BD895}"
+      DTS:DTSID="{423A3B18-A6D3-4B47-930B-111ACB3CF2ED}"
       DTS:From="Package\DF_Dim_Industry"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 7"
@@ -6253,7 +6253,7 @@ where [refTable].[founding_year] = ?</property>
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 8]"
       DTS:CreationName=""
-      DTS:DTSID="{58137F70-3BB0-45FA-91CA-1AE18E767398}"
+      DTS:DTSID="{E94154AD-61EE-4CB2-B62D-6556C7C62370}"
       DTS:From="Package\DF_Dim_Funding"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 8"
@@ -6261,7 +6261,7 @@ where [refTable].[founding_year] = ?</property>
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 9]"
       DTS:CreationName=""
-      DTS:DTSID="{2E94D84D-033F-44CC-BA5A-5DB9F757AB64}"
+      DTS:DTSID="{3A32364A-6281-436B-AF5C-77BCD03C42A0}"
       DTS:From="Package\DF_Dim_Founder"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 9"
@@ -6280,63 +6280,59 @@ where [refTable].[founding_year] = ?</property>
       <GraphLayout
         Capacity="32" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
         <NodeLayout
-          Size="172,42.6666666666667"
-          Id="Package\DF_Dim_Execution"
-          TopLeft="258.124988460913,245.561401127311" />
-        <NodeLayout
-          Size="164,42.6666666666667"
-          Id="Package\DF_Dim_Founder"
-          TopLeft="261.874988293276,175.842103332446" />
-        <NodeLayout
-          Size="162.666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Funding"
-          TopLeft="261.249988321216,122.473682865789" />
-        <NodeLayout
-          Size="162.666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Industry"
-          TopLeft="259.374988405035,69.1052623991326" />
-        <NodeLayout
-          Size="168,42.6666666666667"
-          Id="Package\DF_Dim_Outcome"
-          TopLeft="259.374988405034,307.684207521317" />
+          Size="186.666666666667,42.6666666666667"
+          Id="Package\SQL_Reset_DW_Data"
+          TopLeft="49.0178549515883,159.518795240996" />
         <NodeLayout
           Size="148,42.6666666666667"
           Id="Package\DF_Dim_Time"
-          TopLeft="267.499988041818,8.15789466922965" />
+          TopLeft="300.468736568001,10.0921051523486" />
         <NodeLayout
-          Size="161.333333333334,42.6666666666667"
-          Id="Package\DF_Fact_Startup"
-          TopLeft="506.874977340922,119.333332476909" />
+          Size="162.666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Industry"
+          TopLeft="289.821415615401,69.3007511187907" />
         <NodeLayout
-          Size="186.666666666667,42.6666666666667"
-          Id="Package\SQL_Reset_DW_Data"
-          TopLeft="23.7499989382922,121.105261828183" />
+          Size="164,42.6666666666667"
+          Id="Package\DF_Dim_Founder"
+          TopLeft="289.285701353636,187.66917087176" />
+        <NodeLayout
+          Size="172,42.6666666666667"
+          Id="Package\DF_Dim_Execution"
+          TopLeft="284.598201563183,250.103380712561" />
+        <NodeLayout
+          Size="168,42.6666666666667"
+          Id="Package\DF_Dim_Outcome"
+          TopLeft="284.709808701051,313.806387563282" />
+        <NodeLayout
+          Size="162.666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Funding"
+          TopLeft="291.071415559522,129.022554974335" />
         <EdgeLayout
           Id="Package.PrecedenceConstraints[Constraint]"
-          TopLeft="117.083332271626,121.105261828183">
+          TopLeft="172.128966062699,159.518795240996">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="224.416655770193,-70.2807004922866"
+              EndConnector="202.339770505301,-106.760023421981"
               Start="0,0"
-              End="224.416655770193,-62.7807004922866">
+              End="202.339770505301,-99.260023421981">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="0,-55.0877184042586" />
+                    End="0,-89.7089205190893" />
                   <mssgle:CubicBezierSegment
-                    Point1="0,-55.0877184042586"
-                    Point2="0,-59.0877184042586"
-                    Point3="4,-59.0877184042586" />
+                    Point1="0,-89.7089205190893"
+                    Point2="0,-93.7089205190893"
+                    Point3="4,-93.7089205190893" />
                   <mssgle:LineSegment
-                    End="220.416655770193,-59.0877184042586" />
+                    End="198.339770505301,-93.7089205190893" />
                   <mssgle:CubicBezierSegment
-                    Point1="220.416655770193,-59.0877184042586"
-                    Point2="224.416655770193,-59.0877184042586"
-                    Point3="224.416655770193,-63.0877184042586" />
+                    Point1="198.339770505301,-93.7089205190893"
+                    Point2="202.339770505301,-93.7089205190893"
+                    Point3="202.339770505301,-97.7089205190893" />
                   <mssgle:LineSegment
-                    End="224.416655770193,-62.7807004922866" />
+                    End="202.339770505301,-99.260023421981" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
@@ -6347,98 +6343,30 @@ where [refTable].[founding_year] = ?</property>
         </EdgeLayout>
         <EdgeLayout
           Id="Package.PrecedenceConstraints[Constraint 1]"
-          TopLeft="210.416665604959,136.660817383738">
+          TopLeft="112.573410507144,159.518795240996">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="48.9583228000757,-46.2222216512726"
+              EndConnector="258.581338441591,-47.551377455539"
               Start="0,0"
-              End="41.4583228000757,-46.2222216512726">
+              End="258.581338441591,-40.051377455539">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="16.64507587955,0" />
+                    End="0,-29.8024961198733" />
                   <mssgle:CubicBezierSegment
-                    Point1="16.64507587955,0"
-                    Point2="20.64507587955,0"
-                    Point3="20.64507587955,-4" />
+                    Point1="0,-29.8024961198733"
+                    Point2="0,-33.8024961198733"
+                    Point3="4,-33.8024961198733" />
                   <mssgle:LineSegment
-                    End="20.64507587955,-42.2222216512726" />
+                    End="254.581338441591,-33.8024961198733" />
                   <mssgle:CubicBezierSegment
-                    Point1="20.64507587955,-42.2222216512726"
-                    Point2="20.64507587955,-46.2222216512726"
-                    Point3="24.64507587955,-46.2222216512726" />
+                    Point1="254.581338441591,-33.8024961198733"
+                    Point2="258.581338441591,-33.8024961198733"
+                    Point3="258.581338441591,-37.8024961198733" />
                   <mssgle:LineSegment
-                    End="41.4583228000757,-46.2222216512726" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <EdgeLabelCollection />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
-          Id="Package.PrecedenceConstraints[Constraint 10]"
-          TopLeft="371.458321794247,245.561401127311">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="193.513879920253,-83.5614019837353"
-              Start="0,0"
-              End="193.513879920253,-76.0614019837353">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="0,-11.0651238659026" />
-                  <mssgle:CubicBezierSegment
-                    Point1="0,-11.0651238659026"
-                    Point2="0,-15.0651238659026"
-                    Point3="4,-15.0651238659026" />
-                  <mssgle:LineSegment
-                    End="189.513879920253,-15.0651238659026" />
-                  <mssgle:CubicBezierSegment
-                    Point1="189.513879920253,-15.0651238659026"
-                    Point2="193.513879920253,-15.0651238659026"
-                    Point3="193.513879920253,-19.0651238659026" />
-                  <mssgle:LineSegment
-                    End="193.513879920253,-76.0614019837353" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <EdgeLabelCollection />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
-          Id="Package.PrecedenceConstraints[Constraint 11]"
-          TopLeft="370.041655071701,307.684207521317">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="244.4444310334,-145.684208377742"
-              Start="0,0"
-              End="244.4444310334,-138.184208377742">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="0,-4.49133218046768" />
-                  <mssgle:CubicBezierSegment
-                    Point1="0,-4.49133218046768"
-                    Point2="0,-8.49133218046768"
-                    Point3="4,-8.49133218046768" />
-                  <mssgle:LineSegment
-                    End="240.4444310334,-8.49133218046768" />
-                  <mssgle:CubicBezierSegment
-                    Point1="240.4444310334,-8.49133218046768"
-                    Point2="244.4444310334,-8.49133218046768"
-                    Point3="244.4444310334,-12.4913321804677" />
-                  <mssgle:LineSegment
-                    End="244.4444310334,-138.184208377742" />
+                    End="258.581338441591,-40.051377455539" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
@@ -6449,18 +6377,30 @@ where [refTable].[founding_year] = ?</property>
         </EdgeLayout>
         <EdgeLayout
           Id="Package.PrecedenceConstraints[Constraint 2]"
-          TopLeft="210.416665604959,146.011694569208">
+          TopLeft="235.684521618255,180.85212857433">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="50.8333227162567,0"
+              EndConnector="55.3868939412673,-30.496240266661"
               Start="0,0"
-              End="43.3333227162567,0">
+              End="47.8868939412673,-30.496240266661">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="43.3333227162567,0" />
+                    End="23.6934469706336,0" />
+                  <mssgle:CubicBezierSegment
+                    Point1="23.6934469706336,0"
+                    Point2="27.6934469706336,0"
+                    Point3="27.6934469706336,-4" />
+                  <mssgle:LineSegment
+                    End="27.6934469706336,-26.496240266661" />
+                  <mssgle:CubicBezierSegment
+                    Point1="27.6934469706336,-26.496240266661"
+                    Point2="27.6934469706336,-30.496240266661"
+                    Point3="31.6934469706336,-30.496240266661" />
+                  <mssgle:LineSegment
+                    End="47.8868939412673,-30.496240266661" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
@@ -6471,30 +6411,30 @@ where [refTable].[founding_year] = ?</property>
         </EdgeLayout>
         <EdgeLayout
           Id="Package.PrecedenceConstraints[Constraint 3]"
-          TopLeft="210.416665604959,151.105261828183">
+          TopLeft="235.684521618255,186.629906352107">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="51.4583226883168,46.0701748375965"
+              EndConnector="53.6011797353806,22.3725978529864"
               Start="0,0"
-              End="43.9583226883168,46.0701748375965">
+              End="46.1011797353806,22.3725978529864">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="15.1707476681965,0" />
+                    End="18.6029071173292,0" />
                   <mssgle:CubicBezierSegment
-                    Point1="15.1707476681965,0"
-                    Point2="19.1707476681965,0"
-                    Point3="19.1707476681965,4" />
+                    Point1="18.6029071173292,0"
+                    Point2="22.6029071173292,0"
+                    Point3="22.6029071173292,4" />
                   <mssgle:LineSegment
-                    End="19.1707476681965,42.0701748375965" />
+                    End="22.6029071173292,18.3725978529864" />
                   <mssgle:CubicBezierSegment
-                    Point1="19.1707476681965,42.0701748375965"
-                    Point2="19.1707476681965,46.0701748375965"
-                    Point3="23.1707476681965,46.0701748375965" />
+                    Point1="22.6029071173292,18.3725978529864"
+                    Point2="22.6029071173292,22.3725978529864"
+                    Point3="26.6029071173292,22.3725978529864" />
                   <mssgle:LineSegment
-                    End="43.9583226883168,46.0701748375965" />
+                    End="46.1011797353806,22.3725978529864" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
@@ -6505,30 +6445,30 @@ where [refTable].[founding_year] = ?</property>
         </EdgeLayout>
         <EdgeLayout
           Id="Package.PrecedenceConstraints[Constraint 4]"
-          TopLeft="146.861110049403,163.77192849485">
+          TopLeft="112.573410507144,202.185461907663">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="197.26387841151,81.7894726324611"
+              EndConnector="258.024791056039,47.9179188048981"
               Start="0,0"
-              End="197.26387841151,74.2894726324611">
+              End="258.024791056039,40.4179188048981">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="0,64.7117928317144" />
+                    End="0,30.8062448574945" />
                   <mssgle:CubicBezierSegment
-                    Point1="0,64.7117928317144"
-                    Point2="0,68.7117928317144"
-                    Point3="4,68.7117928317144" />
+                    Point1="0,30.8062448574945"
+                    Point2="0,34.8062448574945"
+                    Point3="4,34.8062448574945" />
                   <mssgle:LineSegment
-                    End="193.26387841151,68.7117928317144" />
+                    End="254.024791056039,34.8062448574945" />
                   <mssgle:CubicBezierSegment
-                    Point1="193.26387841151,68.7117928317144"
-                    Point2="197.26387841151,68.7117928317144"
-                    Point3="197.26387841151,72.7117928317144" />
+                    Point1="254.024791056039,34.8062448574945"
+                    Point2="258.024791056039,34.8062448574945"
+                    Point3="258.024791056039,38.8062448574945" />
                   <mssgle:LineSegment
-                    End="197.26387841151,74.2894726324611" />
+                    End="258.024791056039,40.4179188048981" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
@@ -6539,30 +6479,30 @@ where [refTable].[founding_year] = ?</property>
         </EdgeLayout>
         <EdgeLayout
           Id="Package.PrecedenceConstraints[Constraint 5]"
-          TopLeft="87.3055544938478,163.77192849485">
+          TopLeft="173.823407769056,202.185461907663">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="256.069433911187,143.912279026468"
+              EndConnector="194.886400931995,111.620925655619"
               Start="0,0"
-              End="256.069433911187,136.412279026468">
+              End="194.886400931995,104.120925655619">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="0,128.193477959325" />
+                    End="0,93.2175415501652" />
                   <mssgle:CubicBezierSegment
-                    Point1="0,128.193477959325"
-                    Point2="0,132.193477959325"
-                    Point3="4,132.193477959325" />
+                    Point1="0,93.2175415501652"
+                    Point2="0,97.2175415501652"
+                    Point3="4,97.2175415501652" />
                   <mssgle:LineSegment
-                    End="252.069433911187,132.193477959325" />
+                    End="190.886400931995,97.2175415501652" />
                   <mssgle:CubicBezierSegment
-                    Point1="252.069433911187,132.193477959325"
-                    Point2="256.069433911187,132.193477959325"
-                    Point3="256.069433911187,136.193477959325" />
+                    Point1="190.886400931995,97.2175415501652"
+                    Point2="194.886400931995,97.2175415501652"
+                    Point3="194.886400931995,101.217541550165" />
                   <mssgle:LineSegment
-                    End="256.069433911187,136.412279026468" />
+                    End="194.886400931995,104.120925655619" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
@@ -6571,32 +6511,36 @@ where [refTable].[founding_year] = ?</property>
             <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
+        <NodeLayout
+          Size="161.333333333334,42.6666666666667"
+          Id="Package\DF_Fact_Startup"
+          TopLeft="541.964261486595,159.323306521338" />
         <EdgeLayout
           Id="Package.PrecedenceConstraints[Constraint 6]"
-          TopLeft="364.833321375152,50.8245613358963">
+          TopLeft="397.802069901334,52.7587718190152">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="222.708322632437,68.5087711410124"
+              EndConnector="224.828858251928,106.564534702323"
               Start="0,0"
-              End="222.708322632437,61.0087711410124">
+              End="224.828858251928,99.064534702323">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="0,6.05366344542959" />
+                    End="0,9.00889892025131" />
                   <mssgle:CubicBezierSegment
-                    Point1="0,6.05366344542959"
-                    Point2="0,10.0536634454296"
-                    Point3="4,10.0536634454296" />
+                    Point1="0,9.00889892025131"
+                    Point2="0,13.0088989202513"
+                    Point3="4,13.0088989202513" />
                   <mssgle:LineSegment
-                    End="218.708322632437,10.0536634454296" />
+                    End="220.828858251928,13.0088989202513" />
                   <mssgle:CubicBezierSegment
-                    Point1="218.708322632437,10.0536634454296"
-                    Point2="222.708322632437,10.0536634454296"
-                    Point3="222.708322632437,14.0536634454296" />
+                    Point1="220.828858251928,13.0088989202513"
+                    Point2="224.828858251928,13.0088989202513"
+                    Point3="224.828858251928,17.0088989202513" />
                   <mssgle:LineSegment
-                    End="222.708322632437,61.0087711410124" />
+                    End="224.828858251928,99.064534702323" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
@@ -6607,30 +6551,30 @@ where [refTable].[founding_year] = ?</property>
         </EdgeLayout>
         <EdgeLayout
           Id="Package.PrecedenceConstraints[Constraint 7]"
-          TopLeft="422.041655071701,90.4385957324659">
+          TopLeft="396.932526726513,111.967417785457">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="84.833322269221,41.5614034111095"
+              EndConnector="200.142845871194,47.3558887358809"
               Start="0,0"
-              End="77.333322269221,41.5614034111095">
+              End="200.142845871194,39.8558887358809">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="49.2287512277465,0" />
+                    End="0,7.94627319542653" />
                   <mssgle:CubicBezierSegment
-                    Point1="49.2287512277465,0"
-                    Point2="53.2287512277465,0"
-                    Point3="53.2287512277465,4" />
+                    Point1="0,7.94627319542653"
+                    Point2="0,11.9462731954265"
+                    Point3="4,11.9462731954265" />
                   <mssgle:LineSegment
-                    End="53.2287512277465,37.5614034111095" />
+                    End="196.142845871194,11.9462731954265" />
                   <mssgle:CubicBezierSegment
-                    Point1="53.2287512277465,37.5614034111095"
-                    Point2="53.2287512277465,41.5614034111095"
-                    Point3="57.2287512277465,41.5614034111095" />
+                    Point1="196.142845871194,11.9462731954265"
+                    Point2="200.142845871194,11.9462731954265"
+                    Point3="200.142845871194,15.9462731954265" />
                   <mssgle:LineSegment
-                    End="77.333322269221,41.5614034111095" />
+                    End="200.142845871194,39.8558887358809" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
@@ -6641,18 +6585,30 @@ where [refTable].[founding_year] = ?</property>
         </EdgeLayout>
         <EdgeLayout
           Id="Package.PrecedenceConstraints[Constraint 8]"
-          TopLeft="423.916654987882,142.236841004682">
+          TopLeft="453.738082226189,150.355888307669">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="82.95832235304,0"
+              EndConnector="88.2261792604063,30.300751547003"
               Start="0,0"
-              End="75.45832235304,0">
+              End="80.7261792604063,30.300751547003">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="75.45832235304,0" />
+                    End="40.1130896302031,0" />
+                  <mssgle:CubicBezierSegment
+                    Point1="40.1130896302031,0"
+                    Point2="44.1130896302031,0"
+                    Point3="44.1130896302031,4" />
+                  <mssgle:LineSegment
+                    End="44.1130896302031,26.300751547003" />
+                  <mssgle:CubicBezierSegment
+                    Point1="44.1130896302031,26.300751547003"
+                    Point2="44.1130896302031,30.300751547003"
+                    Point3="48.1130896302031,30.300751547003" />
+                  <mssgle:LineSegment
+                    End="80.7261792604063,30.300751547003" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
@@ -6663,30 +6619,98 @@ where [refTable].[founding_year] = ?</property>
         </EdgeLayout>
         <EdgeLayout
           Id="Package.PrecedenceConstraints[Constraint 9]"
-          TopLeft="425.874988293276,197.175436665779">
+          TopLeft="453.285701353636,209.002504205094">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="80.9999890476466,-47.8421041888707"
+              EndConnector="88.6785601329595,-22.5680865726444"
               Start="0,0"
-              End="73.4999890476466,-47.8421041888707">
+              End="81.1785601329595,-22.5680865726444">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="46.8235225396999,0" />
+                    End="47.2839865829164,0" />
                   <mssgle:CubicBezierSegment
-                    Point1="46.8235225396999,0"
-                    Point2="50.8235225396999,0"
-                    Point3="50.8235225396999,-4" />
+                    Point1="47.2839865829164,0"
+                    Point2="51.2839865829164,0"
+                    Point3="51.2839865829164,-4" />
                   <mssgle:LineSegment
-                    End="50.8235225396999,-43.8421041888707" />
+                    End="51.2839865829164,-18.5680865726444" />
                   <mssgle:CubicBezierSegment
-                    Point1="50.8235225396999,-43.8421041888707"
-                    Point2="50.8235225396999,-47.8421041888707"
-                    Point3="54.8235225396999,-47.8421041888707" />
+                    Point1="51.2839865829164,-18.5680865726444"
+                    Point2="51.2839865829164,-22.5680865726444"
+                    Point3="55.2839865829164,-22.5680865726444" />
                   <mssgle:LineSegment
-                    End="73.4999890476466,-47.8421041888707" />
+                    End="81.1785601329595,-22.5680865726444" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 10]"
+          TopLeft="397.931534896516,250.103380712561">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="200.592251477276,-48.1134075245561"
+              Start="0,0"
+              End="200.592251477276,-40.6134075245561">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,-7.98511222938933" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,-7.98511222938933"
+                    Point2="0,-11.9851122293893"
+                    Point3="4,-11.9851122293893" />
+                  <mssgle:LineSegment
+                    End="196.592251477276,-11.9851122293893" />
+                  <mssgle:CubicBezierSegment
+                    Point1="196.592251477276,-11.9851122293893"
+                    Point2="200.592251477276,-11.9851122293893"
+                    Point3="200.592251477276,-15.9851122293893" />
+                  <mssgle:LineSegment
+                    End="200.592251477276,-40.6134075245561" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 11]"
+          TopLeft="395.376475367718,313.806387563282">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="226.698896112401,-111.816414375277"
+              Start="0,0"
+              End="226.698896112401,-104.316414375277">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,-8.77609395688404" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,-8.77609395688404"
+                    Point2="0,-12.776093956884"
+                    Point3="4,-12.776093956884" />
+                  <mssgle:LineSegment
+                    End="222.698896112401,-12.776093956884" />
+                  <mssgle:CubicBezierSegment
+                    Point1="222.698896112401,-12.776093956884"
+                    Point2="226.698896112401,-12.776093956884"
+                    Point3="226.698896112401,-16.776093956884" />
+                  <mssgle:LineSegment
+                    End="226.698896112401,-104.316414375277" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
@@ -6699,585 +6723,488 @@ where [refTable].[founding_year] = ?</property>
     </LayoutInfo>
   </Package>
   <TaskHost
-    design-time-name="Package\DF_Dim_Execution">
+    design-time-name="Package\DF_Dim_Time">
     <LayoutInfo>
       <GraphLayout
-        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
-        <NodeLayout
-          Size="98.6666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Execution\Sort"
-          TopLeft="262.999992161989,61.999998152256" />
-        <NodeLayout
-          Size="174.666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Execution\OLE DB Destination"
-          TopLeft="434.99998703599,67.9999979734421" />
+        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
         <NodeLayout
           Size="154.666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Execution\Flat File Source"
-          TopLeft="50.9999984800816,59.9999982118607" />
+          Id="Package\DF_Dim_Time\Flat File Source"
+          TopLeft="23.1249989662319,33.5263154213614" />
+        <NodeLayout
+          Size="194.666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Time\DC_Calc_OutcomeYear"
+          TopLeft="214.374990416691,33.5263154213614" />
         <EdgeLayout
-          Id="Package\DF_Dim_Execution.Paths[Flat File Source Output]"
-          TopLeft="205.666665146748,82.3333315153917">
+          Id="Package\DF_Dim_Time.Paths[Flat File Source Output]"
+          TopLeft="177.791665632899,54.8596487546947">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="57.3333270152411,0"
+              EndConnector="36.5833247837924,0"
               Start="0,0"
-              End="49.8333270152411,0">
+              End="29.0833247837924,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="49.8333270152411,0" />
+                    End="29.0833247837924,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
+        <NodeLayout
+          Size="98.6666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Time\Sort"
+          TopLeft="451.249979827554,35.5789469777713" />
         <EdgeLayout
-          Id="Package\DF_Dim_Execution.Paths[Sort Output]"
-          TopLeft="361.666658828656,86.3333313961824">
+          Id="Package\DF_Dim_Time.Paths[Derived Column Output]"
+          TopLeft="409.041657083358,55.8859645328996">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="73.333328207334,0"
+              EndConnector="42.2083227441961,0"
               Start="0,0"
-              End="65.833328207334,0">
+              End="34.7083227441961,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="65.833328207334,0" />
+                    End="34.7083227441961,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <NodeLayout
+          Size="174.666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Time\OLE DB Destination"
+          TopLeft="584.999973848463,36.9473680153779" />
+        <EdgeLayout
+          Id="Package\DF_Dim_Time.Paths[Sort Output]"
+          TopLeft="549.91664649422,57.5964908299079">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="35.0833273542426,0"
+              Start="0,0"
+              End="27.5833273542426,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="27.5833273542426,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
       </GraphLayout>
     </LayoutInfo>
   </TaskHost>
-  <PipelineComponentMetadata
-    design-time-name="Package\DF_Dim_Execution\OLE DB Destination">
-    <Properties>
-      <Property>
-        <Name>DataSourceViewID</Name>
-      </Property>
-      <Property>
-        <Name>TableInfoObjectType</Name>
-        <Value
-          type="q2:string">Table</Value>
-      </Property>
-    </Properties>
-  </PipelineComponentMetadata>
-  <TaskHost
-    design-time-name="Package\DF_Dim_Founder">
-    <LayoutInfo>
-      <GraphLayout
-        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
-        <NodeLayout
-          Size="174.666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Founder\OLE DB Destination"
-          TopLeft="461.999986231327,60.9999981820584" />
-        <NodeLayout
-          Size="154.666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Founder\Flat File Source"
-          TopLeft="43.9999986886979,49.9999985098839" />
-        <NodeLayout
-          Size="98.6666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Founder\Sort"
-          TopLeft="273.999991834164,55.99999833107" />
-        <EdgeLayout
-          Id="Package\DF_Dim_Founder.Paths[Sort Output]"
-          TopLeft="372.666658500831,79.8333315898975">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="89.3333277304969,0"
-              Start="0,0"
-              End="81.8333277304969,0">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="81.8333277304969,0" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
-          Id="Package\DF_Dim_Founder.Paths[Flat File Source Output]"
-          TopLeft="198.666665355365,74.3333317538103">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="75.3333264787993,0"
-              Start="0,0"
-              End="67.8333264787993,0">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="67.8333264787993,0" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-      </GraphLayout>
-    </LayoutInfo>
-  </TaskHost>
-  <PipelineComponentMetadata
-    design-time-name="Package\DF_Dim_Founder\OLE DB Destination">
-    <Properties>
-      <Property>
-        <Name>DataSourceViewID</Name>
-      </Property>
-      <Property>
-        <Name>TableInfoObjectType</Name>
-        <Value
-          type="q2:string">Table</Value>
-      </Property>
-    </Properties>
-  </PipelineComponentMetadata>
-  <TaskHost
-    design-time-name="Package\DF_Dim_Funding">
-    <LayoutInfo>
-      <GraphLayout
-        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
-        <NodeLayout
-          Size="154.666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Funding\Flat File Source"
-          TopLeft="99.9999970197678,89.9999973177911" />
-        <NodeLayout
-          Size="174.666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Funding\OLE DB Destination"
-          TopLeft="738.571406560286,97.1428542477745" />
-        <NodeLayout
-          Size="98.6666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Funding\Sort"
-          TopLeft="331.999990105629,94.3333306809267" />
-        <NodeLayout
-          Size="158.666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Funding\Data Conversion"
-          TopLeft="513.999984681607,97.9999973773957" />
-        <EdgeLayout
-          Id="Package\DF_Dim_Funding.Paths[Data Conversion Output]"
-          TopLeft="672.666651348273,118.904759145918">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="65.9047552120122,0"
-              Start="0,0"
-              End="58.4047552120122,0">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="58.4047552120122,0" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
-          Id="Package\DF_Dim_Funding.Paths[Sort Output]"
-          TopLeft="430.666656772296,117.499997362495">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="83.3333279093108,0"
-              Start="0,0"
-              End="75.8333279093108,0">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="75.8333279093108,0" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
-          Id="Package\DF_Dim_Funding.Paths[Flat File Source Output]"
-          TopLeft="254.666663686435,113.499997332692">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="77.3333264191947,0"
-              Start="0,0"
-              End="69.8333264191947,0">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="69.8333264191947,0" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-      </GraphLayout>
-    </LayoutInfo>
-  </TaskHost>
-  <PipelineComponentMetadata
-    design-time-name="Package\DF_Dim_Funding\OLE DB Destination">
-    <Properties>
-      <Property>
-        <Name>DataSourceViewID</Name>
-      </Property>
-      <Property>
-        <Name>TableInfoObjectType</Name>
-        <Value
-          type="q2:string">Table</Value>
-      </Property>
-    </Properties>
-  </PipelineComponentMetadata>
   <TaskHost
     design-time-name="Package\DF_Dim_Industry">
     <LayoutInfo>
       <GraphLayout
-        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
+        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
         <NodeLayout
           Size="154.666666666667,42.6666666666667"
           Id="Package\DF_Dim_Industry\Flat File Source"
-          TopLeft="153.999995410442,73.9999977946282" />
-        <NodeLayout
-          Size="174.666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Industry\OLE DB Destination"
-          TopLeft="792.999976366759,74.9999977648259" />
+          TopLeft="23.666665961345,63.6666647692522" />
         <NodeLayout
           Size="98.6666666666667,42.6666666666667"
           Id="Package\DF_Dim_Industry\Sort"
-          TopLeft="382.999988585711,70.9999978840352" />
+          TopLeft="223.333326677481,65.3333317041398" />
+        <EdgeLayout
+          Id="Package\DF_Dim_Industry.Paths[Flat File Source Output]"
+          TopLeft="178.333332628012,85.8333315700293">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="44.9999940494698,0"
+              Start="0,0"
+              End="37.4999940494698,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="37.4999940494698,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
         <NodeLayout
           Size="158.666666666667,42.6666666666667"
           Id="Package\DF_Dim_Industry\Data Conversion"
-          TopLeft="576.99998280406,70.9999978840352" />
-        <EdgeLayout
-          Id="Package\DF_Dim_Industry.Paths[Data Conversion Output]"
-          TopLeft="735.666649470727,94.3333311577639">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="57.333326896032,0"
-              Start="0,0"
-              End="49.833326896032,0">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="49.833326896032,0" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
+          TopLeft="382.666655262312,66.2222205930287" />
         <EdgeLayout
           Id="Package\DF_Dim_Industry.Paths[Sort Output]"
-          TopLeft="481.666655252377,92.3333312173685">
+          TopLeft="321.999993344148,87.1111094819175">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="95.3333275516829,0"
+              EndConnector="60.6666619181635,0"
               Start="0,0"
-              End="87.8333275516829,0">
+              End="53.1666619181635,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="87.8333275516829,0" />
+                    End="53.1666619181635,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
+        <NodeLayout
+          Size="174.666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Industry\OLE DB Destination"
+          TopLeft="586.666649182638,65.9999983906746" />
         <EdgeLayout
-          Id="Package\DF_Dim_Industry.Paths[Flat File Source Output]"
-          TopLeft="308.666662077109,93.833331172665">
+          Id="Package\DF_Dim_Industry.Paths[Data Conversion Output]"
+          TopLeft="541.333321928978,87.444442825185">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="74.3333265086016,0"
+              EndConnector="45.3333272536598,0"
               Start="0,0"
-              End="66.8333265086016,0">
+              End="37.8333272536598,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="66.8333265086016,0" />
+                    End="37.8333272536598,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
       </GraphLayout>
     </LayoutInfo>
   </TaskHost>
-  <PipelineComponentMetadata
-    design-time-name="Package\DF_Dim_Industry\OLE DB Destination">
-    <Properties>
-      <Property>
-        <Name>DataSourceViewID</Name>
-      </Property>
-      <Property>
-        <Name>TableInfoObjectType</Name>
-        <Value
-          type="q2:string">Table</Value>
-      </Property>
-    </Properties>
-  </PipelineComponentMetadata>
+  <TaskHost
+    design-time-name="Package\DF_Dim_Founder">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout
+          Size="154.666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Founder\Flat File Source"
+          TopLeft="45.1538448081567,51.9230753756487" />
+        <NodeLayout
+          Size="98.6666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Founder\Sort"
+          TopLeft="259.23076150509,50.7692292561898" />
+        <EdgeLayout
+          Id="Package\DF_Dim_Founder.Paths[Flat File Source Output]"
+          TopLeft="199.820511474823,72.6794856492526">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="59.4102500302671,0"
+              Start="0,0"
+              End="51.9102500302671,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="51.9102500302671,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <NodeLayout
+          Size="174.666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Founder\OLE DB Destination"
+          TopLeft="415.384603005189,52.3076907488016" />
+        <EdgeLayout
+          Id="Package\DF_Dim_Founder.Paths[Sort Output]"
+          TopLeft="357.897428171757,72.8717933358291">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="57.4871748334323,0"
+              Start="0,0"
+              End="49.9871748334323,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="49.9871748334323,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <TaskHost
+    design-time-name="Package\DF_Dim_Execution">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout
+          Size="154.666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Execution\Flat File Source"
+          TopLeft="42.461537196086,51.3846138532346" />
+        <NodeLayout
+          Size="98.6666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Execution\Sort"
+          TopLeft="269.999991953373,53.8461522414135" />
+        <EdgeLayout
+          Id="Package\DF_Dim_Execution.Paths[Flat File Source Output]"
+          TopLeft="197.128203862753,73.9487163806573">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="72.8717880906205,0"
+              Start="0,0"
+              End="65.3717880906205,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="65.3717880906205,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <NodeLayout
+          Size="174.666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Execution\OLE DB Destination"
+          TopLeft="436.923063901755,55.3846137340253" />
+        <EdgeLayout
+          Id="Package\DF_Dim_Execution.Paths[Sort Output]"
+          TopLeft="368.66665862004,75.9487163210527">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="68.2564052817152,0"
+              Start="0,0"
+              End="60.7564052817152,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="60.7564052817152,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
   <TaskHost
     design-time-name="Package\DF_Dim_Outcome">
     <LayoutInfo>
       <GraphLayout
-        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
-        <NodeLayout
-          Size="98.6666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Outcome\Sort"
-          TopLeft="264.999992102385,62.9999981224537" />
-        <NodeLayout
-          Size="174.666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Outcome\OLE DB Destination"
-          TopLeft="640.666647831599,64.9999980628491" />
+        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
         <NodeLayout
           Size="154.666666666667,42.6666666666667"
           Id="Package\DF_Dim_Outcome\Flat File Source"
-          TopLeft="44.9999986588955,61.9999981522561" />
+          TopLeft="25.7142849479403,63.2857123996531" />
+        <NodeLayout
+          Size="98.6666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Outcome\Sort"
+          TopLeft="239.230762101137,64.6153826896962" />
+        <EdgeLayout
+          Id="Package\DF_Dim_Outcome.Paths[Flat File Source Output]"
+          TopLeft="180.380951614607,85.2838808780079">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="58.8498104865299,0"
+              Start="0,0"
+              End="51.3498104865299,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="51.3498104865299,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
         <NodeLayout
           Size="158.666666666667,42.6666666666667"
           Id="Package\DF_Dim_Outcome\Data Conversion"
-          TopLeft="431.999987125397,65.9999980330468" />
-        <EdgeLayout
-          Id="Package\DF_Dim_Outcome.Paths[Data Conversion Output]"
-          TopLeft="590.666653792064,86.8333313812813">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="49.9999940395356,0"
-              Start="0,0"
-              End="42.4999940395356,0">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="42.4999940395356,0" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
+          TopLeft="402.307680317989,64.6153826896961" />
         <EdgeLayout
           Id="Package\DF_Dim_Outcome.Paths[Sort Output]"
-          TopLeft="363.666658769051,85.8333314110836">
+          TopLeft="337.897428767804,85.9487160230295">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="68.3333283563456,0"
+              EndConnector="64.4102515501857,0"
               Start="0,0"
-              End="60.8333283563456,0">
+              End="56.9102515501857,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="60.8333283563456,0" />
+                    End="56.9102515501857,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
+        <NodeLayout
+          Size="174.666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Outcome\OLE DB Destination"
+          TopLeft="616.153827791031,66.153844182308" />
         <EdgeLayout
-          Id="Package\DF_Dim_Outcome.Paths[Flat File Source Output]"
-          TopLeft="199.666665325562,83.8333314706882">
+          Id="Package\DF_Dim_Outcome.Paths[Data Conversion Output]"
+          TopLeft="560.974346984656,86.7179467693354">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="65.3333267768226,0"
+              EndConnector="55.1794808063753,0"
               Start="0,0"
-              End="57.8333267768226,0">
+              End="47.6794808063753,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="57.8333267768226,0" />
+                    End="47.6794808063753,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
       </GraphLayout>
     </LayoutInfo>
   </TaskHost>
-  <PipelineComponentMetadata
-    design-time-name="Package\DF_Dim_Outcome\OLE DB Destination">
-    <Properties>
-      <Property>
-        <Name>DataSourceViewID</Name>
-      </Property>
-      <Property>
-        <Name>TableInfoObjectType</Name>
-        <Value
-          type="q2:string">Table</Value>
-      </Property>
-    </Properties>
-  </PipelineComponentMetadata>
   <TaskHost
-    design-time-name="Package\DF_Dim_Time">
+    design-time-name="Package\DF_Dim_Funding">
     <LayoutInfo>
       <GraphLayout
-        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
+        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
         <NodeLayout
           Size="154.666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Time\Flat File Source"
-          TopLeft="54.8181801844727,95.9090880507773" />
-        <NodeLayout
-          Size="194.666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Time\DC_Calc_OutcomeYear"
-          TopLeft="316.022717854516,94.318179007281" />
-        <NodeLayout
-          Size="174.666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Time\OLE DB Destination"
-          TopLeft="812.840884866363,89.3181791562926" />
+          Id="Package\DF_Dim_Funding\Flat File Source"
+          TopLeft="44.8571415202959,66.9999980032444" />
         <NodeLayout
           Size="98.6666666666667,42.6666666666667"
-          Id="Package\DF_Dim_Time\Sort"
-          TopLeft="608.636345497587,90.2272700382905" />
+          Id="Package\DF_Dim_Funding\Sort"
+          TopLeft="255.714278093406,69.047617216905" />
         <EdgeLayout
-          Id="Package\DF_Dim_Time.Paths[Sort Output]"
-          TopLeft="707.303012164253,111.106057930625">
+          Id="Package\DF_Dim_Funding.Paths[Flat File Source Output]"
+          TopLeft="199.523808186963,89.3571409434081">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="105.537872702109,0"
+              EndConnector="56.1904699064438,0"
               Start="0,0"
-              End="98.0378727021093,0">
+              End="48.6904699064438,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="98.0378727021093,0" />
+                    End="48.6904699064438,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
+        <NodeLayout
+          Size="158.666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Funding\Data Conversion"
+          TopLeft="419.285701790027,71.4285695552826" />
         <EdgeLayout
-          Id="Package\DF_Dim_Time.Paths[Flat File Source Output]"
-          TopLeft="209.484846851139,116.446966862362">
+          Id="Package\DF_Dim_Funding.Paths[Sort Output]"
+          TopLeft="354.380944760073,91.5714267194272">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="106.537871003377,0"
+              EndConnector="64.9047570299537,0"
               Start="0,0"
-              End="99.0378710033768,0">
+              End="57.4047570299537,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="99.0378710033768,0" />
+                    End="57.4047570299537,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
+        <NodeLayout
+          Size="174.666666666667,42.6666666666667"
+          Id="Package\DF_Dim_Funding\OLE DB Destination"
+          TopLeft="622.857124294554,73.3333314600446" />
         <EdgeLayout
-          Id="Package\DF_Dim_Time.Paths[Derived Column Output]"
-          TopLeft="510.689384521183,113.606057856119">
+          Id="Package\DF_Dim_Funding.Paths[Data Conversion Output]"
+          TopLeft="577.952368456693,93.7142838409969">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="97.9469609764039,0"
+              EndConnector="44.9047558378606,0"
               Start="0,0"
-              End="90.4469609764039,0">
+              End="37.4047558378606,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="90.4469609764039,0" />
+                    End="37.4047558378606,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
       </GraphLayout>
@@ -7296,208 +7223,271 @@ where [refTable].[founding_year] = ?</property>
       </Property>
     </Properties>
   </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\DF_Dim_Industry\OLE DB Destination">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+      <Property>
+        <Name>TableInfoObjectType</Name>
+        <Value
+          type="q2:string">Table</Value>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\DF_Dim_Funding\OLE DB Destination">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+      <Property>
+        <Name>TableInfoObjectType</Name>
+        <Value
+          type="q2:string">Table</Value>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\DF_Dim_Founder\OLE DB Destination">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+      <Property>
+        <Name>TableInfoObjectType</Name>
+        <Value
+          type="q2:string">Table</Value>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\DF_Dim_Execution\OLE DB Destination">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+      <Property>
+        <Name>TableInfoObjectType</Name>
+        <Value
+          type="q2:string">Table</Value>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\DF_Dim_Outcome\OLE DB Destination">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+      <Property>
+        <Name>TableInfoObjectType</Name>
+        <Value
+          type="q2:string">Table</Value>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
   <TaskHost
     design-time-name="Package\DF_Fact_Startup">
     <LayoutInfo>
       <GraphLayout
         Capacity="16" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
         <NodeLayout
-          Size="144,42"
+          Size="154.666666666667,42.6666666666667"
+          Id="Package\DF_Fact_Startup\Flat File Source"
+          TopLeft="38.8333321760098,36.166665588816" />
+        <NodeLayout
+          Size="144,42.6666666666667"
           Id="Package\DF_Fact_Startup\Lookup_Time"
-          TopLeft="349.285698671427,32.9448619546975" />
+          TopLeft="286.666658123334,36.6666655739149" />
         <NodeLayout
           Size="158.666666666667,42.6666666666667"
           Id="Package\DF_Fact_Startup\Lookup_Industry"
-          TopLeft="655.934507480779,31.0827064256353" />
-        <NodeLayout
-          Size="160,42.6666666666667"
-          Id="Package\DF_Fact_Startup\Lookup_Founder"
-          TopLeft="979.071406171791,136.157893241855" />
-        <NodeLayout
-          Size="168,42.6666666666667"
-          Id="Package\DF_Fact_Startup\Lookup_Execution"
-          TopLeft="696.952382101899,137.330825559804" />
-        <NodeLayout
-          Size="174.666666666667,42.6666666666667"
-          Id="Package\DF_Fact_Startup\OLE DB Destination"
-          TopLeft="100.755998868582,135.082705283736" />
+          TopLeft="564.16664985319,36.6666655739149" />
         <NodeLayout
           Size="158.666666666667,42.6666666666667"
           Id="Package\DF_Fact_Startup\Lookup_Funding"
-          TopLeft="981.422585516016,34.1127815803356" />
+          TopLeft="885.833306933444,39.1666654994091" />
+        <NodeLayout
+          Size="160,42.6666666666667"
+          Id="Package\DF_Fact_Startup\Lookup_Founder"
+          TopLeft="887.499973550439,113.333329955737" />
+        <NodeLayout
+          Size="168,42.6666666666667"
+          Id="Package\DF_Fact_Startup\Lookup_Execution"
+          TopLeft="606.666648586592,111.666663338741" />
         <NodeLayout
           Size="164,42.6666666666667"
           Id="Package\DF_Fact_Startup\Lookup_Outcome"
-          TopLeft="395.339332146037,136.157893241855" />
-        <NodeLayout
-          Size="154.666666666667,42.6666666666667"
-          Id="Package\DF_Fact_Startup\Flat File Source"
-          TopLeft="61.2499972619117,36.2631574965745" />
+          TopLeft="326.666656931242,111.666663338741" />
         <EdgeLayout
-          Id="Package\DF_Fact_Startup.Paths[Lookup Match Output3]"
-          TopLeft="979.071406171791,158.077692734163">
+          Id="Package\DF_Fact_Startup.Paths[Flat File Source Output]"
+          TopLeft="193.499998842676,57.7499989146988">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="-114.119024069892,0"
+              EndConnector="93.166659280658,0"
               Start="0,0"
-              End="-106.619024069892,0">
+              End="85.666659280658,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="-106.619024069892,0" />
+                    End="85.666659280658,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="-101.500898753696,5,96.3827734375,11.609375"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
         <EdgeLayout
-          Id="Package\DF_Fact_Startup.Paths[Lookup Match Output2]"
-          TopLeft="1059.91366251057,76.7794482470022">
+          Id="Package\DF_Fact_Startup.Paths[Lookup Match Output]"
+          TopLeft="430.666658123334,57.9999989072482">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="0,59.3784449948531"
+              EndConnector="133.499991729856,0"
               Start="0,0"
-              End="0,51.8784449948531">
+              End="125.999991729856,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="0,51.8784449948531" />
+                    End="125.999991729856,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
             <mssgm:EdgeLabel
-              BoundingBox="-48.19138671875,20.1345349974266,96.3827734375,11.609375"
+              BoundingBox="14.8086091461779,5,96.3827734375,11.609375"
               RelativePosition="Any" />
           </EdgeLayout.Labels>
         </EdgeLayout>
         <EdgeLayout
           Id="Package\DF_Fact_Startup.Paths[Lookup Match Output1]"
-          TopLeft="814.601174147445,53.9310773363188">
+          TopLeft="722.833316519857,59.2499988699953">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="166.821411368571,0"
+              EndConnector="162.999990413587,0"
               Start="0,0"
-              End="159.321411368571,0">
+              End="155.499990413587,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="159.321411368571,0" />
+                    End="155.499990413587,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
             <mssgm:EdgeLabel
-              BoundingBox="31.4693189655354,5,96.3827734375,11.609375"
+              BoundingBox="29.5586084880433,5,96.3827734375,11.609375"
               RelativePosition="Any" />
           </EdgeLayout.Labels>
         </EdgeLayout>
         <EdgeLayout
-          Id="Package\DF_Fact_Startup.Paths[Lookup Match Output]"
-          TopLeft="493.285698671427,53.1804508568331">
+          Id="Package\DF_Fact_Startup.Paths[Lookup Match Output2]"
+          TopLeft="966.333306908608,81.8333321660757">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="162.648808809352,0"
+              EndConnector="0,31.4999977896612"
               Start="0,0"
-              End="155.148808809352,0">
+              End="0,23.9999977896612">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="155.148808809352,0" />
+                    End="0,23.9999977896612" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
             <mssgm:EdgeLabel
-              BoundingBox="29.3830176859261,5,96.3827734375,11.609375"
+              BoundingBox="-48.19138671875,6.19531139483058,96.3827734375,11.609375"
               RelativePosition="Any" />
           </EdgeLayout.Labels>
         </EdgeLayout>
         <EdgeLayout
-          Id="Package\DF_Fact_Startup.Paths[Flat File Source Output]"
-          TopLeft="215.916663928578,55.7706763923027">
+          Id="Package\DF_Fact_Startup.Paths[Lookup Match Output3]"
+          TopLeft="887.499973550439,133.833329980572">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="133.369034742848,0"
+              EndConnector="-112.833324963848,0"
               Start="0,0"
-              End="125.869034742848,0">
+              End="-105.333324963848,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="125.869034742848,0" />
+                    End="-105.333324963848,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
             <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
-          Id="Package\DF_Fact_Startup.Paths[Lookup Match Output5]"
-          TopLeft="395.339332146037,156.953632596129">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="-119.916666610788,0"
-              Start="0,0"
-              End="-112.416666610788,0">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="-112.416666610788,0" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="-104.399720024144,5,96.3827734375,11.609375"
+              BoundingBox="-100.858049200674,5,96.3827734375,11.609375"
               RelativePosition="Any" />
           </EdgeLayout.Labels>
         </EdgeLayout>
         <EdgeLayout
           Id="Package\DF_Fact_Startup.Paths[Lookup Match Output4]"
-          TopLeft="696.952382101899,158.077692734163">
+          TopLeft="606.666648586592,132.999996672074">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="-137.613049955862,0"
+              EndConnector="-115.99999165535,0"
               Start="0,0"
-              End="-130.113049955862,0">
+              End="-108.49999165535,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="-130.113049955862,0" />
+                    End="-108.49999165535,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
             <mssgm:EdgeLabel
-              BoundingBox="-113.247911696681,5,96.3827734375,11.609375"
+              BoundingBox="-102.441382546425,5,96.3827734375,11.609375"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <NodeLayout
+          Size="174.666666666667,42.6666666666667"
+          Id="Package\DF_Fact_Startup\OLE DB Destination"
+          TopLeft="39.9999988079072,110.833330030243" />
+        <EdgeLayout
+          Id="Package\DF_Fact_Startup.Paths[Lookup Match Output5]"
+          TopLeft="326.666656931242,132.583330017825">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="-111.999991456668,0"
+              Start="0,0"
+              End="-104.499991456668,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="-104.499991456668,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="-100.441382447084,5,96.3827734375,11.609375"
               RelativePosition="Any" />
           </EdgeLayout.Labels>
         </EdgeLayout>
@@ -7510,7 +7500,7 @@ where [refTable].[founding_year] = ?</property>
       <Property>
         <Name>OverwriteParamsSQLProp</Name>
         <Value
-          type="q2:string">false</Value>
+          type="q2:boolean">false</Value>
       </Property>
       <Property>
         <Name>UsedTableName</Name>
@@ -7520,7 +7510,7 @@ where [refTable].[founding_year] = ?</property>
       <Property>
         <Name>TableInfoObjectType</Name>
         <Value
-          type="q4:string">0</Value>
+          type="q4:int">0</Value>
       </Property>
       <Property>
         <Name>DataSourceViewID</Name>
@@ -7533,7 +7523,7 @@ where [refTable].[founding_year] = ?</property>
       <Property>
         <Name>OverwriteParamsSQLProp</Name>
         <Value
-          type="q2:string">false</Value>
+          type="q2:boolean">false</Value>
       </Property>
       <Property>
         <Name>UsedTableName</Name>
@@ -7543,7 +7533,30 @@ where [refTable].[founding_year] = ?</property>
       <Property>
         <Name>TableInfoObjectType</Name>
         <Value
-          type="q4:string">0</Value>
+          type="q4:int">0</Value>
+      </Property>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\DF_Fact_Startup\Lookup_Funding">
+    <Properties>
+      <Property>
+        <Name>OverwriteParamsSQLProp</Name>
+        <Value
+          type="q2:boolean">false</Value>
+      </Property>
+      <Property>
+        <Name>UsedTableName</Name>
+        <Value
+          type="q3:string">[dbo].[Dim_Funding]</Value>
+      </Property>
+      <Property>
+        <Name>TableInfoObjectType</Name>
+        <Value
+          type="q4:int">0</Value>
       </Property>
       <Property>
         <Name>DataSourceViewID</Name>
@@ -7556,7 +7569,7 @@ where [refTable].[founding_year] = ?</property>
       <Property>
         <Name>OverwriteParamsSQLProp</Name>
         <Value
-          type="q2:string">false</Value>
+          type="q2:boolean">false</Value>
       </Property>
       <Property>
         <Name>UsedTableName</Name>
@@ -7566,7 +7579,7 @@ where [refTable].[founding_year] = ?</property>
       <Property>
         <Name>TableInfoObjectType</Name>
         <Value
-          type="q4:string">0</Value>
+          type="q4:int">0</Value>
       </Property>
       <Property>
         <Name>DataSourceViewID</Name>
@@ -7579,7 +7592,7 @@ where [refTable].[founding_year] = ?</property>
       <Property>
         <Name>OverwriteParamsSQLProp</Name>
         <Value
-          type="q2:string">false</Value>
+          type="q2:boolean">false</Value>
       </Property>
       <Property>
         <Name>UsedTableName</Name>
@@ -7589,7 +7602,30 @@ where [refTable].[founding_year] = ?</property>
       <Property>
         <Name>TableInfoObjectType</Name>
         <Value
-          type="q4:string">0</Value>
+          type="q4:int">0</Value>
+      </Property>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\DF_Fact_Startup\Lookup_Outcome">
+    <Properties>
+      <Property>
+        <Name>OverwriteParamsSQLProp</Name>
+        <Value
+          type="q2:boolean">false</Value>
+      </Property>
+      <Property>
+        <Name>UsedTableName</Name>
+        <Value
+          type="q3:string">[dbo].[Dim_Outcome]</Value>
+      </Property>
+      <Property>
+        <Name>TableInfoObjectType</Name>
+        <Value
+          type="q4:int">0</Value>
       </Property>
       <Property>
         <Name>DataSourceViewID</Name>
@@ -7606,52 +7642,6 @@ where [refTable].[founding_year] = ?</property>
         <Name>TableInfoObjectType</Name>
         <Value
           type="q2:string">Table</Value>
-      </Property>
-    </Properties>
-  </PipelineComponentMetadata>
-  <PipelineComponentMetadata
-    design-time-name="Package\DF_Fact_Startup\Lookup_Funding">
-    <Properties>
-      <Property>
-        <Name>OverwriteParamsSQLProp</Name>
-        <Value
-          type="q2:string">false</Value>
-      </Property>
-      <Property>
-        <Name>UsedTableName</Name>
-        <Value
-          type="q3:string">[dbo].[Dim_Funding]</Value>
-      </Property>
-      <Property>
-        <Name>TableInfoObjectType</Name>
-        <Value
-          type="q4:string">0</Value>
-      </Property>
-      <Property>
-        <Name>DataSourceViewID</Name>
-      </Property>
-    </Properties>
-  </PipelineComponentMetadata>
-  <PipelineComponentMetadata
-    design-time-name="Package\DF_Fact_Startup\Lookup_Outcome">
-    <Properties>
-      <Property>
-        <Name>OverwriteParamsSQLProp</Name>
-        <Value
-          type="q2:string">false</Value>
-      </Property>
-      <Property>
-        <Name>UsedTableName</Name>
-        <Value
-          type="q3:string">[dbo].[Dim_Outcome]</Value>
-      </Property>
-      <Property>
-        <Name>TableInfoObjectType</Name>
-        <Value
-          type="q4:string">0</Value>
-      </Property>
-      <Property>
-        <Name>DataSourceViewID</Name>
       </Property>
     </Properties>
   </PipelineComponentMetadata>
