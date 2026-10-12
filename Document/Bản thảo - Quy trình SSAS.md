@@ -110,36 +110,63 @@ Nhấp đúp vào từng Bảng Chiều trong thư mục **Dimensions** để k�
 2. **Phân cấp Ngành &amp; Gọi vốn (`Dim_Industry` &amp; `Dim_Funding`):**  
   * Đảm bảo thuộc tính `industry` và `funding_path` được thiết lập làm Key Attribute hoặc Display Name hiển thị trên giao diện người dùng.
 
-### 3.5.5\. Xác định Measures và Calculated Members
+### 3.5.5. Xác định Measures và Calculated Members
 
 1. **Thiết lập hàm tổng hợp (Aggregate Function) cho Measures trong Cube Designer:**
 
-  * `total_raised_usd`: Hàm **`SUM`**.
-  * `monthly_burn_rate`, `runway_months`, `pivots`, `years_to_outcome`, `product_market_fit_score`, `unit_economics_score`, `marketing_effectiveness`, `cofounder_conflict`, `team_completeness`: Thiết lập hàm **`AVERAGE`**.
-  * `failed`, `survived_5y`: Hàm **`SUM`** (dùng làm cờ đếm tính tỷ lệ).
-  * `Fact Startup Count`: Hàm **`COUNT`**.
+  * **Lưu ý kiến trúc & Giải trình kỹ thuật (Architectural Rationale):** Trong SSAS Multidimensional, thuộc tính `AggregateFunction` của một measure vật lý không có tùy chọn `Average` đơn thuần (chỉ cung cấp `Sum`, `Count`, `Min`, `Max`, `DistinctCount`, và `AverageOfChildren`). Do các chỉ số trung bình mang đặc tính phi cộng dồn (*semi-additive*), nguyên tắc thiết kế tối ưu trong Data Warehouse là **giữ nguyên hàm tổng hợp vật lý `SUM`** cho toàn bộ các độ đo định lượng, và dẫn xuất giá trị trung bình thông qua **Thành viên tính toán (Calculated Members)** hoặc biểu thức MDX. Giải pháp này đảm bảo tính toàn vẹn toán học khi Roll-up / Drill-down qua các cấp phân cấp (Hierarchy).
+  * **Cấu hình cụ thể:**
+    * `total_raised_usd`: Hàm **`SUM`** (Tổng quy mô vốn đầu tư tích lũy).
+    * `monthly_burn_rate`, `runway_months`, `pivots`, `years_to_outcome`, `product_market_fit_score`, `unit_economics_score`, `marketing_effectiveness`, `cofounder_conflict`, `team_completeness`: Giữ nguyên hàm **`SUM`** làm cơ sở dữ liệu nền tảng phục vụ tính toán trung bình.
+    * `failed`, `survived_5y`: Hàm **`SUM`** (Cờ nhị phân 0/1 đếm số lượng startup).
+    * `Fact Startup Count`: Hàm **`COUNT`** (Tổng số bản ghi startup trong khối).
+
 2. **Tạo các Thành viên Tính toán (Calculated Members) trong Tab Calculations:**
 
+  * **Mức đốt tiền bình quân tháng (`[Avg Monthly Burn Rate]`):**
+  ```mdx
+  CREATE MEMBER CURRENTCUBE.[Measures].[Avg Monthly Burn Rate] AS
+    IIF([Measures].[Fact Startup Count] = 0, NULL,
+        [Measures].[monthly_burn_rate] / [Measures].[Fact Startup Count]),
+    FORMAT_STRING = "Currency",
+    VISIBLE = 1;
+  ```
+  * **Thời gian duy trì dự phòng bình quân (`[Avg Runway Months]`):**
+  ```mdx
+  CREATE MEMBER CURRENTCUBE.[Measures].[Avg Runway Months] AS
+    IIF([Measures].[Fact Startup Count] = 0, NULL,
+        [Measures].[runway_months] / [Measures].[Fact Startup Count]),
+    FORMAT_STRING = "#,##0.0",
+    VISIBLE = 1;
+  ```
+  * **Điểm Kinh tế đơn vị bình quân (`[Avg Unit Economics]`):**
+  ```mdx
+  CREATE MEMBER CURRENTCUBE.[Measures].[Avg Unit Economics] AS
+    IIF([Measures].[Fact Startup Count] = 0, NULL,
+        [Measures].[unit_economics_score] / [Measures].[Fact Startup Count]),
+    FORMAT_STRING = "#,##0.00",
+    VISIBLE = 1;
+  ```
   * **Tỷ lệ sống sót 5 năm (`[Survival Rate 5Y %]`):**  
-  ```  
+  ```mdx
   CREATE MEMBER CURRENTCUBE.[Measures].[Survival Rate 5Y %] AS  
-  IIF([Measures].[Fact Startup Count] = 0, NULL,  
-  [Measures].[survived_5y] / [Measures].[Fact Startup Count]),  
-  FORMAT_STRING = "Percent",  
-  VISIBLE = 1;  
+    IIF([Measures].[Fact Startup Count] = 0, NULL,  
+        [Measures].[survived_5y] / [Measures].[Fact Startup Count]),  
+    FORMAT_STRING = "Percent",  
+    VISIBLE = 1;  
   ```
   * **Tỷ lệ thất bại (`[Failure Rate %]`):**  
-  ```  
+  ```mdx
   CREATE MEMBER CURRENTCUBE.[Measures].[Failure Rate %] AS  
-  IIF([Measures].[Fact Startup Count] = 0, NULL,  
-  [Measures].[failed] / [Measures].[Fact Startup Count]),  
-  FORMAT_STRING = "Percent",  
-  VISIBLE = 1;  
+    IIF([Measures].[Fact Startup Count] = 0, NULL,  
+        [Measures].[failed] / [Measures].[Fact Startup Count]),  
+    FORMAT_STRING = "Percent",  
+    VISIBLE = 1;  
   ```
   * **Tập hợp Đặt tên Rủi ro cao (`[High Risk Startups]`):**  
-  ```  
+  ```mdx
   CREATE SET CURRENTCUBE.[High Risk Startups] AS  
-  Filter([Dim Execution].[execution_key].[execution_key].Members, [Measures].[runway_months] &lt; 12);  
+    Filter([Dim Execution].[execution_key].[execution_key].Members, [Measures].[runway_months] < 12);  
   ```
 
 ### 3.5.6\. Deploy và Process Analysis Services Project
@@ -324,20 +351,24 @@ Thao tác Manual OLAP được thực hiện trực tiếp trên giao diện **C
 
 ### MÃ LỆNH MDX VÀ DIỄN GIẢI CÚ PHÁP CHI TIẾT 15 CÂU
 
-#### 3.7.1\. MDX 1: Thống kê Vốn gọi và Burn Rate trung bình theo Ngành
+#### 3.7.1. MDX 1: Thống kê Vốn gọi và Burn Rate trung bình theo Ngành
 
 * **Mục tiêu nghiệp vụ:** Thống kê tổng vốn huy động lũy kế và tốc độ đốt tiền bình quân mỗi tháng phân bổ theo từng ngành nghề kinh doanh.
 * **Đoạn mã truy vấn MDX:**
 
-```
+```mdx
+-- Sử dụng Calculated Member [Avg Monthly Burn Rate] để hiển thị mức đốt tiền bình quân:
 SELECT
-NON EMPTY { [Measures].[total_raised_usd], [Measures].[monthly_burn_rate] } ON COLUMNS,
-NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
+  NON EMPTY { [Measures].[total_raised_usd], [Measures].[Avg Monthly Burn Rate] } ON COLUMNS,
+  NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
 FROM [Startup Cube]
 
+-- (Hoặc truy vấn cùng Measure vật lý [monthly_burn_rate] khi cần đối chiếu tổng ngân sách):
+-- SELECT NON EMPTY { [Measures].[total_raised_usd], [Measures].[monthly_burn_rate] } ON COLUMNS,
+--        NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS FROM [Startup Cube]
 ```
 
-* **Diễn giải cú pháp:** Mệnh đề `NON EMPTY` loại bỏ triệt tiêu hoàn toàn các ô dữ liệu rỗng (null/empty cells), giúp tối ưu hóa hiệu năng truy vấn và bộ đệm đếm của SSAS Engine.
+* **Diễn giải cú pháp:** Mệnh đề `NON EMPTY` loại bỏ triệt tiêu hoàn toàn các ô dữ liệu rỗng (null/empty cells). Độ đo `[Avg Monthly Burn Rate]` là Calculated Member được định nghĩa trong Cube (`monthly_burn_rate / Fact Startup Count`) để tính toán giá trị trung bình chính xác ở mọi cấp tổng hợp.
 
 ---
 
@@ -751,28 +782,30 @@ Tiến hành thiết lập 6 Dimension từ các bảng chiều trong DSV:
 4. **Select Existing Dimensions:** Tích chọn đầy đủ 6 Dimension đã khởi tạo ở Bước 3.4.
 5. Đặt tên Cube là **`Startup Cube`** ➔ Nhấn **Finish**.
 
-### 3.5.2\. Xác định các độ đo (Measure)
+### 3.5.2. Xác định các độ đo (Measure)
 
 Tại giao diện Cube Designer, thiết lập các hàm tổng hợp (Aggregate Functions) cho danh sách các độ đo:
 
-* **`total_raised_usd`:** Hàm **`SUM`** (Đo lường tổng quy mô vốn tài trợ).
-* **`monthly_burn_rate`:** Hàm **`AVERAGE`** (Đo lường tốc độ đốt tiền trung bình/tháng).
-* **`runway_months`:** Hàm **`AVERAGE`** (Đo lường số tháng tiền mặt dự phòng trung bình).
-* **`n_cofounders`:** Hàm **`AVERAGE`** (Số lượng Co-founder trung bình).
-* **`pivots`:** Hàm **`AVERAGE`** (Số lần xoay trục mô hình trung bình).
-* **`years_to_outcome`:** Hàm **`AVERAGE`** (Số năm hoạt động trung bình đến khi kết thúc).
-* **`product_market_fit_score`:** Hàm **`AVERAGE`** (Điểm PMF trung bình).
-* **`unit_economics_score`:** Hàm **`AVERAGE`** (Điểm chỉ số kinh tế đơn vị trung bình).
-* **`marketing_effectiveness`:** Hàm **`AVERAGE`** (Điểm hiệu quả tiếp thị trung bình).
-* **`cofounder_conflict`:** Hàm **`AVERAGE`** (Điểm xung đột nội bộ trung bình).
-* **`team_completeness`:** Hàm **`AVERAGE`** (Điểm hoàn thiện đội ngũ trung bình).
-* **`failed`:** Hàm **`SUM`** (Cờ đếm số lượng startup thất bại).
-* **`survived_5y`:** Hàm **`SUM`** (Cờ đếm số lượng startup sống sót mốc 5 năm).
-* **`Fact Startup Count`:** Hàm **`COUNT`** (Mặc định đếm tổng số bản ghi startup trong khối).
+* **Lưu ý thiết kế kiến trúc (Architectural Rationale):** Trong SSAS Multidimensional, các Measure vật lý lưu trữ ở tầng Fact không có tùy chọn hàm `Average` đơn thuần (chỉ hỗ trợ `Sum`, `Count`, `Min`, `Max`, `DistinctCount`, và `AverageOfChildren`). Do các chỉ số trung bình mang tính chất phi cộng dồn (*semi-additive*), việc giữ nguyên hàm tổng hợp vật lý **`SUM`** cho các measure và tính toán giá trị Trung bình thông qua **Thành viên tính toán (Calculated Members)** (chia cho `[Measures].[Fact Startup Count]`) hoặc hàm `AVG()` của MDX là **chuẩn thiết kế kiến trúc khuyến nghị (Best Practice)** của Microsoft. Điều này đảm bảo tính đúng đắn toán học ở mọi cấp độ Roll-up / Drill-down của Hierarchy.
+* **Cấu hình độ đo trong Fact_Startup:**
+  * **`total_raised_usd`:** Hàm **`SUM`** (Đo lường tổng quy mô vốn tài trợ).
+  * **`monthly_burn_rate`:** Hàm **`SUM`** (Tổng mức chi tiêu hàng tháng; giá trị bình quân được tính qua Calculated Member `[Avg Monthly Burn Rate]`).
+  * **`runway_months`:** Hàm **`SUM`** (Tổng số tháng dự phòng; giá trị bình quân tính qua Calculated Member `[Avg Runway Months]`).
+  * **`n_cofounders`:** Hàm **`SUM`** (Tổng số Co-founder; bình quân tính qua Calculated Member).
+  * **`pivots`:** Hàm **`SUM`** (Tổng số lần chuyển hướng; bình quân tính qua Calculated Member).
+  * **`years_to_outcome`:** Hàm **`SUM`** (Tổng số năm hoạt động; bình quân tính qua Calculated Member).
+  * **`product_market_fit_score`:** Hàm **`SUM`** (Tổng điểm PMF; bình quân tính qua Calculated Member).
+  * **`unit_economics_score`:** Hàm **`SUM`** (Tổng điểm kinh tế đơn vị; bình quân tính qua Calculated Member).
+  * **`marketing_effectiveness`:** Hàm **`SUM`** (Tổng điểm tiếp thị; bình quân tính qua Calculated Member).
+  * **`cofounder_conflict`:** Hàm **`SUM`** (Tổng điểm xung đột nội bộ; bình quân tính qua Calculated Member).
+  * **`team_completeness`:** Hàm **`SUM`** (Tổng điểm hoàn thiện đội ngũ; bình quân tính qua Calculated Member).
+  * **`failed`:** Hàm **`SUM`** (Cờ đếm số lượng startup thất bại).
+  * **`survived_5y`:** Hàm **`SUM`** (Cờ đếm số lượng startup sống sót mốc 5 năm).
+  * **`Fact Startup Count`:** Hàm **`COUNT`** (Mặc định đếm tổng số bản ghi startup trong khối).
 
 ---
 
-## 3.6\. TẠO CÁC CỘT TÍNH TOÁN ẢO (NAMED CALCULATIONS TRONG DSV)
+## 3.6. TẠO CÁC CỘT TÍNH TOÁN ẢO (NAMED CALCULATIONS TRONG DSV)
 
 Để tối ưu hóa trải nghiệm truy vấn mà không làm thay đổi cấu trúc vật lý của Kho dữ liệu, các cột tính toán ảo (Named Calculations) được thêm trực tiếp vào khung nhìn DSV:
 
@@ -785,48 +818,64 @@ Tại giao diện Cube Designer, thiết lập các hàm tổng hợp (Aggregate
 
 ---
 
-## 3.7\. THIẾT LẬP QUAN HỆ CHIỀU (DIMENSION USAGE TRONG CUBE)
+## 3.7. THIẾT LẬP QUAN HỆ CHIỀU (DIMENSION USAGE TRONG CUBE)
 
 Mở Tab **Dimension Usage** trong giao diện thiết kế `Startup Cube` để kiểm tra và cấu hình các mối quan hệ giữa Nhóm độ đo `Fact_Startup` và các Dimension:
 
 1. **Loại quan hệ (Relationship Type):** Tất cả 6 Dimension đều liên kết với Nhóm độ đo `Fact_Startup` theo kiểu quan hệ **`Regular`** (Quan hệ trực tiếp 1-N).
 2. **Cấu hình Khóa liên kết:**  
-  * `Dim_Time`: Linked via `time_key` \= `Fact_Startup.time_key`.
-  * `Dim_Industry`: Linked via `industry_key` \= `Fact_Startup.industry_key`.
-  * `Dim_Funding`: Linked via `funding_key` \= `Fact_Startup.funding_key`.
-  * `Dim_Founder`: Linked via `founder_key` \= `Fact_Startup.founder_key`.
-  * `Dim_Execution`: Linked via `execution_key` \= `Fact_Startup.execution_key`.
-  * `Dim_Outcome`: Linked via `outcome_key` \= `Fact_Startup.outcome_key`.
+  * `Dim_Time`: Linked via `time_key` = `Fact_Startup.time_key`.
+  * `Dim_Industry`: Linked via `industry_key` = `Fact_Startup.industry_key`.
+  * `Dim_Funding`: Linked via `funding_key` = `Fact_Startup.funding_key`.
+  * `Dim_Founder`: Linked via `founder_key` = `Fact_Startup.founder_key`.
+  * `Dim_Execution`: Linked via `execution_key` = `Fact_Startup.execution_key`.
+  * `Dim_Outcome`: Linked via `outcome_key` = `Fact_Startup.outcome_key`.
 
 ---
 
-## 3.8\. PHÂN CẤP DỮ LIỆU (HIERARCHIES), MEMBER TÍNH TOÁN &amp; NAMED SETS
+## 3.8. PHÂN CẤP DỮ LIỆU (HIERARCHIES), MEMBER TÍNH TOÁN & NAMED SETS
 
 1. **Tạo Cây Phân cấp (Hierarchies):**  
   * Mở `Dim_Time`: Tạo Hierarchy **`Time Hierarchy`** gồm 2 cấp bậc: Cấp trên `founding_year` ➔ Cấp dưới `outcome_year`.
   * Cấu hình Attribute Relationships: `outcome_year` ➔ `founding_year` để tối ưu hóa khả năng Aggregation dồn của SSAS.
 2. **Tạo Thành viên Tính toán (Calculated Members) trong Tab Calculations:**  
+  * **Mức đốt tiền bình quân tháng (`[Avg Monthly Burn Rate]`):**
+  ```mdx
+  CREATE MEMBER CURRENTCUBE.[Measures].[Avg Monthly Burn Rate] AS
+    IIF([Measures].[Fact Startup Count] = 0, NULL,
+        [Measures].[monthly_burn_rate] / [Measures].[Fact Startup Count]),
+    FORMAT_STRING = "Currency",
+    VISIBLE = 1;
+  ```
+  * **Thời gian duy trì dự phòng bình quân (`[Avg Runway Months]`):**
+  ```mdx
+  CREATE MEMBER CURRENTCUBE.[Measures].[Avg Runway Months] AS
+    IIF([Measures].[Fact Startup Count] = 0, NULL,
+        [Measures].[runway_months] / [Measures].[Fact Startup Count]),
+    FORMAT_STRING = "#,##0.0",
+    VISIBLE = 1;
+  ```
   * **Tỷ lệ sống sót 5 năm (`[Survival Rate 5Y %]`):**  
-  ```  
+  ```mdx
   CREATE MEMBER CURRENTCUBE.[Measures].[Survival Rate 5Y %] AS  
-  IIF([Measures].[Fact Startup Count] = 0, NULL,  
-  [Measures].[survived_5y] / [Measures].[Fact Startup Count]),  
-  FORMAT_STRING = "Percent",  
-  VISIBLE = 1;  
+    IIF([Measures].[Fact Startup Count] = 0, NULL,  
+        [Measures].[survived_5y] / [Measures].[Fact Startup Count]),  
+    FORMAT_STRING = "Percent",  
+    VISIBLE = 1;  
   ```
   * **Tỷ lệ thất bại (`[Failure Rate %]`):**  
-  ```  
+  ```mdx
   CREATE MEMBER CURRENTCUBE.[Measures].[Failure Rate %] AS  
-  IIF([Measures].[Fact Startup Count] = 0, NULL,  
-  [Measures].[failed] / [Measures].[Fact Startup Count]),  
-  FORMAT_STRING = "Percent",  
-  VISIBLE = 1;  
+    IIF([Measures].[Fact Startup Count] = 0, NULL,  
+        [Measures].[failed] / [Measures].[Fact Startup Count]),  
+    FORMAT_STRING = "Percent",  
+    VISIBLE = 1;  
   ```
 3. **Tạo Tập hợp Đặt tên (Named Sets):**  
   * **Tập hợp Startup Rủi ro cao (`[High Risk Startups]`):**  
-  ```  
+  ```mdx
   CREATE SET CURRENTCUBE.[High Risk Startups] AS  
-  Filter([Dim Execution].[execution_key].[execution_key].Members, [Measures].[runway_months] &lt; 12);  
+    Filter([Dim Execution].[execution_key].[execution_key].Members, [Measures].[runway_months] < 12);  
   ```
 
 ---
@@ -860,28 +909,27 @@ Dưới đây là chi tiết quy trình thực thi 15 câu truy vấn nghiệp v
 * **Mục tiêu:** Thống kê tổng số vốn huy động lũy kế (`total_raised_usd`) và mức đốt tiền ròng trung bình hàng tháng (`monthly_burn_rate`) phân bổ theo từng ngành nghề.
 * **Thao tác kéo thả:**  
   * Kéo thuộc tính `Dim_Industry.industry` thả vào vùng **Rows**.
-  * Kéo độ đo `total_raised_usd` (SUM) và `monthly_burn_rate` (AVG) thả vào vùng **Values**.
+  * Kéo độ đo `total_raised_usd` và `Avg Monthly Burn Rate` (Calculated Member tính bình quân) thả vào vùng **Values** (hoặc kéo `monthly_burn_rate` và thiết lập hàm tổng hợp phù hợp).
   * Bấm **Execute Query** để hiển thị kết quả.
 
-#### 3.10.1.2\. Sử dụng Pivot Excel
+#### 3.10.1.2. Sử dụng Pivot Excel
 
 * **Môi trường kết nối:** Mở Excel ➔ Get Data ➔ From Analysis Services (`StartupSurvival_SSAS`).
 * **Cấu hình PivotTable Fields:**  
   * **Rows:** `Dim_Industry.industry`.
-  * **Values:** `Sum of total_raised_usd`, `Average of monthly_burn_rate`.
+  * **Values:** `total_raised_usd` (Sum), `Avg Monthly Burn Rate` (hoặc kéo `monthly_burn_rate` ➔ nhấp chuột phải chọn *Summarize Values By ➔ Average*).
 * **Trực quan hóa:** Chèn **Clustered Column Chart** so sánh tổng vốn và tốc độ đốt tiền giữa các ngành.
 
-#### 3.10.1.3\. Sử dụng ngôn ngữ MDX
+#### 3.10.1.3. Sử dụng ngôn ngữ MDX
 
-```
+```mdx
 SELECT
-NON EMPTY { [Measures].[total_raised_usd], [Measures].[monthly_burn_rate] } ON COLUMNS,
-NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
+  NON EMPTY { [Measures].[total_raised_usd], [Measures].[Avg Monthly Burn Rate] } ON COLUMNS,
+  NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
 FROM [Startup Cube]
-
 ```
 
-* **Diễn giải cú pháp:** Mệnh đề `NON EMPTY` triệt tiêu các ô dữ liệu rỗng trên cả 2 trục, giúp tối ưu hóa tốc độ truy vấn của SSAS Engine.
+* **Diễn giải cú pháp:** Mệnh đề `NON EMPTY` triệt tiêu các ô dữ liệu rỗng trên cả 2 trục, giúp tối ưu hóa tốc độ truy vấn của SSAS Engine. Độ đo `[Avg Monthly Burn Rate]` đảm bảo hiển thị giá trị trung bình chính xác không bị cộng dồn sai lệch.
 
 #### 3.10.1.4\. Nhận xét &amp; Data Storytelling
 

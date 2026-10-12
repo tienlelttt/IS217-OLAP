@@ -1,0 +1,176 @@
+﻿<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="5ef8ce13-a734-49a6-b25e-59248dca8081" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+  <ID>Dim_Founder</ID>
+  <Name>Dim_Founder</Name>
+  <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+  <Annotations>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramLayout</Name>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowFriendlyNames</Name>
+      <Value>true</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowRelationshipNames</Name>
+      <Value>false</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:UseDiagramDefaultLayout</Name>
+      <Value>true</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramViewPortLeft</Name>
+      <Value>0</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramViewPortTop</Name>
+      <Value>0</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramBoundingLeft</Name>
+      <Value>0</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramBoundingTop</Name>
+      <Value>0</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramZoom</Name>
+      <Value>100</Value>
+    </Annotation>
+  </Annotations>
+  <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+  <State>Unprocessed</State>
+  <Source xsi:type="DataSourceViewBinding" dwd:design-time-name="67f586a3-3e9d-4ee6-98f8-89a1dd705021">
+    <DataSourceViewID>StartupSurvival_DSV</DataSourceViewID>
+  </Source>
+  <ErrorConfiguration dwd:design-time-name="de333d06-68e0-4d4a-acac-fc4d6d8461bb">
+    <KeyNotFound>ReportAndStop</KeyNotFound>
+    <KeyDuplicate>ReportAndStop</KeyDuplicate>
+    <NullKeyNotAllowed>ReportAndStop</NullKeyNotAllowed>
+  </ErrorConfiguration>
+  <CurrentStorageMode>Molap</CurrentStorageMode>
+  <Attributes>
+    <Attribute dwd:design-time-name="b36604af-6f31-4de6-a90e-15d7a1ba5734">
+      <ID>Founder Key</ID>
+      <Name>Founder Key</Name>
+      <Usage>Key</Usage>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="0ab39a86-c400-48e5-9e4d-1990a368d70a">
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="d4f2dcc6-6382-4b34-a221-b9836cade9db">
+            <TableID>dbo_Dim_Founder</TableID>
+            <ColumnID>founder_key</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <AttributeRelationships>
+        <AttributeRelationship dwd:design-time-name="b93b1f46-bedc-4abd-bdf0-b78f5ae17040">
+          <AttributeID>Founder Prior Exits</AttributeID>
+          <Name>Founder Prior Exits</Name>
+        </AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="967b5ed7-8882-44e1-9b55-b51f4951d1ca">
+          <AttributeID>Prior Failures</AttributeID>
+          <Name>Prior Failures</Name>
+        </AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="f4789de2-41fd-4344-a3c5-dc6451382208">
+          <AttributeID>Domain Experience Years</AttributeID>
+          <Name>Domain Experience Years</Name>
+        </AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="3d4c5429-aaa8-4bc8-8295-36c6fd620459">
+          <AttributeID>Technical Cofounder</AttributeID>
+          <Name>Technical Cofounder</Name>
+        </AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="2c1f1903-e463-4695-8c76-7b19a5b4d3a3">
+          <AttributeID>Age Of Founder</AttributeID>
+          <Name>Age Of Founder</Name>
+        </AttributeRelationship>
+      </AttributeRelationships>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="8871d2b0-8a2d-4a25-b7eb-b63187b23d3c">
+      <ID>Founder Prior Exits</ID>
+      <Name>Founder Prior Exits</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="ad89d306-b13b-41d1-8753-166b913f0a36">
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="2361b1cc-89d2-47aa-9d30-22bff745f727">
+            <TableID>dbo_Dim_Founder</TableID>
+            <ColumnID>founder_prior_exits</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="87510e39-f4fc-4653-aaab-ad424492753f">
+      <ID>Prior Failures</ID>
+      <Name>Prior Failures</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="ec9fb9e6-2d62-4e09-9f3c-7f6d46723e1e">
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="43c9c3ca-6dc5-47b0-ba4d-57459e3eb606">
+            <TableID>dbo_Dim_Founder</TableID>
+            <ColumnID>prior_failures</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="4a5e98b2-b9bf-4ee5-a0cc-9024997dbc4a">
+      <ID>Domain Experience Years</ID>
+      <Name>Domain Experience Years</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="93690b65-e272-487a-886e-966e3a1a8680">
+          <DataType>Double</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="151d9a66-075c-4e0c-9056-358a400e8ff6">
+            <TableID>dbo_Dim_Founder</TableID>
+            <ColumnID>domain_experience_years</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="b853ea82-3aa9-4e11-86f5-eeb32d9d6a33">
+      <ID>Technical Cofounder</ID>
+      <Name>Technical Cofounder</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="0c1dc585-aa09-4d36-82ae-8e1a8efd38e6">
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="10f6de81-43e4-4b19-bb1a-b594c5e653e3">
+            <TableID>dbo_Dim_Founder</TableID>
+            <ColumnID>technical_cofounder</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="7ab997cb-d585-4e43-8a57-1a981216c761">
+      <ID>Age Of Founder</ID>
+      <Name>Age Of Founder</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="a61d0256-8303-4449-b92f-df7831e901be">
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="1cb6adab-8834-4cc1-9748-049f974d880a">
+            <TableID>dbo_Dim_Founder</TableID>
+            <ColumnID>age_of_founder</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+  </Attributes>
+  <ddl300:ProcessingState>Unprocessed</ddl300:ProcessingState>
+</Dimension>

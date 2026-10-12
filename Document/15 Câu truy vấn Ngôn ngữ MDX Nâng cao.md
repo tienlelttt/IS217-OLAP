@@ -14,13 +14,18 @@ Ngôn ngữ **Multi-Dimensional Expressions (MDX)** được tích hợp trong *
 * **Đoạn mã truy vấn MDX:**
 
 ```mdx
+-- Sử dụng Calculated Member [Avg Monthly Burn Rate] đã định nghĩa trong Cube:
 SELECT 
-  NON EMPTY {[Measures].[total_raised_usd], [Measures].[monthly_burn_rate]} ON COLUMNS,
+  NON EMPTY {[Measures].[total_raised_usd], [Measures].[Avg Monthly Burn Rate]} ON COLUMNS,
   NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
 FROM [Startup Cube]
+
+-- (Hoặc truy vấn cùng Measure vật lý [monthly_burn_rate] khi cần đối chiếu tổng quy mô chi tiêu):
+-- SELECT NON EMPTY {[Measures].[total_raised_usd], [Measures].[monthly_burn_rate]} ON COLUMNS,
+--        NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS FROM [Startup Cube]
 ```
 
-* **Diễn giải cú pháp:** Mệnh đề `NON EMPTY` loại bỏ các ô dữ liệu không có giao dịch, giúp ma trận trả về sạch sẽ và tối ưu tốc độ xử lý của SSAS Engine.
+* **Diễn giải cú pháp:** Mệnh đề `NON EMPTY` loại bỏ các ô dữ liệu không có giao dịch, giúp ma trận trả về sạch sẽ và tối ưu tốc độ xử lý của SSAS Engine. Độ đo `[Avg Monthly Burn Rate]` là Calculated Member được tính toán tự động qua công thức `[monthly_burn_rate] / [Fact Startup Count]` đảm bảo số liệu bình quân chính xác khi tổng hợp.
 
 ---
 
