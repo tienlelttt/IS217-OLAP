@@ -914,18 +914,21 @@ Dưới đây là chi tiết quy trình thực thi 15 câu truy vấn nghiệp v
 
 #### 3.10.1.2. Sử dụng Pivot Excel
 
-* **Môi trường kết nối:** Mở Excel ➔ Get Data ➔ From Analysis Services (`StartupSurvival_SSAS`).
+* **Khởi tạo kết nối tự động:** Tại tab **Browser** trong Cube Designer (Visual Studio), nhấp vào nút **`Analyze in Excel`** (biểu tượng bảng tính Excel màu xanh có chữ X trên thanh công cụ) ➔ Visual Studio tự động sinh tệp kết nối dữ liệu ODC và kích hoạt Excel với danh sách **PivotTable Fields** đã kết nối trực tiếp đến khối `Startup Cube`.
 * **Cấu hình PivotTable Fields:**  
-  * **Rows:** `Dim_Industry.industry`.
-  * **Values:** `total_raised_usd` (Sum), `Avg Monthly Burn Rate` (hoặc kéo `monthly_burn_rate` ➔ nhấp chuột phải chọn *Summarize Values By ➔ Average*).
-* **Trực quan hóa:** Chèn **Clustered Column Chart** so sánh tổng vốn và tốc độ đốt tiền giữa các ngành.
+  * **Rows:** Mở rộng `Dim_Industry` ➔ Kéo thuộc tính **`Industry`** vào vùng Rows.
+  * **Values:** Mở rộng `Fact Startup` ➔ Kéo **`Total Raised Usd`** (Sum) và Calculated Member **`Avg Monthly Burn Rate`** vào vùng Values.
+* **Trực quan hóa (Data Visualization):** Chèn biểu đồ **Clustered Column Chart** so sánh tổng vốn huy động và tốc độ đốt tiền bình quân giữa các ngành.
 
 #### 3.10.1.3. Sử dụng ngôn ngữ MDX
 
 ```mdx
 SELECT
-  NON EMPTY { [Measures].[total_raised_usd], [Measures].[Avg Monthly Burn Rate] } ON COLUMNS,
-  NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
+  NON EMPTY { 
+    [Measures].[Total Raised Usd], 
+    [Measures].[Avg Monthly Burn Rate] 
+  } ON COLUMNS,
+  NON EMPTY [Dim_Industry].[Industry].Members ON ROWS
 FROM [Startup Cube]
 ```
 
