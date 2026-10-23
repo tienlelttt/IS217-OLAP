@@ -1,0 +1,12 @@
+SELECT
+  { 
+    [Measures].[Fact Startup Count],
+    [Measures].[Avg PMF Score], 
+    [Measures].[Avg Unit Economics Score] 
+  } ON COLUMNS,
+  NON EMPTY 
+    Union(
+      [Dim_Execution].[Premature Scaling].[Premature Scaling].Members,
+      { [Dim_Execution].[Premature Scaling].[All] }
+    ) ON ROWS
+FROM [Startup Cube]

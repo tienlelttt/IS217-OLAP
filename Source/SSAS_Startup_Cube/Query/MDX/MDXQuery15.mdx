@@ -1,0 +1,22 @@
+WITH 
+SET [HighBurnIndustries] AS
+  HEAD(
+    ORDER(
+      FILTER(
+        [Dim_Industry].[Industry].[Industry].Members,
+        [Measures].[Avg Runway Months] < 19
+      ),
+      [Measures].[Avg Monthly Burn Rate],
+      BDESC
+    ),
+    5
+  )
+SELECT
+  { 
+    [Measures].[Fact Startup Count],
+    [Measures].[Avg Monthly Burn Rate],
+    [Measures].[Avg Runway Months],
+    [Measures].[Total Raised Usd]
+  } ON COLUMNS,
+  NON EMPTY [HighBurnIndustries] ON ROWS
+FROM [Startup Cube]

@@ -1,0 +1,17 @@
+SELECT
+  { 
+    [Measures].[Total Raised Usd], 
+    [Measures].[YTD Total Raised] 
+  } ON COLUMNS,
+  NON EMPTY 
+    [Dim_Time].[Founding Year].[Founding Year].Members ON ROWS
+FROM [Startup Cube]
+
+SELECT
+  { 
+    [Measures].[Total Raised Usd], 
+    [Measures].[YTD Total Raised] 
+  } ON COLUMNS,
+  NON EMPTY 
+    LastPeriods(10, [Dim_Time].[Founding Year].[Founding Year].[2021]) ON ROWS
+FROM [Startup Cube]

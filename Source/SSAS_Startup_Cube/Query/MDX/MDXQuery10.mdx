@@ -1,0 +1,10 @@
+SELECT
+    { 
+        [Measures].[Total Raised Usd], 
+        [Measures].[Avg Monthly Burn Rate], 
+        [Measures].[Avg Runway Months] 
+    } ON COLUMNS,
+    NON EMPTY 
+    [Dim_Funding].[Funding Path].[Funding Path].ALLMEMBERS ON ROWS
+FROM [Startup Cube]
+WHERE ([Dim_Industry].[Industry].[tech_saas])

@@ -1,0 +1,13 @@
+SELECT
+  NON EMPTY { 
+    [Measures].[Cofounder Conflict], 
+    [Measures].[Team Completeness] 
+  } ON COLUMNS,
+  NON EMPTY Head(
+    Filter(
+      [Dim_Founder].[Founder Key].[Founder Key].Members, 
+      [Measures].[Cofounder Conflict] > 5
+    ), 
+    100
+  ) ON ROWS
+FROM [Startup Cube]

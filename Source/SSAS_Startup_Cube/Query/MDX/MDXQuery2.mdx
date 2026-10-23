@@ -1,0 +1,8 @@
+SELECT
+  NON EMPTY { 
+    [Measures].[Fact Startup Count], 
+    [Measures].[Survived 5y], 
+    [Measures].[Survival Rate 5Y %] 
+  } ON COLUMNS,
+  NON EMPTY [Dim_Funding].[Funding Path].Members ON ROWS
+FROM [Startup Cube]

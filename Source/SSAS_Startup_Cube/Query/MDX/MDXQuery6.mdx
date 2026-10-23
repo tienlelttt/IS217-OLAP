@@ -1,0 +1,18 @@
+WITH 
+  MEMBER [Measures].[Total Market Capital] AS
+    ( [Dim_Industry].[Industry].[All], [Measures].[Total Raised Usd] )
+  MEMBER [Measures].[Capital Share %] AS
+    IIF([Measures].[Total Market Capital] = 0, NULL,
+        [Measures].[Total Raised Usd] / [Measures].[Total Market Capital]),
+    FORMAT_STRING = "0.00%"
+SELECT
+  NON EMPTY { 
+    [Measures].[Total Raised Usd], 
+    [Measures].[Capital Share %] 
+  } ON COLUMNS,
+  NON EMPTY Order(
+    [Dim_Industry].[Industry].[Industry].Members,
+    [Measures].[Total Raised Usd],
+    BDESC
+  ) ON ROWS
+FROM [Startup Cube]

@@ -1,0 +1,7 @@
+SELECT
+  NON EMPTY [Dim_Funding].[Funding Path].[Funding Path].Members ON COLUMNS,
+  NON EMPTY Crossjoin(
+    [Dim_Industry].[Industry].[Industry].Members, 
+    { [Measures].[Total Raised Usd] }
+  ) ON ROWS
+FROM [Startup Cube]

@@ -1,0 +1,15 @@
+SELECT
+  { 
+    [Measures].[Fact Startup Count], 
+    [Measures].[Total Raised Usd] 
+  } ON COLUMNS,
+  NON EMPTY 
+    GENERATE(
+      [Dim_Outcome].[Outcome Group].[Outcome Group].Members,
+      TOPCOUNT(
+        [Dim_Outcome].[Outcome Group].CurrentMember * [Dim_Industry].[Industry].[Industry].Members,
+        3,
+        [Measures].[Total Raised Usd]
+      )
+    ) ON ROWS
+FROM [Startup Cube]

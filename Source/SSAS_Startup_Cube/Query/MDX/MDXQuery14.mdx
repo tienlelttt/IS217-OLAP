@@ -1,0 +1,11 @@
+SELECT
+  { 
+    [Measures].[Fact Startup Count],
+    [Measures].[Total Raised Usd],
+    [Measures].[Avg Years To Outcome]
+  } ON COLUMNS,
+  NON EMPTY 
+    DrilldownLevel(
+      [Dim_Time].[Time Hierarchy].[Founding Year].Members
+    ) ON ROWS
+FROM [Startup Cube]

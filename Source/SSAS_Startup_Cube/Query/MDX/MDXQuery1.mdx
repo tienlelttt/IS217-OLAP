@@ -1,0 +1,7 @@
+SELECT
+  NON EMPTY { 
+    [Measures].[Total Raised Usd], 
+    [Measures].[Avg Monthly Burn Rate] 
+  } ON COLUMNS,
+  NON EMPTY [Dim_Industry].[Industry].Members ON ROWS
+FROM [Startup Cube]

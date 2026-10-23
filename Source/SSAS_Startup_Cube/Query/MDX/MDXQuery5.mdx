@@ -1,0 +1,8 @@
+SELECT
+  NON EMPTY { [Measures].[Total Raised Usd] } ON COLUMNS,
+  NON EMPTY TopCount(
+    [Dim_Industry].[Industry].[Industry].Members, 
+    3, 
+    [Measures].[Total Raised Usd]
+  ) ON ROWS
+FROM [Startup Cube]

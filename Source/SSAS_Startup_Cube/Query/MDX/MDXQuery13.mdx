@@ -1,0 +1,12 @@
+SELECT
+  { 
+    [Measures].[Fact Startup Count], 
+    [Measures].[Prev Year Startups],
+    [Measures].[YoY Growth %] 
+  } ON COLUMNS,
+  NON EMPTY 
+    Union(
+      TopCount([Dim_Time].[Founding Year].[Founding Year].Members, 3, [Measures].[YoY Growth %]),
+      BottomCount([Dim_Time].[Founding Year].[Founding Year].Members, 3, [Measures].[YoY Growth %])
+    ) ON ROWS
+FROM [Startup Cube]
