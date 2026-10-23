@@ -46,3 +46,7 @@ Video/*.mp4
 *.bak
 *.ispac
 
+# Office temp lock files
+~$*
+*.tmp
+

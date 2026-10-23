@@ -1,4 +1,4 @@
-<Cube xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="6c6c99c8-b956-4b08-b929-84c6787a34f0" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+<Cube xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="64d19bdb-dc80-4287-a2fa-9b613a60504a" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
   <ID>Startup Cube</ID>
   <Name>Startup Cube</Name>
   <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
@@ -8,7 +8,7 @@
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramLayout</Name>
       <Value>
         <dds xmlns="">
-          <diagram fontclsid="{0BE35203-8F91-11CE-9DE3-00AA004BB851}" mouseiconclsid="{0BE35204-8F91-11CE-9DE3-00AA004BB851}" defaultlayout="MSDDS.Rectilinear" defaultlineroute="MSDDS.Rectilinear" version="7" nextobject="14" scale="100" pagebreakanchorx="0" pagebreakanchory="0" pagebreaksizex="0" pagebreaksizey="0" scrollleft="-4699" scrolltop="1208" gridx="150" gridy="150" marginx="5000" marginy="5000" zoom="65" x="18521" y="9825" backcolor="2039583" defaultpersistence="2" PrintPageNumbersMode="3" PrintMarginTop="0" PrintMarginBottom="635" PrintMarginLeft="0" PrintMarginRight="0" marqueeselectionmode="0" mousepointer="0" snaptogrid="0" autotypeannotation="1" showscrollbars="0" viewpagebreaks="0" donotforceconnectorsbehindshapes="1" backpictureclsid="{00000000-0000-0000-0000-000000000000}">
+          <diagram fontclsid="{0BE35203-8F91-11CE-9DE3-00AA004BB851}" mouseiconclsid="{0BE35204-8F91-11CE-9DE3-00AA004BB851}" defaultlayout="MSDDS.Rectilinear" defaultlineroute="MSDDS.Rectilinear" version="7" nextobject="28" scale="100" pagebreakanchorx="0" pagebreakanchory="0" pagebreaksizex="0" pagebreaksizey="0" scrollleft="-4699" scrolltop="1208" gridx="150" gridy="150" marginx="5000" marginy="5000" zoom="65" x="20814" y="11659" backcolor="2039583" defaultpersistence="2" PrintPageNumbersMode="3" PrintMarginTop="0" PrintMarginBottom="635" PrintMarginLeft="0" PrintMarginRight="0" marqueeselectionmode="0" mousepointer="0" snaptogrid="0" autotypeannotation="1" showscrollbars="0" viewpagebreaks="0" donotforceconnectorsbehindshapes="1" backpictureclsid="{00000000-0000-0000-0000-000000000000}">
             <font>
               <ddsxmlobjectstreamwrapper binary="01a30000900180380100065461686f6d61" />
             </font>
@@ -19,7 +19,7 @@
           <layoutmanager>
             <ddsxmlobj />
           </layoutmanager>
-          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Dim_Funding" left="12177" top="4935" logicalid="1" controlid="1" masterid="0" hint1="0" hint2="0" width="3000" height="1535" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Dim_Funding" left="12177" top="4935" logicalid="14" controlid="1" masterid="0" hint1="0" hint2="0" width="3000" height="1535" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
               <ddsxmlobjectstreaminitwrapper binary="000e0000b80b0000ff050000" />
             </control>
@@ -30,7 +30,7 @@
             </layoutobject>
             <shape groupshapeid="0" groupnode="0" />
           </ddscontrol>
-          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Dim_Execution" left="2809" top="13157" logicalid="2" controlid="2" masterid="0" hint1="0" hint2="0" width="4180" height="1887" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Dim_Execution" left="2809" top="13157" logicalid="15" controlid="2" masterid="0" hint1="0" hint2="0" width="4180" height="1887" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
               <ddsxmlobjectstreaminitwrapper binary="000e0000541000005f070000" />
             </control>
@@ -41,7 +41,7 @@
             </layoutobject>
             <shape groupshapeid="0" groupnode="0" />
           </ddscontrol>
-          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Dim_Outcome" left="20" top="6902" logicalid="3" controlid="3" masterid="0" hint1="0" hint2="0" width="3000" height="1887" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Dim_Outcome" left="20" top="6902" logicalid="16" controlid="3" masterid="0" hint1="0" hint2="0" width="3000" height="1887" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
               <ddsxmlobjectstreaminitwrapper binary="000e0000b80b00005f070000" />
             </control>
@@ -52,7 +52,7 @@
             </layoutobject>
             <shape groupshapeid="0" groupnode="0" />
           </ddscontrol>
-          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Dim_Founder" left="5404" top="1437" logicalid="4" controlid="4" masterid="0" hint1="0" hint2="0" width="4427" height="2946" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Dim_Founder" left="5404" top="1437" logicalid="17" controlid="4" masterid="0" hint1="0" hint2="0" width="4427" height="2946" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
               <ddsxmlobjectstreaminitwrapper binary="000e00004b110000820b0000" />
             </control>
@@ -63,7 +63,7 @@
             </layoutobject>
             <shape groupshapeid="0" groupnode="0" />
           </ddscontrol>
-          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Dim_Time" left="12177" top="8870" logicalid="5" controlid="5" masterid="0" hint1="0" hint2="0" width="3000" height="1887" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Dim_Time" left="12177" top="8870" logicalid="18" controlid="5" masterid="0" hint1="0" hint2="0" width="3000" height="1887" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
               <ddsxmlobjectstreaminitwrapper binary="000e0000b80b00005f070000" />
             </control>
@@ -74,7 +74,7 @@
             </layoutobject>
             <shape groupshapeid="0" groupnode="0" />
           </ddscontrol>
-          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Fact_Startup" left="5420" top="5346" logicalid="6" controlid="6" masterid="0" hint1="0" hint2="0" width="4357" height="5000" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Fact_Startup" left="5420" top="5346" logicalid="19" controlid="6" masterid="0" hint1="0" hint2="0" width="4357" height="5000" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
               <ddsxmlobjectstreaminitwrapper binary="000e00000511000088130000" />
             </control>
@@ -85,7 +85,7 @@
             </layoutobject>
             <shape groupshapeid="0" groupnode="0" />
           </ddscontrol>
-          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Dim_Industry" left="9389" top="13157" logicalid="7" controlid="7" masterid="0" hint1="0" hint2="0" width="3000" height="1535" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Dim_Industry" left="9389" top="13157" logicalid="20" controlid="7" masterid="0" hint1="0" hint2="0" width="3000" height="1535" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
               <ddsxmlobjectstreaminitwrapper binary="000e0000b80b0000ff050000" />
             </control>
@@ -96,7 +96,7 @@
             </layoutobject>
             <shape groupshapeid="0" groupnode="0" />
           </ddscontrol>
-          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="9477" top="5303" logicalid="8" controlid="8" masterid="0" hint1="0" hint2="0" width="3000" height="1743" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="9477" top="5303" logicalid="21" controlid="8" masterid="0" hint1="0" hint2="0" width="3000" height="1743" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
               <ddsxmlobj>
                 <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
@@ -116,7 +116,7 @@
               <point x="9777" y="6746" />
             </connector>
           </ddscontrol>
-          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="4500" top="10046" logicalid="9" controlid="9" masterid="0" hint1="0" hint2="0" width="2298" height="3611" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="4500" top="10046" logicalid="22" controlid="9" masterid="0" hint1="0" hint2="0" width="2298" height="3611" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
               <ddsxmlobj>
                 <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
@@ -136,7 +136,7 @@
               <point x="6498" y="10346" />
             </connector>
           </ddscontrol>
-          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="2720" top="7446" logicalid="10" controlid="10" masterid="0" hint1="0" hint2="0" width="3000" height="799" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="2720" top="7446" logicalid="23" controlid="10" masterid="0" hint1="0" hint2="0" width="3000" height="799" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
               <ddsxmlobj>
                 <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
@@ -156,7 +156,7 @@
               <point x="5420" y="7846" />
             </connector>
           </ddscontrol>
-          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="7218" top="3884" logicalid="11" controlid="11" masterid="0" hint1="0" hint2="0" width="799" height="1762" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="7218" top="3884" logicalid="24" controlid="11" masterid="0" hint1="0" hint2="0" width="799" height="1762" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
               <ddsxmlobj>
                 <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
@@ -176,7 +176,7 @@
               <point x="7598" y="5346" />
             </connector>
           </ddscontrol>
-          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="9477" top="8096" logicalid="12" controlid="12" masterid="0" hint1="0" hint2="0" width="3000" height="2117" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="9477" top="8096" logicalid="25" controlid="12" masterid="0" hint1="0" hint2="0" width="3000" height="2117" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
               <ddsxmlobj>
                 <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
@@ -196,7 +196,7 @@
               <point x="9777" y="8396" />
             </connector>
           </ddscontrol>
-          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="7848" top="10046" logicalid="13" controlid="13" masterid="0" hint1="0" hint2="0" width="3441" height="3611" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="7848" top="10046" logicalid="26" controlid="13" masterid="0" hint1="0" hint2="0" width="3441" height="3611" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
               <ddsxmlobj>
                 <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
@@ -255,104 +255,107 @@
   <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
   <State>Unprocessed</State>
   <Dimensions>
-    <Dimension dwd:design-time-name="2a8ad746-a153-45e3-a3e6-f7dd7be5f602">
+    <Dimension dwd:design-time-name="735ec012-707a-40f1-a813-c0ec098e7775">
       <ID>Dim_Industry</ID>
       <Name>Dim_Industry</Name>
       <DimensionID>Dim_Industry</DimensionID>
       <Attributes>
-        <Attribute dwd:design-time-name="d8844740-929f-4506-b03c-1b8700536a39">
+        <Attribute dwd:design-time-name="b7074875-7790-4778-bd84-1edf5d5401a3">
           <AttributeID>Industry Key</AttributeID>
         </Attribute>
       </Attributes>
     </Dimension>
-    <Dimension dwd:design-time-name="08f0140f-da9b-4f5d-92cf-8ef4d1c2d294">
+    <Dimension dwd:design-time-name="0ce4331a-f8fc-40bd-8d70-df9da8489973">
       <ID>Dim_Execution</ID>
       <Name>Dim_Execution</Name>
       <DimensionID>Dim_Execution</DimensionID>
       <Attributes>
-        <Attribute dwd:design-time-name="94f4a9ba-89a6-4dda-8bc2-d0735c2cfd52">
+        <Attribute dwd:design-time-name="52555408-1fc4-4203-b03b-8f0a535e02b0">
           <AttributeID>Execution Key</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="3a40591f-d448-4446-b49d-2da815844e9e">
+        <Attribute dwd:design-time-name="84d26bcd-be74-47e3-95ba-98cc6e8f84c2">
           <AttributeID>Did Customer Validation</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="40965f7a-7023-4437-9339-38e015d4978e">
+        <Attribute dwd:design-time-name="9471841e-8914-4b89-9f5f-e1b6a93e4fa5">
           <AttributeID>Premature Scaling</AttributeID>
         </Attribute>
       </Attributes>
     </Dimension>
-    <Dimension dwd:design-time-name="162b9111-499e-4a15-be5b-1d9d53783795">
+    <Dimension dwd:design-time-name="12a2f40b-77fc-4da0-94b3-1b07d4587a7a">
       <ID>Dim_Outcome</ID>
       <Name>Dim_Outcome</Name>
       <DimensionID>Dim_Outcome</DimensionID>
       <Attributes>
-        <Attribute dwd:design-time-name="b254108c-f5e3-4953-9005-afa955efbfa5">
+        <Attribute dwd:design-time-name="f2197d2f-93f6-47bd-9bff-f317f34caec5">
           <AttributeID>Outcome Key</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="15913c61-2b44-4757-9266-a195a393700f">
+        <Attribute dwd:design-time-name="3752e0cd-ee02-465b-a790-7013a76461dd">
           <AttributeID>Failure Reason</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="c4b5a400-ebb4-49bd-8964-713b0c05e713">
+          <AttributeID>Outcome 1</AttributeID>
         </Attribute>
       </Attributes>
     </Dimension>
-    <Dimension dwd:design-time-name="af6552e4-2749-4886-b847-5cfa198496c1">
+    <Dimension dwd:design-time-name="3068aa65-8f36-4b19-bea7-e6a9a6490806">
       <ID>Dim_Funding</ID>
       <Name>Dim_Funding</Name>
       <DimensionID>Dim_Funding</DimensionID>
       <Attributes>
-        <Attribute dwd:design-time-name="380dacf0-4429-4dfd-8325-0d804c3cc429">
+        <Attribute dwd:design-time-name="9169c0aa-cc18-4124-8377-5842b41fae14">
           <AttributeID>Funding Key</AttributeID>
         </Attribute>
       </Attributes>
     </Dimension>
-    <Dimension dwd:design-time-name="ea1fb133-3317-40b9-aab7-4f90088cf12f">
+    <Dimension dwd:design-time-name="21b87b67-bb7b-40e5-ad37-754218d55089">
       <ID>Dim_Time</ID>
       <Name>Dim_Time</Name>
       <DimensionID>Dim_Time</DimensionID>
       <Attributes>
-        <Attribute dwd:design-time-name="ae779879-2ec4-4257-8678-9a76a94418a6">
+        <Attribute dwd:design-time-name="55d15e46-c5b7-4386-be79-c25b54ee514c">
           <AttributeID>Time Key</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="11a5e55e-b033-4b25-8a8d-f436ab117ade">
+        <Attribute dwd:design-time-name="79d6d912-187a-4fe2-98d7-7291d0c9eedf">
           <AttributeID>Founding Year</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="a240954b-61e8-4db7-ba12-067e40e515ab">
+        <Attribute dwd:design-time-name="ab15420d-f61b-4f29-b71f-49412faffb1a">
           <AttributeID>Outcome Year</AttributeID>
         </Attribute>
       </Attributes>
       <Hierarchies>
-        <Hierarchy dwd:design-time-name="8c46c53b-01ca-4aa3-9083-8ea4bd872c41">
+        <Hierarchy dwd:design-time-name="e69e6096-f2cd-4d26-95ab-1296f6141f62">
           <HierarchyID>Hierarchy</HierarchyID>
         </Hierarchy>
       </Hierarchies>
     </Dimension>
-    <Dimension dwd:design-time-name="881e0ec0-cd45-46b4-b523-757c06c168ec">
+    <Dimension dwd:design-time-name="def3760d-d1af-4768-9863-68585b210a13">
       <ID>Dim_Founder</ID>
       <Name>Dim_Founder</Name>
       <DimensionID>Dim_Founder</DimensionID>
       <Attributes>
-        <Attribute dwd:design-time-name="62c101aa-0945-4484-97cd-733bcab03e7c">
+        <Attribute dwd:design-time-name="c54acfa4-f0f4-4e0b-ba99-4519d4b24e17">
           <AttributeID>Founder Key</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="7855e06c-ca8a-475c-a603-a117e4826c30">
+        <Attribute dwd:design-time-name="685081e9-78b3-4305-84c1-78a31fc98d10">
           <AttributeID>Founder Prior Exits</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="97c89627-227c-40fa-9056-478ceb4b1c03">
+        <Attribute dwd:design-time-name="5a525d60-0e92-48dd-b9e1-2681c714b71c">
           <AttributeID>Prior Failures</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="9ff3f578-9b79-4428-8e36-74ce85e1af0e">
+        <Attribute dwd:design-time-name="d81c098a-0598-42a6-a0d5-485aa620bc63">
           <AttributeID>Domain Experience Years</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="f2a451ea-234c-4aa4-8bfe-719067769b62">
+        <Attribute dwd:design-time-name="0a6a1626-1ae8-4a9c-bbb8-250b6e8ab674">
           <AttributeID>Technical Cofounder</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="612fab45-27c5-4a28-b475-0ee66337bcf0">
+        <Attribute dwd:design-time-name="ac2cf2f0-6a69-41cb-9506-9481d4843db4">
           <AttributeID>Age Of Founder</AttributeID>
         </Attribute>
       </Attributes>
     </Dimension>
   </Dimensions>
   <MeasureGroups>
-    <MeasureGroup dwd:design-time-name="0fa31791-3323-4c29-9454-6269d1c93743">
+    <MeasureGroup dwd:design-time-name="4dc8bebc-e275-464c-82cc-1d72addfcd79">
       <ID>Fact Startup</ID>
       <Name>Fact Startup</Name>
       <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
@@ -360,157 +363,157 @@
       <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
       <State>Unprocessed</State>
       <Measures>
-        <Measure dwd:design-time-name="7d35081d-234e-4e0f-8ea1-4dabfcd09f0c">
+        <Measure dwd:design-time-name="8925cda8-2039-4c4c-9a84-bb132a548510">
           <ID>Total Raised Usd</ID>
           <Name>Total Raised Usd</Name>
-          <Source dwd:design-time-name="f001e7e3-df87-400a-a097-713d3a9aa429">
+          <Source dwd:design-time-name="6c71afe6-fe18-4f1f-bece-fd0a62220a4c">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="25c54d70-5b69-4756-9825-5e30d32e1f40">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="a28cf9ec-b3a6-46a9-b458-807e378374c3">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>total_raised_usd</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="37caad24-1a8d-47ee-96a9-c5d029a39489">
+        <Measure dwd:design-time-name="1bcb441b-81aa-44da-a874-f3a4dbaf942b">
           <ID>Monthly Burn Rate</ID>
           <Name>Monthly Burn Rate</Name>
-          <Source dwd:design-time-name="2b299c24-6243-4e0c-a32e-8acb1fd19875">
+          <Source dwd:design-time-name="873cb2ff-abfb-4148-85ea-4e2cd3444379">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="cf1186e0-8007-45b8-8fd0-3a5f6618b499">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="1768ad23-d613-42b4-b54f-812eda850b8f">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>monthly_burn_rate</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="a65e1c70-173f-47e9-a574-cb692deba2a4">
+        <Measure dwd:design-time-name="bb9ea556-6537-4b67-a2b8-39b0acdfa5c8">
           <ID>Runway Months</ID>
           <Name>Runway Months</Name>
-          <Source dwd:design-time-name="958fc265-b79e-4d27-83ae-f1adbaf8741b">
+          <Source dwd:design-time-name="5dca61fe-5dec-4cb8-8ad6-fc19868d000f">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="142fe44c-ba7a-4991-90ac-cb923a195661">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="1511d951-cc68-45a7-b5b2-8babb7cbad31">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>runway_months</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="ca3b97d3-1aa3-4cf7-b836-f8c89e483349">
+        <Measure dwd:design-time-name="21af5b9a-3e36-44eb-8a18-8d50c9f498e3">
           <ID>n Cofounders</ID>
           <Name>n Cofounders</Name>
-          <Source dwd:design-time-name="25fbbf92-cf2e-4145-a038-2be2765f55e9">
+          <Source dwd:design-time-name="dac3379d-244f-41ce-9152-8e53bd094858">
             <DataType>Integer</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="b5af748f-a9bb-4e7f-9ec0-3c5d934bc0bb">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="76d342a7-4597-4c1e-b0a7-67aa5f5cb26b">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>n_cofounders</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="662487da-c48a-47c2-939d-7cce3f69f2ea">
+        <Measure dwd:design-time-name="91f78ad2-74ad-4e8c-ab40-3cea9daee1af">
           <ID>Pivots</ID>
           <Name>Pivots</Name>
-          <Source dwd:design-time-name="fead7729-cf42-4b24-8045-462a081ae477">
+          <Source dwd:design-time-name="b188c5e8-fb44-4509-b230-ce41ca8911ad">
             <DataType>Integer</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="eb5240d4-c2db-4f16-a725-2be01470e9c9">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="23a112c8-c48a-400a-86eb-2d24a80eed14">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>pivots</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="b4d18609-206d-483d-97f5-7b42f3c4568c">
+        <Measure dwd:design-time-name="fc970aa7-54c8-46d6-b188-cb57a163bc0d">
           <ID>Years To Outcome</ID>
           <Name>Years To Outcome</Name>
-          <Source dwd:design-time-name="e9bd2e87-07ce-4bee-9c7d-580006f2a0b3">
+          <Source dwd:design-time-name="7a7e822a-cf9e-423f-8c82-f811b2e37c8b">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="12eb726c-39f5-4e30-86a6-ad41652e868e">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="108ef9a1-cca8-47b4-a32b-b28ee022bccf">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>years_to_outcome</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="5183948e-2f2d-4d59-a09c-ff04d85e7a42">
+        <Measure dwd:design-time-name="b31273ec-4225-4ae2-982c-9ed9b7379689">
           <ID>Product Market Fit Score</ID>
           <Name>Product Market Fit Score</Name>
-          <Source dwd:design-time-name="4b6baf84-7714-40e4-825a-4b054479ea2a">
+          <Source dwd:design-time-name="3a89dee8-a960-4351-9cd2-a0e5e7c5a7a9">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="9e0b4c18-d603-4e91-b91d-1974d4e950d7">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="0e0fe58a-9af5-4c7d-a895-50bd36964c92">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>product_market_fit_score</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="f8921127-1d27-42ab-aa25-69149c580869">
+        <Measure dwd:design-time-name="9d4973b3-b7e5-48bf-a904-b947437a3bbe">
           <ID>Unit Economics Score</ID>
           <Name>Unit Economics Score</Name>
-          <Source dwd:design-time-name="7e5919b2-39be-4ff3-b6a4-84a18ae6307b">
+          <Source dwd:design-time-name="bf1748bf-cc1f-4663-af98-7ee94ab692b0">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="1718a0d2-844b-4f7e-a59d-6fd19c35dc47">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="64eaa46f-b42e-41b6-80ab-d733c451662d">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>unit_economics_score</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="dffbd54b-c372-4041-9f27-7c47ef8c75b3">
+        <Measure dwd:design-time-name="4883e9db-7b21-4eec-b757-cc3ca2491909">
           <ID>Marketing Effectiveness</ID>
           <Name>Marketing Effectiveness</Name>
-          <Source dwd:design-time-name="21a08c55-f079-4efa-b8e2-1e0ec6ac89ef">
+          <Source dwd:design-time-name="55cfba18-0ad8-40a3-8372-c52e65b8c865">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="6c0f9025-28be-44e7-b7e7-bbd138fe38f4">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="d4270354-1033-4e46-be56-b89b1a4f5490">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>marketing_effectiveness</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="3363fba0-7bda-44fa-bd10-3ebde29e7535">
+        <Measure dwd:design-time-name="16015d24-c131-42f6-9158-fe4f0e74a099">
           <ID>Cofounder Conflict</ID>
           <Name>Cofounder Conflict</Name>
-          <Source dwd:design-time-name="8eca2e0a-0f5d-493c-bf1b-08f2a0e0e683">
+          <Source dwd:design-time-name="835c74f6-3569-4619-bf4e-d6dfc59f7ba8">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="991d110d-8905-45e5-aa42-97ee060e2d34">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="7e5e7f35-20cd-4bf5-ba16-9758e844e191">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>cofounder_conflict</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="b95bd395-327f-4b24-bc9e-02b7787dc2ce">
+        <Measure dwd:design-time-name="6fa93e18-73be-4b3e-bfc3-a006d9ebcf2d">
           <ID>Team Completeness</ID>
           <Name>Team Completeness</Name>
-          <Source dwd:design-time-name="0b5b77c3-acb2-481f-bae6-ee604be74110">
+          <Source dwd:design-time-name="361418fb-6cf0-40c5-a6ab-933df23c31f6">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="665eefad-c3f0-4285-a987-ab6beaad2324">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="e625eea0-b7c2-46a4-92d8-13233e92262b">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>team_completeness</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="033da21d-8c96-46c6-bbdd-b307c8cfe313">
+        <Measure dwd:design-time-name="570911a6-2f46-4e4f-bd65-9537ccdb71a5">
           <ID>Failed</ID>
           <Name>Failed</Name>
-          <Source dwd:design-time-name="646939a2-01ad-4225-914e-b8ff11c2a73b">
+          <Source dwd:design-time-name="db262cfb-06fb-443b-b0ae-c226b1a0e59c">
             <DataType>Integer</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="08f7afc1-fb97-4312-b484-7c5aec4c84bf">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="7ec8ee4b-f6d8-43a1-b7bc-5bdb31cd85e6">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>failed</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="3d6bba44-fabe-43fd-99ae-2d08b6d7992d">
+        <Measure dwd:design-time-name="f1107c78-168a-4465-a24b-4789a605d9fc">
           <ID>Survived 5y</ID>
           <Name>Survived 5y</Name>
-          <Source dwd:design-time-name="d29d3e32-8d51-4067-9dab-4924b7a67af6">
+          <Source dwd:design-time-name="65dda482-ea22-4d88-a30a-f5ac87a9f685">
             <DataType>Integer</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="a77cfdb1-b098-46a2-9069-020550317171">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="319a2fde-1a2f-4541-9df2-ae04847f1b6e">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>survived_5y</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="a066e8b3-ddcf-4264-9548-9fe76d2b53f9">
+        <Measure dwd:design-time-name="e4d81235-62c3-4ef4-a453-2890788a6290">
           <ID>Fact Startup Count</ID>
           <Name>Fact Startup Count</Name>
           <AggregateFunction>Count</AggregateFunction>
-          <Source dwd:design-time-name="7a292480-274d-4056-8063-53fe29cf6a77">
+          <Source dwd:design-time-name="e52a62cd-ae6b-41dd-ac99-5a3f360c82c2">
             <DataType>Integer</DataType>
             <DataSize>4</DataSize>
-            <Source xsi:type="RowBinding" dwd:design-time-name="643f4c97-7497-4d79-b568-d9b892446cb3">
+            <Source xsi:type="RowBinding" dwd:design-time-name="f657a7ea-e31f-4427-89e8-9a0592bb705c">
               <TableID>dbo_Fact_Startup</TableID>
             </Source>
           </Source>
@@ -519,15 +522,15 @@
       <StorageMode>Molap</StorageMode>
       <ProcessingMode>Regular</ProcessingMode>
       <Dimensions>
-        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="dd2fa0ff-7919-4c43-aa9b-8eb46addffb3">
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="cb0d6b5d-f72d-4325-adfb-a043824ab816">
           <CubeDimensionID>Dim_Industry</CubeDimensionID>
           <Attributes>
-            <Attribute dwd:design-time-name="7714e93d-cd22-4a75-97cb-72ab8161a3f9">
+            <Attribute dwd:design-time-name="7637f1dd-3382-4205-b541-6262e78b8472">
               <AttributeID>Industry Key</AttributeID>
               <KeyColumns>
-                <KeyColumn dwd:design-time-name="933df756-fa4b-4577-9179-670ab6745a8f">
+                <KeyColumn dwd:design-time-name="e8b447f6-ed8c-4ba7-94ae-e30a1c326073">
                   <DataType>Integer</DataType>
-                  <Source xsi:type="ColumnBinding" dwd:design-time-name="f1fbc7b5-519c-41f4-857e-4fec1a88c03e">
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="dedadd5a-f16a-4dba-b40b-e4a723b4f24d">
                     <TableID>dbo_Fact_Startup</TableID>
                     <ColumnID>industry_key</ColumnID>
                   </Source>
@@ -537,15 +540,15 @@
             </Attribute>
           </Attributes>
         </Dimension>
-        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="d3074762-d08d-4147-a83c-705c6ec62f70">
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="aa5bb8aa-b755-46b6-a5c1-ef8129b34c8f">
           <CubeDimensionID>Dim_Execution</CubeDimensionID>
           <Attributes>
-            <Attribute dwd:design-time-name="1838ed03-9de3-43ee-a4d2-d0097dcb5bf1">
+            <Attribute dwd:design-time-name="835ed93f-e421-4099-b711-2709cbb402f6">
               <AttributeID>Execution Key</AttributeID>
               <KeyColumns>
-                <KeyColumn dwd:design-time-name="1ccd5ee8-3fff-4472-b4dd-673d7be22822">
+                <KeyColumn dwd:design-time-name="28e5d3d8-c542-4818-b9f4-3ca59cc6533b">
                   <DataType>Integer</DataType>
-                  <Source xsi:type="ColumnBinding" dwd:design-time-name="0a152187-f744-41be-a1b6-c23db94f59a6">
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="f605df8d-3ebe-4e28-a582-2fb8909615ca">
                     <TableID>dbo_Fact_Startup</TableID>
                     <ColumnID>execution_key</ColumnID>
                   </Source>
@@ -555,15 +558,15 @@
             </Attribute>
           </Attributes>
         </Dimension>
-        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="8117947a-67b6-4e05-93a8-a61961b0273c">
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="20666257-8d8f-41d6-acce-71c4ace2f03f">
           <CubeDimensionID>Dim_Outcome</CubeDimensionID>
           <Attributes>
-            <Attribute dwd:design-time-name="abda2b40-d7a5-42ae-b7e7-4322ab084f35">
+            <Attribute dwd:design-time-name="de1dd19b-276d-4451-9799-1accc8ed4cb7">
               <AttributeID>Outcome Key</AttributeID>
               <KeyColumns>
-                <KeyColumn dwd:design-time-name="aad80c0c-6f74-46dd-a199-608f4ce8bd41">
+                <KeyColumn dwd:design-time-name="27bd1fa5-dbe4-48d1-9286-0fd571be879b">
                   <DataType>Integer</DataType>
-                  <Source xsi:type="ColumnBinding" dwd:design-time-name="ab426915-6a70-4c83-90fe-2df4f91634c0">
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="4b8abd6d-198f-4736-ba6c-3c5b22f28a01">
                     <TableID>dbo_Fact_Startup</TableID>
                     <ColumnID>outcome_key</ColumnID>
                   </Source>
@@ -573,15 +576,15 @@
             </Attribute>
           </Attributes>
         </Dimension>
-        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="38ed737f-4050-4564-83a0-0ba1413568e3">
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="6f4d84a1-e4ba-45bf-8109-222f61d9b604">
           <CubeDimensionID>Dim_Funding</CubeDimensionID>
           <Attributes>
-            <Attribute dwd:design-time-name="0d83fc4d-f6a1-42ca-a0a9-c2e446820dd5">
+            <Attribute dwd:design-time-name="b9fd7cd4-71b1-4556-91a6-4a23a14d322e">
               <AttributeID>Funding Key</AttributeID>
               <KeyColumns>
-                <KeyColumn dwd:design-time-name="ff6612e1-92f7-48b9-97d2-7bd9fe7db099">
+                <KeyColumn dwd:design-time-name="2ec32fb0-ad66-40c5-a560-bd5d94b9d92c">
                   <DataType>Integer</DataType>
-                  <Source xsi:type="ColumnBinding" dwd:design-time-name="28d44562-3d12-4553-b16a-884006a7656b">
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="64784ca5-be8f-4fc9-b8c4-a81095508645">
                     <TableID>dbo_Fact_Startup</TableID>
                     <ColumnID>funding_key</ColumnID>
                   </Source>
@@ -591,15 +594,15 @@
             </Attribute>
           </Attributes>
         </Dimension>
-        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="e49361d7-a89b-4142-a2f8-100884de40c4">
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="77d98f1f-d652-4742-a7b6-f4841092e370">
           <CubeDimensionID>Dim_Time</CubeDimensionID>
           <Attributes>
-            <Attribute dwd:design-time-name="23f37886-a40f-48f1-a91e-4f58247d3310">
+            <Attribute dwd:design-time-name="703fb8c9-3aa4-4545-bd3a-c4f30f2e4877">
               <AttributeID>Time Key</AttributeID>
               <KeyColumns>
-                <KeyColumn dwd:design-time-name="d6ebc6e4-e576-4c3e-90ae-9d17fa5986fa">
+                <KeyColumn dwd:design-time-name="f7a5fb47-1215-4f2e-bca9-a4d3f9053535">
                   <DataType>Integer</DataType>
-                  <Source xsi:type="ColumnBinding" dwd:design-time-name="71a9bdfa-80c7-445d-ab65-35638985cd7a">
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="f7109b7b-13e4-4c11-b3cf-ce5a250d5270">
                     <TableID>dbo_Fact_Startup</TableID>
                     <ColumnID>time_key</ColumnID>
                   </Source>
@@ -609,15 +612,15 @@
             </Attribute>
           </Attributes>
         </Dimension>
-        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="899707f5-c300-48da-a54e-0a96747a4fb1">
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="eca8ed19-0738-4f65-9050-286730d5ae84">
           <CubeDimensionID>Dim_Founder</CubeDimensionID>
           <Attributes>
-            <Attribute dwd:design-time-name="e9c5aeda-e219-44a9-ad94-bd00662eebd5">
+            <Attribute dwd:design-time-name="f2e53b72-18c4-4b14-ae8d-f064f400ae6e">
               <AttributeID>Founder Key</AttributeID>
               <KeyColumns>
-                <KeyColumn dwd:design-time-name="71da21fc-fca2-4b18-8aeb-1f92568313a8">
+                <KeyColumn dwd:design-time-name="eb78711c-6716-407e-9baa-dc9496eed13b">
                   <DataType>Integer</DataType>
-                  <Source xsi:type="ColumnBinding" dwd:design-time-name="339dd5e0-ffae-4139-9e0b-e09d4cb8038f">
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="dc59d436-dce3-4218-b9c1-66a1b11c81a6">
                     <TableID>dbo_Fact_Startup</TableID>
                     <ColumnID>founder_key</ColumnID>
                   </Source>
@@ -628,14 +631,13 @@
           </Attributes>
         </Dimension>
       </Dimensions>
-      <Partitions />
     </MeasureGroup>
   </MeasureGroups>
-  <Source dwd:design-time-name="09023718-b3ce-4c9e-8a1d-14053f274a90">
+  <Source dwd:design-time-name="12573810-92d1-4a7e-aa2c-545a445a0876">
     <DataSourceViewID>StartupSurvival_DSV</DataSourceViewID>
   </Source>
   <MdxScripts>
-    <MdxScript dwd:design-time-name="48fa2461-b8ad-4432-8835-5ffbb5ea7a04">
+    <MdxScript dwd:design-time-name="8f7fdc95-b4af-4664-b298-bd1b329fab5a">
       <ID>MdxScript</ID>
       <Name>MdxScript</Name>
       <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
@@ -662,9 +664,12 @@ CREATE MEMBER CURRENTCUBE.[Measures].[Survival Rate 5Y %] AS
 
 -- 1.2 Tỷ lệ thất bại (%)
 CREATE MEMBER CURRENTCUBE.[Measures].[Failure Rate %] AS
-  IIF([Measures].[Fact Startup Count] = 0, NULL,
-      [Measures].[Failed] / [Measures].[Fact Startup Count]),
-  FORMAT_STRING = "Percent",
+  IIF([Dim_Outcome].[Failure Reason].CurrentMember IS [Dim_Outcome].[Failure Reason].[All],
+      IIF([Measures].[Fact Startup Count] = 0, NULL, [Measures].[Failed] / [Measures].[Fact Startup Count]),
+      IIF(([Dim_Outcome].[Failure Reason].[All], [Measures].[Failed]) = 0, NULL,
+          [Measures].[Failed] / ([Dim_Outcome].[Failure Reason].[All], [Measures].[Failed]))
+  ),
+  FORMAT_STRING = "0.00%",
   VISIBLE = 1;
 
 -- 1.3 Mức đốt tiền bình quân hàng tháng ($)
@@ -680,6 +685,76 @@ CREATE MEMBER CURRENTCUBE.[Measures].[Avg Runway Months] AS
       [Measures].[Runway Months] / [Measures].[Fact Startup Count]),
   FORMAT_STRING = "#,##0.0",
   VISIBLE = 1;
+
+-- 1.5 Tần suất xoay trục mô hình bình quân (lần)
+CREATE MEMBER CURRENTCUBE.[Measures].[Avg Pivots] AS
+  IIF([Measures].[Fact Startup Count] = 0, NULL,
+      [Measures].[Pivots] / [Measures].[Fact Startup Count]),
+  FORMAT_STRING = "#,##0.00",
+  VISIBLE = 1;
+
+-- 1.6 Thời gian hoạt động đến khi thoái vốn bình quân (năm)
+CREATE MEMBER CURRENTCUBE.[Measures].[Avg Years To Outcome] AS
+  IIF([Measures].[Fact Startup Count] = 0, NULL,
+      [Measures].[Years To Outcome] / [Measures].[Fact Startup Count]),
+  FORMAT_STRING = "#,##0.0",
+  VISIBLE = 1;
+
+-- 1.7 Điểm Product-Market Fit bình quân
+CREATE MEMBER CURRENTCUBE.[Measures].[Avg PMF Score] AS
+  IIF([Measures].[Fact Startup Count] = 0, NULL,
+      [Measures].[Product Market Fit Score] / [Measures].[Fact Startup Count]),
+  FORMAT_STRING = "#,##0.00",
+  VISIBLE = 1;
+
+-- 1.8 Điểm Kinh tế Đơn vị (Unit Economics) bình quân
+CREATE MEMBER CURRENTCUBE.[Measures].[Avg Unit Economics Score] AS
+  IIF([Measures].[Fact Startup Count] = 0, NULL,
+      [Measures].[Unit Economics Score] / [Measures].[Fact Startup Count]),
+  FORMAT_STRING = "#,##0.00",
+  VISIBLE = 1;
+
+-- 1.9 Điểm Hiệu quả Tiếp thị (Marketing Effectiveness) bình quân
+CREATE MEMBER CURRENTCUBE.[Measures].[Avg Marketing Effectiveness] AS
+  IIF([Measures].[Fact Startup Count] = 0, NULL,
+      [Measures].[Marketing Effectiveness] / [Measures].[Fact Startup Count]),
+  FORMAT_STRING = "#,##0.00",
+  VISIBLE = 1;
+
+-- 1.10 Tổng vốn huy động lũy kế theo năm thành lập (YTD)
+CREATE MEMBER CURRENTCUBE.[Measures].[YTD Total Raised] AS
+  Sum(
+    Head(
+      [Dim_Time].[Founding Year].[Founding Year].Members,
+      Rank([Dim_Time].[Founding Year].CurrentMember, [Dim_Time].[Founding Year].[Founding Year].Members)
+    ),
+    [Measures].[Total Raised Usd]
+  ),
+  FORMAT_STRING = "Currency",
+  VISIBLE = 1;
+
+-- 1.11 Số lượng Startup gia nhập năm liền trước (ParallelPeriod)
+CREATE MEMBER CURRENTCUBE.[Measures].[Prev Year Startups] AS
+  ([Measures].[Fact Startup Count], ParallelPeriod([Dim_Time].[Founding Year].[Founding Year], 1, [Dim_Time].[Founding Year].CurrentMember)),
+  FORMAT_STRING = "#,##0",
+  VISIBLE = 1;
+
+-- 1.12 Tỷ trọng đóng góp của nguyên nhân thất bại (%)
+CREATE MEMBER CURRENTCUBE.[Measures].[Failure Reason Share %] AS
+  IIF(([Dim_Outcome].[Failure Reason].[All], [Measures].[Failed]) = 0, NULL,
+      [Measures].[Failed] / ([Dim_Outcome].[Failure Reason].[All], [Measures].[Failed])),
+  FORMAT_STRING = "0.00%",
+  VISIBLE = 1;
+
+-- 1.13 Tốc độ tăng trưởng số lượng Startup gia nhập so với năm trước (%)
+CREATE MEMBER CURRENTCUBE.[Measures].[YoY Growth %] AS
+  IIF(IsEmpty([Measures].[Prev Year Startups]) OR [Measures].[Prev Year Startups] = 0, NULL,
+      ([Measures].[Fact Startup Count] - [Measures].[Prev Year Startups]) / [Measures].[Prev Year Startups]),
+  FORMAT_STRING = "0.00%",
+  VISIBLE = 1;
+
+
+
 
 
 /* =========================================================================
