@@ -38,13 +38,13 @@ FROM [Startup Cube]
 * **Đoạn mã truy vấn MDX:**
 
 ```mdx
-WITH MEMBER [Measures].[Survival Rate 5Y %] AS
-  IIF([Measures].[Fact Startup Count] = 0, NULL,
-      [Measures].[survived_5y] / [Measures].[Fact Startup Count]), 
-  FORMAT_STRING = "Percent"
 SELECT 
-  NON EMPTY {[Measures].[Fact Startup Count], [Measures].[survived_5y], [Measures].[Survival Rate 5Y %]} ON COLUMNS,
-  NON EMPTY [Dim Funding].[funding_path].[funding_path].Members ON ROWS
+  NON EMPTY { 
+    [Measures].[Fact Startup Count], 
+    [Measures].[Survived 5y], 
+    [Measures].[Survival Rate 5Y %] 
+  } ON COLUMNS,
+  NON EMPTY [Dim_Funding].[Funding Path].Members ON ROWS
 FROM [Startup Cube]
 ```
 
@@ -52,21 +52,30 @@ FROM [Startup Cube]
 
 ---
 
-#### 3.7.3. Câu 3: Định nghĩa Tập hợp Đặt tên (Named Set) quản trị nhóm Startup rủi ro tài chính cao
-* **Mục tiêu nghiệp vụ:** Trích xuất danh sách các doanh nghiệp nằm trong vùng rủi ro tài chính báo động (thời gian duy trì còn lại `runway_months < 12` tháng) để theo dõi chỉ số đốt tiền bình quân.
-* **Kỹ thuật MDX áp dụng:** `WITH SET` khởi tạo Named Set, hàm lọc tập hợp `Filter()`.
+#### 3.7.3. Câu 3: Định nghĩa Tập hợp Đặt tên (Named Set) và Kỹ thuật Cắt lát (Slice) bóc tách Rủi ro Dòng tiền nhóm Mở rộng Quy mô Sớm
+* **Mục tiêu nghiệp vụ:** Phân tích quy mô mẫu, tốc độ đốt tiền bình quân (`Avg Monthly Burn Rate`) và thời gian sinh tồn dự phòng (`Avg Runway Months`) của nhóm startup mắc sai lầm mở rộng quy mô khi chưa đạt Product-Market Fit (`premature_scaling = 1`) theo từng kênh huy động vốn.
+* **Kỹ thuật MDX áp dụng:** `WITH SET` khởi tạo Named Set, `Filter()` lọc thành viên có phát sinh dữ liệu, và mệnh đề cắt lát `WHERE` (Slicing).
 * **Đoạn mã truy vấn MDX:**
 
 ```mdx
-WITH SET [High Risk Startups] AS
-  Filter([Dim Execution].[execution_key].[execution_key].Members, [Measures].[runway_months] < 12)
+WITH 
+SET [HighRiskFundingPaths] AS
+  Filter(
+    [Dim_Funding].[Funding Path].[Funding Path].Members,
+    [Measures].[Fact Startup Count] > 0
+  )
 SELECT
-  NON EMPTY {[Measures].[monthly_burn_rate], [Measures].[runway_months]} ON COLUMNS,
-  NON EMPTY [High Risk Startups] ON ROWS
+  { 
+    [Measures].[Fact Startup Count],
+    [Measures].[Avg Monthly Burn Rate],
+    [Measures].[Avg Runway Months] 
+  } ON COLUMNS,
+  NON EMPTY [HighRiskFundingPaths] ON ROWS
 FROM [Startup Cube]
+WHERE ([Dim_Execution].[Premature Scaling].[1])
 ```
 
-* **Diễn giải cú pháp:** Named Set `[High Risk Startups]` đóng vai trò là một bí danh (alias) đại diện cho tập các thành viên thỏa mãn điều kiện lọc, có thể tái sử dụng linh hoạt trong các câu lệnh MDX khác hoặc kết nối trên Excel/Power BI.
+* **Diễn giải cú pháp:** Named Set `[HighRiskFundingPaths]` định nghĩa tập hợp các kênh huy động vốn có phát sinh dữ liệu trong không gian cube. Mệnh đề `WHERE ([Dim_Execution].[Premature Scaling].[1])` thực hiện kỹ thuật cắt lát (Slicing) đa chiều, cô lập toàn bộ các chỉ số đo lường trong phạm vi nhóm hành vi mở rộng quy mô quá sớm.
 
 ---
 
@@ -77,13 +86,15 @@ FROM [Startup Cube]
 
 ```mdx
 SELECT
-  NON EMPTY [Dim Funding].[funding_path].[funding_path].Members ON COLUMNS,
-  NON EMPTY Crossjoin([Dim Industry].[industry].[industry].Members, 
-                      {[Measures].[total_raised_usd]}) ON ROWS
+  NON EMPTY [Dim_Funding].[Funding Path].[Funding Path].Members ON COLUMNS,
+  NON EMPTY Crossjoin(
+    [Dim_Industry].[Industry].[Industry].Members, 
+    { [Measures].[Total Raised Usd] }
+  ) ON ROWS
 FROM [Startup Cube]
 ```
 
-* **Diễn giải cú pháp:** `Crossjoin()` nhân tổ hợp tập hợp thành viên của chiều `Dim_Industry` với chỉ số `total_raised_usd` trên trục dòng, kết hợp với các cột chiều `Dim_Funding`.
+* **Diễn giải cú pháp:** `Crossjoin()` nhân tích Cartesian tập hợp thành viên của chiều `Dim_Industry` với chỉ số `[Total Raised Usd]` trên trục dòng, kết hợp với các cột chiều `Dim_Funding`.
 
 ---
 
@@ -104,25 +115,32 @@ FROM [Startup Cube]
 ---
 
 #### 3.7.6. Câu 6: Tính tỷ lệ phần trăm đóng góp vốn của từng ngành so với toàn bộ thị trường
-* **Mục tiêu nghiệp vụ:** Xác định thị phần huy động vốn (%) của từng ngành nghề bằng cách so sánh số vốn của ngành đó với tổng quy mô vốn của toàn bộ thị trường (`[All]`).
-* **Kỹ thuật MDX áp dụng:** Tuple tham chiếu cấp tổng `([Dim Industry].[industry].[All], [Measures].[total_raised_usd])`.
+* **Mục tiêu nghiệp vụ:** Xác định thị phần huy động vốn (%) của từng ngành nghề bằng cách so sánh số vốn của ngành đó với tổng quy mô vốn của toàn bộ thị trường (`[All]`), sắp xếp giảm dần theo quy mô vốn.
+* **Kỹ thuật MDX áp dụng:** Tuple tham chiếu cấp tổng `([Dim_Industry].[Industry].[All], [Measures].[Total Raised Usd])` và hàm sắp xếp thứ bậc `Order(..., BDESC)`.
 * **Đoạn mã truy vấn MDX:**
 
 ```mdx
 WITH 
-MEMBER [Measures].[Total Market Capital] AS
-  ([Dim Industry].[industry].[All], [Measures].[total_raised_usd])
-MEMBER [Measures].[Capital Share %] AS
-  IIF([Measures].[Total Market Capital] = 0, NULL,
-      [Measures].[total_raised_usd] / [Measures].[Total Market Capital]), 
-  FORMAT_STRING = "Percent"
+  MEMBER [Measures].[Total Market Capital] AS
+    ( [Dim_Industry].[Industry].[All], [Measures].[Total Raised Usd] )
+  MEMBER [Measures].[Capital Share %] AS
+    IIF([Measures].[Total Market Capital] = 0, NULL,
+        [Measures].[Total Raised Usd] / [Measures].[Total Market Capital]),
+    FORMAT_STRING = "0.00%"
 SELECT
-  NON EMPTY {[Measures].[total_raised_usd], [Measures].[Capital Share %]} ON COLUMNS,
-  NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
+  NON EMPTY { 
+    [Measures].[Total Raised Usd], 
+    [Measures].[Capital Share %] 
+  } ON COLUMNS,
+  NON EMPTY Order(
+    [Dim_Industry].[Industry].[Industry].Members,
+    [Measures].[Total Raised Usd],
+    BDESC
+  ) ON ROWS
 FROM [Startup Cube]
 ```
 
-* **Diễn giải cú pháp:** Sử dụng khái niệm Tuple trong MDX để truy xuất trực tiếp giá trị vốn tổng ở nút `[All]` của chiều `Dim_Industry`, phục vụ phép chia tính tỷ lệ phần trăm.
+* **Diễn giải cú pháp:** Sử dụng khái niệm Tuple trong MDX `([Dim_Industry].[Industry].[All], [Measures].[Total Raised Usd])` để truy xuất trực tiếp giá trị vốn tổng ở nút `[All]` làm mẫu số cho phép chia tính thị phần %. Hàm `Order(..., BDESC)` sắp xếp các ngành giảm dần theo tổng vốn huy động.
 
 ---
 
@@ -230,22 +248,30 @@ FROM [Startup Cube]
 
 ---
 
-#### 3.7.13. Câu 13: So sánh quy mô Startup thành lập với năm liền trước bằng hàm `ParallelPeriod()`
-* **Mục tiêu nghiệp vụ:** So sánh đối ứng số lượng startup thành lập trong năm hiện tại với quy mô của năm liền trước đó để đánh giá mức độ tăng trưởng của thị trường khởi nghiệp.
-* **Kỹ thuật MDX áp dụng:** Hàm chuỗi thời gian song song `ParallelPeriod()`.
+#### 3.7.13. Câu 13: Trích xuất Hai Cực Đoan Chu kỳ Gia nhập Thị trường: Top 3 Năm Bùng nổ vs. Bottom 3 Năm Suy giảm (`TopCount()`, `BottomCount()`, `Union()`)
+* **Mục tiêu nghiệp vụ:** Bóc tách và so sánh trực diện hai thái cực của làn sóng khởi nghiệp: 3 chu kỳ năm có tốc độ tăng trưởng gia nhập thị trường nóng nhất (Bùng nổ) và 3 chu kỳ năm có tốc độ suy giảm sâu nhất (Tự thanh lọc/Hạ nhiệt).
+* **Kỹ thuật MDX áp dụng:** Kết hợp hàm chuỗi thời gian `ParallelPeriod()` (tính YoY) cùng bộ ba hàm tập hợp `TopCount()`, `BottomCount()` và `Union()`.
 * **Đoạn mã truy vấn MDX:**
 
 ```mdx
-WITH MEMBER [Measures].[Prev Year Startups] AS
-  ([Measures].[Fact Startup Count], 
-   ParallelPeriod([Dim Time].[founding_year].[founding_year], 1, [Dim Time].[founding_year].CurrentMember))
 SELECT
-  NON EMPTY {[Measures].[Fact Startup Count], [Measures].[Prev Year Startups]} ON COLUMNS,
-  NON EMPTY [Dim Time].[founding_year].[founding_year].Members ON ROWS
+  { 
+    [Measures].[Fact Startup Count], 
+    [Measures].[Prev Year Startups],
+    [Measures].[YoY Growth %] 
+  } ON COLUMNS,
+  NON EMPTY 
+    Union(
+      TopCount([Dim_Time].[Founding Year].[Founding Year].Members, 3, [Measures].[YoY Growth %]),
+      BottomCount([Dim_Time].[Founding Year].[Founding Year].Members, 3, [Measures].[YoY Growth %])
+    ) ON ROWS
 FROM [Startup Cube]
 ```
 
-* **Diễn giải cú pháp:** `ParallelPeriod()` lùi lại 1 chu kỳ cấp `founding_year` so với `CurrentMember` để lấy số lượng bản ghi của năm trước đó.
+* **Diễn giải cú pháp:** 
+  * `TopCount(..., 3, [Measures].[YoY Growth %])`: Trích xuất 3 năm có tốc độ tăng trưởng gia nhập cao nhất (2015: +4.60%, 2011: +3.43%, 2019: +2.58%).
+  * `BottomCount(..., 3, [Measures].[YoY Growth %])`: Trích xuất 3 năm có tốc độ suy giảm sâu nhất (2016: -3.20%, 2018: -3.16%, 2012: -2.89%).
+  * `Union(...)`: Hợp nhất hai cực đoan thành một tập kết quả 6 dòng trực quan, tự động loại bỏ năm 2008 (do không có năm trước để tính tăng trưởng).
 
 ---
 
@@ -304,6 +330,6 @@ FROM [Startup Cube]
 | **MDX 10** | Cắt lát dữ liệu ngành `tech_saas` | Mệnh đề `WHERE` | `total_raised_usd`, `monthly_burn_rate`, `runway_months` | `Dim_Industry.industry` (`tech_saas`) |
 | **MDX 11** | So sánh PMF theo Premature Scaling | Trục `ROWS` nhị phân | `product_market_fit_score`, `unit_economics_score` | `Dim_Execution.premature_scaling` |
 | **MDX 12** | Vốn gọi lũy kế theo năm thành lập | `YTD()`, `Sum()`, `CurrentMember` | `total_raised_usd` | `Dim_Time.founding_year` |
-| **MDX 13** | So sánh số Startup thành lập với năm trước | `ParallelPeriod()` | `Fact Startup Count` | `Dim_Time.founding_year` |
+| **MDX 13** | Hai cực đoan gia nhập: Top 3 Bùng nổ vs. Bottom 3 Suy giảm | `TopCount()`, `BottomCount()`, `Union()`, `ParallelPeriod()` | `Fact Startup Count`, `Prev Year Startups`, `YoY Growth %` | `Dim_Time.founding_year` |
 | **MDX 14** | Sắp xếp Nguồn vốn theo tỷ lệ sống sót | `Order()`, `BDESC`, `WITH SET` | `survived_5y`, `Fact Startup Count` | `Dim_Funding.funding_path` |
 | **MDX 15** | Tác động của Technical Cofounder tới Tiếp thị & Unit Economics | Trục `ROWS` nhị phân | `marketing_effectiveness`, `unit_economics_score` | `Dim_Founder.technical_cofounder` |
