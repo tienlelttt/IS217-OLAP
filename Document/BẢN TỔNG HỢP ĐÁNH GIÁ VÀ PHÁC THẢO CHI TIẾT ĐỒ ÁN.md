@@ -44,41 +44,41 @@ Sử dụng **Lược đồ Hình sao (Star Schema)** thuần túy với trung t
 
 | Mã | Kịch bản nghiệp vụ chuẩn | Tham chiếu |
 |---|---|---|
-| Q1 | Phân tích Quy mô Gọi vốn và Tốc độ Đốt tiền (Burn Rate) theo Lĩnh vực Kinh doanh | Bản thảo SSAS, Mục 3.10.1.1 |
+| Q1 | So sánh Quy mô Gọi vốn và Burn Rate theo phân cấp Sector → Industry | Bản thảo SSAS, Mục 3.10.1.1 |
 | Q2 | Đo lường Tỷ lệ Sinh tồn Vượt mốc 5 năm theo Lộ trình Gọi vốn | Bản thảo SSAS, Mục 3.10.2.1 |
-| Q3 | Bóc tách Rủi ro Dòng tiền và Tốc độ Đốt tiền của Nhóm Mở rộng Quy mô Sớm (premature_scaling = 1) theo Kênh Huy động Vốn (WITH SET & SLICE) | Bản thảo SSAS, Mục 3.10.3.1 |
+| Q3 | So sánh Burn Rate và Runway của nhóm premature_scaling = 1 theo Funding Path (Slice) | Bản thảo SSAS, Mục 3.10.3.1 |
 | Q4 | Phân tích Ma trận Tích Cartesian giữa Lĩnh vực Hoạt động và Cấu trúc Nguồn vốn | Bản thảo SSAS, Mục 3.10.4.1 |
 | Q5 | Xếp hạng Top 3 Lĩnh vực Kinh doanh Thu hút Dòng vốn Đầu tư Lớn nhất Thị trường | Bản thảo SSAS, Mục 3.10.5.1 |
-| Q6 | Xác định Thị phần Huy động Vốn (%) của Từng Ngành so với Tổng Quy mô Thị trường | Bản thảo SSAS, Mục 3.10.6.1 |
-| Q7 | Chẩn đoán Rủi ro Mâu thuẫn Ban Sáng lập (cofounder\_conflict &gt; 5.0) và Độ Hoàn thiện Đội ngũ | Bản thảo SSAS, Mục 3.10.7.1 |
-| Q8 | Trích xuất Top 3 Lĩnh vực Kinh doanh Hút vốn Lớn nhất theo Từng Kịch bản Kết quả Hoạt động (GENERATE & TOPCOUNT) | Bản thảo SSAS, Mục 3.10.8.1 |
-| Q9 | Thống kê Cơ cấu Tỷ lệ Thất bại theo Nhóm Nguyên nhân Giải thể Cụ thể | Bản thảo SSAS, Mục 3.10.9.1 |
+| Q6 | Tỷ trọng vốn của từng ngành trong Khối ngành trực thuộc (Industry Breakdown) | Bản thảo SSAS, Mục 3.10.6.1 |
+| Q7 | Hồ sơ Founder có xung đột bình quân cao | Bản thảo SSAS, Mục 3.10.7.1 |
+| Q8 | Drilldown nhánh Survived trong phân cấp Outcome Breakdown (DrilldownMember) | Bản thảo SSAS, Mục 3.10.8.1 |
+| Q9 | Xếp hạng nguyên nhân thất bại theo tỷ trọng trong nhóm Failed | Bản thảo SSAS, Mục 3.10.9.1 |
 | Q10 | Định vị Lát cắt Phân tích Chuyên sâu (Slice) Chi phí và Runway riêng cho Ngành tech_saas | Bản thảo SSAS, Mục 3.10.10.1 |
-| Q11 | Đánh giá Tác hại của Mở rộng Quy mô Quá sớm (premature_scaling) đến PMF và Unit Economics | Bản thảo SSAS, Mục 3.10.11.1 |
-| Q12 | Phân tích Chu kỳ Tăng trưởng Vốn Huy động Lũy kế từ Đầu Năm (YTD Total Raised) qua Các Mốc Thành lập | Bản thảo SSAS, Mục 3.10.12.1 |
-| Q13 | Trích xuất Hai Cực Đoan Chu kỳ Gia nhập Thị trường: Top 3 Năm Bùng nổ vs. Bottom 3 Năm Suy giảm (TOPCOUNT, BOTTOMCOUNT & UNION) | Bản thảo SSAS, Mục 3.10.13.1 |
-| Q14 | Phân tích Chiều sâu Vòng đời Sinh tồn qua Thao tác Khoan xuống (DrilldownLevel) theo Thứ bậc Thời gian | Bản thảo SSAS, Mục 3.10.14.1 |
-| Q15 | Định vị Top 5 Lĩnh vực Kinh doanh Đốt tiền Khốc liệt nhất trong Vùng Cảnh báo Đỏ Dòng tiền (HEAD, ORDER & FILTER) | Bản thảo SSAS, Mục 3.10.15.1 |
+| Q11 | So sánh PMF và Unit Economics theo cờ premature_scaling | Bản thảo SSAS, Mục 3.10.11.1 |
+| Q12 | Vốn huy động lũy kế theo cohort năm thành lập | Bản thảo SSAS, Mục 3.10.12.1 |
+| Q13 | Top 3/Bottom 3 tăng trưởng số startup theo năm hợp lệ | Bản thảo SSAS, Mục 3.10.13.1 |
+| Q14 | Drilldown Founding Period xuống Founding Year (Founding Cohorts) | Bản thảo SSAS, Mục 3.10.14.1 |
+| Q15 | Top 5 ngành có Runway bình quân dưới ngưỡng phân tích, xếp theo Burn Rate (FILTER, ORDER, HEAD) | Bản thảo SSAS, Mục 3.10.15.1 |
 
 ### C. 15 Câu truy vấn Ngôn ngữ MDX Nâng cao
 
 | Mã | Kịch bản nghiệp vụ chuẩn | Mã MDX / Tham chiếu |
 |---|---|---|
-| Q1 | Phân tích Quy mô Gọi vốn và Tốc độ Đốt tiền (Burn Rate) theo Lĩnh vực Kinh doanh | `MDXQuery1.mdx` / Mục 3.10.1.3 |
+| Q1 | So sánh Quy mô Gọi vốn và Burn Rate theo phân cấp Sector → Industry | `MDXQuery1.mdx` / Mục 3.10.1.3 |
 | Q2 | Đo lường Tỷ lệ Sinh tồn Vượt mốc 5 năm theo Lộ trình Gọi vốn | `MDXQuery2.mdx` / Mục 3.10.2.3 |
-| Q3 | Bóc tách Rủi ro Dòng tiền và Tốc độ Đốt tiền của Nhóm Mở rộng Quy mô Sớm (premature_scaling = 1) theo Kênh Huy động Vốn (WITH SET & SLICE) | `MDXQuery3.mdx` / Mục 3.10.3.3 |
+| Q3 | So sánh Burn Rate và Runway của nhóm premature_scaling = 1 theo Funding Path (Slice) | `MDXQuery3.mdx` / Mục 3.10.3.3 |
 | Q4 | Phân tích Ma trận Tích Cartesian giữa Lĩnh vực Hoạt động và Cấu trúc Nguồn vốn | `MDXQuery4.mdx` / Mục 3.10.4.3 |
 | Q5 | Xếp hạng Top 3 Lĩnh vực Kinh doanh Thu hút Dòng vốn Đầu tư Lớn nhất Thị trường | `MDXQuery5.mdx` / Mục 3.10.5.3 |
-| Q6 | Xác định Thị phần Huy động Vốn (%) của Từng Ngành so với Tổng Quy mô Thị trường | `MDXQuery6.mdx` / Mục 3.10.6.3 |
-| Q7 | Chẩn đoán Rủi ro Mâu thuẫn Ban Sáng lập (cofounder\_conflict &gt; 5.0) và Độ Hoàn thiện Đội ngũ | `MDXQuery7.mdx` / Mục 3.10.7.3 |
-| Q8 | Trích xuất Top 3 Lĩnh vực Kinh doanh Hút vốn Lớn nhất theo Từng Kịch bản Kết quả Hoạt động (GENERATE & TOPCOUNT) | `MDXQuery8.mdx` / Mục 3.10.8.3 |
-| Q9 | Thống kê Cơ cấu Tỷ lệ Thất bại theo Nhóm Nguyên nhân Giải thể Cụ thể | `MDXQuery9.mdx` / Mục 3.10.9.3 |
+| Q6 | Tỷ trọng vốn của từng ngành trong Khối ngành trực thuộc (Industry Breakdown) | `MDXQuery6.mdx` / Mục 3.10.6.3 |
+| Q7 | Hồ sơ Founder có xung đột bình quân cao | `MDXQuery7.mdx` / Mục 3.10.7.2 |
+| Q8 | Drilldown nhánh Survived trong phân cấp Outcome Breakdown (DrilldownMember) | `MDXQuery8.mdx` / Mục 3.10.8.3 |
+| Q9 | Xếp hạng nguyên nhân thất bại theo tỷ trọng trong nhóm Failed | `MDXQuery9.mdx` / Mục 3.10.9.3 |
 | Q10 | Định vị Lát cắt Phân tích Chuyên sâu (Slice) Chi phí và Runway riêng cho Ngành tech_saas | `MDXQuery10.mdx` / Mục 3.10.10.3 |
-| Q11 | Đánh giá Tác hại của Mở rộng Quy mô Quá sớm (premature_scaling) đến PMF và Unit Economics | `MDXQuery11.mdx` / Mục 3.10.11.3 |
-| Q12 | Phân tích Chu kỳ Tăng trưởng Vốn Huy động Lũy kế từ Đầu Năm (YTD Total Raised) qua Các Mốc Thành lập | `MDXQuery12.mdx` / Mục 3.10.12.3 |
-| Q13 | Trích xuất Hai Cực Đoan Chu kỳ Gia nhập Thị trường: Top 3 Năm Bùng nổ vs. Bottom 3 Năm Suy giảm (TOPCOUNT, BOTTOMCOUNT & UNION) | `MDXQuery13.mdx` / Mục 3.10.13.3 |
-| Q14 | Phân tích Chiều sâu Vòng đời Sinh tồn qua Thao tác Khoan xuống (DrilldownLevel) theo Thứ bậc Thời gian | `MDXQuery14.mdx` / Mục 3.10.14.3 |
-| Q15 | Định vị Top 5 Lĩnh vực Kinh doanh Đốt tiền Khốc liệt nhất trong Vùng Cảnh báo Đỏ Dòng tiền (HEAD, ORDER & FILTER) | `MDXQuery15.mdx` / Mục 3.10.15.3 |
+| Q11 | So sánh PMF và Unit Economics theo cờ premature_scaling | `MDXQuery11.mdx` / Mục 3.10.11.2 |
+| Q12 | Vốn huy động lũy kế theo cohort năm thành lập | `MDXQuery12.mdx` / Mục 3.10.12.2 |
+| Q13 | Top 3/Bottom 3 tăng trưởng số startup theo năm hợp lệ | `MDXQuery13.mdx` / Mục 3.10.13.2 |
+| Q14 | Drilldown Founding Period xuống Founding Year (Founding Cohorts) | `MDXQuery14.mdx` / Mục 3.10.14.3 |
+| Q15 | Top 5 ngành có Runway bình quân dưới ngưỡng phân tích, xếp theo Burn Rate (FILTER, ORDER, HEAD) | `MDXQuery15.mdx` / Mục 3.10.15.3 |
 
 ### D. 5 Câu truy vấn Excel PivotTable kết nối SSAS
 
@@ -86,9 +86,9 @@ Sử dụng **Lược đồ Hình sao (Star Schema)** thuần túy với trung t
 
 | Mã | Kịch bản nghiệp vụ chuẩn | Tham chiếu |
 |---|---|---|
-| Q1 | Phân tích Quy mô Gọi vốn và Tốc độ Đốt tiền (Burn Rate) theo Lĩnh vực Kinh doanh | Bản thảo SSAS, Mục 3.10.1.2 |
+| Q1 | So sánh Quy mô Gọi vốn và Burn Rate theo phân cấp Sector → Industry | Bản thảo SSAS, Mục 3.10.1.2 |
 | Q2 | Đo lường Tỷ lệ Sinh tồn Vượt mốc 5 năm theo Lộ trình Gọi vốn | Bản thảo SSAS, Mục 3.10.2.2 |
-| Q3 | Bóc tách Rủi ro Dòng tiền và Tốc độ Đốt tiền của Nhóm Mở rộng Quy mô Sớm (premature_scaling = 1) theo Kênh Huy động Vốn (WITH SET & SLICE) | Bản thảo SSAS, Mục 3.10.3.2 |
+| Q3 | So sánh Burn Rate và Runway của nhóm premature_scaling = 1 theo Funding Path (Slice) | Bản thảo SSAS, Mục 3.10.3.2 |
 | Q4 | Phân tích Ma trận Tích Cartesian giữa Lĩnh vực Hoạt động và Cấu trúc Nguồn vốn | Bản thảo SSAS, Mục 3.10.4.2 |
 | Q5 | Xếp hạng Top 3 Lĩnh vực Kinh doanh Thu hút Dòng vốn Đầu tư Lớn nhất Thị trường | Bản thảo SSAS, Mục 3.10.5.2 |
 

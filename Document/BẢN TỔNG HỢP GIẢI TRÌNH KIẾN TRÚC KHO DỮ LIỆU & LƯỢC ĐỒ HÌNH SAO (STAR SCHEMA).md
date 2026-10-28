@@ -11,7 +11,14 @@
 
 #### A. Mức độ Hạt Dữ liệu (Data Granularity / Grain)
 * **Phát biểu Grain chuẩn mực:** *"Mỗi dòng (row) duy nhất trong bảng `Fact_Startup` lưu trữ toàn bộ các chỉ số đo lường định lượng tài chính, quy mô vận hành, các điểm số chẩn đoán sức khỏe và cờ trạng thái kết quả của chính xác **1 Startup trong toàn bộ vòng đời hoạt động** (từ khi thành lập cho đến khi thoái vốn hoặc giải thể)"* [cite: 30].
-* **Đánh giá Kỹ thuật:** Mức hạt này giữ trọn vẹn độ chi tiết cao nhất của tập dữ liệu gốc `data_dictionary_startup.csv` [cite: 30, 48]. Việc duy trì mức hạt mịn nhất giúp bảo toàn khả năng thực hiện tất cả các thao tác tổng hợp đa chiều (`SUM`, `AVG`, `COUNT`, `MIN`, `MAX`) trên khối OLAP Cube mà không bị mất mát thông tin [cite: 30, 52].
+* **Ràng buộc grain:** DDL dùng khóa chính ghép để nhận diện dòng và thêm `UNIQUE(startup_id)` để thực thi một dòng trên mỗi startup. Trước khi áp dụng ràng buộc vào DW đã có dữ liệu, phải kiểm tra duplicate; ràng buộc không tự giải quyết hay hợp nhất các dòng trùng.
+  ```sql
+  SELECT startup_id, COUNT(*) AS row_count
+  FROM dbo.Fact_Startup
+  GROUP BY startup_id
+  HAVING COUNT(*) > 1;
+  ```
+* **Đánh giá tổng hợp:** Grain này giữ độ chi tiết của dữ liệu nguồn, nhưng không làm mọi measure trở thành cộng dồn được về mặt nghiệp vụ. SUM là tử số phù hợp cho average/rate khi mẫu số được xác định đúng; rate và average phải tính lại ở từng parent, không cộng/trung bình các tỷ lệ ở child. Nếu metric có NULL, mẫu số cần đếm giá trị non-null hoặc áp dụng chính sách thiếu dữ liệu đã công bố.
 
 #### B. Phân loại Cấu trúc Cột trong Bảng `Fact_Startup` (20 Thuộc tính)
 Bảng Fact bao gồm 20 thuộc tính được thiết kế chuẩn mực theo lý thuyết Kimball [cite: 31, 32]:
@@ -24,11 +31,11 @@ Bảng Fact bao gồm 20 thuộc tính được thiết kế chuẩn mực theo 
    * *Độ đo Thang điểm Chẩn đoán (0.0 – 10.0):* `product_market_fit_score`, `unit_economics_score`, `marketing_effectiveness`, `cofounder_conflict`, `team_completeness` [cite: 31, 32].
 3. **02 Cờ đếm Cộng dồn (Additive Count Flags):**
    * `failed` (`failed = 1`) và `survived_5y` (`survived_5y = 1`) [cite: 31, 32].
-   * *Đánh giá:* Dùng làm tử số đếm để tính toán các tỷ lệ % sống sót (`Survival Rate 5Y %`) và % thất bại (`Failure Rate %`) qua công thức DAX/MDX [cite: 32, 39].
+   * *Đánh giá:* Hai cờ dùng cho hai tỷ lệ riêng: `survived_5y` cho tỷ lệ đạt mốc 5 năm; `failed` cho tỷ lệ thất bại. Không lấy `1 − Survival Rate 5Y %` làm `Failure Rate %`, vì hai cờ không mặc nhiên loại trừ nhau.
 
 #### C. Chiến lược Tối ưu Kỹ thuật trong Bảng Fact
 * **Loại bỏ thuộc tính dư thừa:** Cột `weekly_hours` (số giờ làm việc/tuần của founder) từ dữ liệu gốc đã được **loại bỏ hoàn toàn** khỏi Bảng Fact [cite: 31, 43]. Cột này không đóng góp vào các truy vấn OLAP hay báo cáo nghiệp vụ, việc loại bỏ giúp tiết kiệm dung lượng lưu trữ khối và tăng tốc độ Indexing [cite: 31, 43, 52].
-* **Bảo toàn trạng thái NULL cho Measures:** Toàn bộ giá trị `NULL` ở các độ đo tài chính và điểm số được **giữ nguyên trong Kho dữ liệu** (không điền bằng 0 hay số trung bình nhân tạo) [cite: 41, 52]. Điều này đảm bảo tính chính xác tuyệt đối cho các hàm `AVG()` và `SUM()` khi gom nhóm đa chiều trên SSAS Cube [cite: 41, 52].
+* **Bảo toàn trạng thái NULL cho Measures:** Giá trị `NULL` ở các độ đo được giữ nguyên, không tự thay bằng 0. Khi tính average bằng `SUM/Fact Startup Count`, mẫu số đúng khi trường metric đầy đủ; nếu có NULL thật, phải dùng số lượng non-null. Không khẳng định riêng việc giữ NULL đã bảo đảm tính chính xác của mọi average.
 
 ---
 
@@ -69,7 +76,7 @@ Toàn bộ 6 Bảng Chiều đều sử dụng **Khóa thay thế kiểu số ng
 
 | Tên Bảng Chiều | Khóa chính (PK) | Thuộc tính Ngữ cảnh (Attributes) | Vai trò & Đánh giá Tối ưu |
 | :--- | :---: | :--- | :--- |
-| **`Dim_Time`** | `time_key` | `founding_year` (2008–2021), `outcome_year` (`founding_year + years_to_outcome`) [cite: 34]. | **Tối ưu.** Tạo lập trục thời gian lịch sử (`Time-Variant`), hỗ trợ các hàm thời gian MDX như `YTD()`, `ParallelPeriod()` [cite: 34, 39]. |
+| **`Dim_Time`** | `time_key` | `founding_year` (2008–2021), `outcome_year` (`founding_year + years_to_outcome`) [cite: 34]. | **Tối ưu cho cohort năm.** Hỗ trợ phân tích Founding Year, prefix sum theo cohort và so sánh với member Founding Year liền trước bằng `PrevMember` theo thứ tự Key; chưa có grain ngày/tháng cho YTD giao dịch. |
 | **`Dim_Industry`** | `industry_key` | `industry` (`tech_saas`, `fintech`, `healthtech`, `ecommerce`,...) [cite: 35]. | **Tối ưu.** Chuẩn hóa 11 nhóm ngành nghề kinh doanh, phục vụ cắt lát (Slice) và so sánh định mức ngành (Benchmark) [cite: 35, 48]. |
 | **`Dim_Funding`** | `funding_key` | `funding_path` (`bootstrapped`, `angel`, `vc_seed`, `vc_series_a_plus`) [cite: 44]. | **Tối ưu.** Phân loại 4 lộ trình vốn cốt lõi, phục vụ phân tích ma trận rủi ro danh mục đầu tư [cite: 44, 48]. |
 | **`Dim_Founder`** | `founder_key` | `founder_prior_exits`, `prior_failures`, `domain_experience_years`, `technical_cofounder`, `age_of_founder` [cite: 36]. | **Tối ưu.** Quản lý toàn bộ hồ sơ năng lực, độ tuổi và kinh nghiệm thực chiến của Lead Founder [cite: 36, 48]. |
@@ -109,7 +116,7 @@ Lược đồ được chia thành 6 chiều bao quanh `Fact_Startup` nhằm gi�
 | :---: | :--- | :--- | :---: | :--- |
 | **1** | `startup_id` [cite: 48] | `Fact_Startup.startup_id` [cite: 32] | Degenerate Key (`VARCHAR(50)`) [cite: 32] | Khóa định danh gốc dạng chuỗi (STP000000,...), giữ dưới dạng Khóa thoái hóa ngay tại Fact để xác định mức hạt dữ liệu (`Grain = 1 dòng/1 Startup`) mà không cần bảng Dim phụ [cite: 30, 32]. |
 | **2** | `industry` [cite: 48] | `Dim_Industry.industry` [cite: 35] | Attribute (`NVARCHAR`) [cite: 35] | Thuộc tính văn bản mô tả 11 ngành nghề [cite: 48], dùng để cắt lát (`Slice`) và so sánh Định mức Ngành (Industry Benchmark) [cite: 35, 38]. |
-| **3** | `founding_year` [cite: 48] | `Dim_Time.founding_year` [cite: 34] | Attribute (`INT`) [cite: 34] | Năm thành lập (2008–2021) [cite: 48], đưa vào `Dim_Time` để dựng phân cấp thời gian, hỗ trợ các hàm MDX `YTD()`, `ParallelPeriod()` [cite: 34, 39]. |
+| **3** | `founding_year` [cite: 48] | `Dim_Time.founding_year` [cite: 34] | Attribute (`INT`) [cite: 34] | Năm thành lập (2008–2021) [cite: 48], dùng dựng cohort và so sánh năm; không đại diện ngày phát sinh giao dịch vốn. |
 | **4** | `macro_climate` [cite: 48] | *Pipeline Data Mining* | Feature (`Float`) | Điểm bối cảnh vĩ mô tĩnh lúc khởi nghiệp [cite: 48]. Giữ lại ở Staging để huấn luyện Machine Learning, không đưa vào DW để tránh làm phình bảng Fact. |
 | **5** | `market_size_score` [cite: 48] | `Fact_Startup.market_size_score` [cite: 32] | Measure (`Float`) [cite: 32] | Thang điểm dung lượng thị trường (0–10) [cite: 48, 49], giữ lại dạng Measure ở Fact để tính giá trị trung bình `AVG` xoay theo các chiều [cite: 32, 39]. |
 | **6** | `competition_intensity` [cite: 48]| *Pipeline Data Mining* | Feature (`Float`) | Mức độ cạnh tranh thị trường [cite: 48]. Dùng cho phân tích dự báo Machine Learning. |

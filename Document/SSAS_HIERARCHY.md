@@ -68,24 +68,34 @@ Nếu tạo phân tích mới:
 
 - Drill-down tự nhiên: dùng Founding Cohorts, mở Period xuống Year.
 - Phân tích vòng đời: dùng Founding Year và Outcome Year làm hai attribute trên hàng/cột hoặc dùng MDX cũ.
-- `MDXQuery14.mdx` vẫn dùng hierarchy legacy để giữ kết quả cũ. Các câu kiểm tra mới nằm trong `Query/MDX/HierarchyChecks.mdx`.
+- `MDXQuery14.mdx` dùng hierarchy chính `Founding Cohorts` cho drilldown Period → Year. Kiểm tra tương thích với Time Hierarchy ẩn vẫn nằm trong câu 7 của `Query/MDX/HierarchyChecks.mdx`.
 
-Việc thêm Period không đổi bản chất vốn theo cohort thành dòng vốn nhận vào theo lịch. Tên measure `YTD Total Raised` cũ chưa được đổi trong lần chỉnh hierarchy này.
+Việc thêm Period không đổi bản chất vốn theo cohort thành dòng vốn nhận vào theo lịch. Measure hiện được đặt tên `Cumulative Capital by Founding Cohort`; công thức là prefix sum theo founding-year members, không phải YTD theo ngày giao dịch.
+
+## Quy ước grain và diễn giải các query liên quan
+
+- **Fact grain:** một dòng cho một startup. DDL có `UNIQUE(startup_id)` ngoài khóa chính ghép. Trước khi thêm ràng buộc vào DW đã nạp, kiểm tra `GROUP BY startup_id HAVING COUNT(*) > 1`; không suy ra dữ liệu đã sạch chỉ từ cấu trúc DDL.
+- **Average/rate:** các measure nền có thể SUM làm tử số. Average hiện dùng SUM/Count theo giả định các metric đó đầy đủ trong nguồn hiện tại; nếu có NULL, cần đếm non-null. Không cộng average/rate ở các child để tạo số của parent.
+- **Q7:** Founder Key là hồ sơ theo tổ hợp thuộc tính, không định danh startup hay khẳng định một cá nhân. Query hiện lọc xung đột bình quân > 5 và lấy Top 100 theo average; đây là câu hỏi hồ sơ, không tương đương truy vấn từng startup.
+- **Q11:** so sánh nhóm theo cờ `premature_scaling` là mô tả. Hiển thị cỡ mẫu; không dùng từ “gây”, “tác hại” hoặc khẳng định khác biệt có ý nghĩa thống kê nếu chưa có kiểm định/thiết kế phù hợp.
+- **Q12:** `Total Raised Usd` theo Founding Year là lifetime raised gắn với cohort thành lập; prefix cộng các cohort trước đó, còn All trả tổng trong phạm vi lọc hiện tại. Không suy diễn là giải ngân trong năm, thanh khoản thị trường hoặc VC dry powder khi chưa có fact sự kiện vốn và ngày.
+- **Q13:** loại prior count rỗng/0 trước xếp hạng. `PrevMember` lấy member Founding Year ngay trước theo thứ tự Key; chỉ tương ứng năm lịch N-1 khi các year key liên tục và đúng thứ tự.
+- **Failed capital:** tổng `Total Raised Usd` dưới Failed là vốn đã huy động được ghi nhận ở các startup có kết cục Failed. Chỉ số này không đo khoản lỗ ròng của nhà đầu tư, phần tài sản thu hồi hay giá trị thanh lý; không gọi là vốn mất trắng.
 
 ## Triển khai và kiểm chứng
 
 1. Mở project SSAS, kiểm Data Source trỏ đúng DW và tài khoản SSAS có quyền đọc.
 2. Nếu DW vẫn chứa kết quả từ package Lookup_Time một năm, phải sửa/nạp lại nguồn theo quy trình phù hợp trước. Sửa file package không tự cập nhật dữ liệu DW đã nạp.
 3. Build/Deploy metadata; Process Full các Dimension/Cube bị ảnh hưởng trong môi trường thực hành.
-4. Chạy riêng từng câu trong `HierarchyChecks.mdx`; so Count/SUM trước và sau, kiểm Unknown và mẫu số tỷ trọng.
-5. Refresh Excel, kiểm lại Q8/Q9/Q14 và các bộ lọc.
+4. Chạy riêng từng câu trong `HierarchyChecks.mdx`; so Count/SUM trước và sau, kiểm Unknown và mẫu số tỷ trọng. Chạy lại Q7/Q12/Q13 để xác nhận calculated member, tên measure mới, prior-year và thứ tự year member.
+5. Refresh Excel, kiểm Q7–Q14 và cập nhật các truy vấn client còn tham chiếu tên measure cũ trước khi dùng lại.
 
 Named Calculations không ALTER bảng SQL và không tự chạy SSIS. Deploy/Process SSAS vẫn cần thiết để hierarchy có dữ liệu trên server.
 
 ## Kiểm tra có thể chạy không cần server
 
 - `python Source/SSAS_Startup_Cube/Tests/test_hierarchies.py`: kiểm binding, graph quan hệ, khóa ghép, CASE thực trong DSV, ranh giới/Unknown, các tổng từ 48.000 dòng CSV và định danh legacy.
-- `Tests/validate_metadata.ps1`: dùng Windows PowerShell 5.1 và thư viện Microsoft AnalysisServices AMO đã cài; đọc toàn bộ project vào một Server object **offline**, kiểm metadata và chạy AMO validation. Không gọi Connect/Update/Deploy/Process.
+- `Source/SSAS_Startup_Cube/Tests/validate_metadata.ps1`: dùng Windows PowerShell 5.1 và thư viện Microsoft AnalysisServices AMO đã cài; đọc toàn bộ project vào một Server object **offline**, kiểm metadata và chạy AMO validation. Không gọi Connect/Update/Deploy/Process.
 
 Các kiểm tra trên không thay thế lần deploy/process và chạy MDX trên SSAS thực. Không ghi các kết quả CSV thành kết quả server nếu chưa chạy.
 

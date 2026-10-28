@@ -61,7 +61,7 @@ Lược đồ được thiết kế dạng **Star Schema thuần túy** với tr
   │ PK  founder_key        │        │        │ PK  execution_key      │
   │     founder_prior_exits│        │        │     did_customer_valid.│
   │     prior_failures     │        │        │     premature_scaling  │
-  │     domain_exp_years   │        │        └────────────────────────┘
+  │     domain_experience_years   │        │        └────────────────────────┘
   │     technical_cofounder│        │
   │     age_of_founder     │        │ 1
   └────────────────────────┘ ┌──────┴──────────────────┐
@@ -116,7 +116,8 @@ Lược đồ được thiết kế dạng **Star Schema thuần túy** với tr
 
 > **"Mỗi dòng (row) duy nhất trong bảng Fact_Startup thể hiện toàn bộ các chỉ số đo lường tài chính, quy mô vận hành, các thang điểm chẩn đoán sức khỏe và cờ trạng thái kết quả của chính xác 1 Startup trong toàn bộ vòng đời hoạt động (từ khi thành lập cho đến khi đóng cửa hoặc thoái vốn)."**
 
-* **Tính tương thích:** Mức Granularity này đảm bảo giữ trọn vẹn thông tin cấp hạt mịn nhất của dữ liệu gốc `data_dictionary_startup.csv` [cite: 54], hỗ trợ thực hiện đầy đủ các phép gom nhóm (`SUM`, `AVG`, `COUNT`), các câu truy vấn đa chiều (Manual OLAP, MDX, Excel Pivot Table) và làm đầu vào cho mô hình Data Mining [cite: 13, 16, 28].
+* **Ràng buộc thực thi:** DDL đặt `UNIQUE(startup_id)` để bảo đảm một dòng trên mỗi startup. Với DW đã nạp dữ liệu, trước khi áp dụng constraint cần kiểm tra `GROUP BY startup_id HAVING COUNT(*) > 1`; khóa chính ghép chỉ không đủ để ngăn một startup_id xuất hiện cùng nhiều bộ FK.
+* **Tính tương thích và tổng hợp:** Grain giữ dữ liệu ở mức startup, nhưng không làm mọi phép tổng hợp đều có ý nghĩa nghiệp vụ. Rate/average phải tính lại ở parent từ tử số và mẫu số; nếu measure có NULL, mẫu số là số giá trị non-null. Không cộng rate/average ở các dòng con và không hiểu SUM của điểm số là điểm của startup điển hình.
 
 ---
 
@@ -260,25 +261,25 @@ Việc phân chia 30 thuộc tính gốc thành 6 Bảng Chiều bao quanh `Fact
 
 ### 2. Bảng Ma trận Tương thích (Query & Report Mapping Matrix)
 
-Bảng ma trận dưới đây chứng minh Lược đồ Hình sao đề xuất đáp ứng chính xác và 100% các câu hỏi truy vấn nghiệp vụ (Manual OLAP, MDX, Excel Pivot Table) và 6 Báo cáo Dashboard [cite: 16, 25, 26, 27, 29]:
+Bảng ma trận dưới đây đối chiếu các câu hỏi truy vấn nghiệp vụ (Manual OLAP, MDX, Excel Pivot Table) và báo cáo với các bảng/measure trong lược đồ. Đây là đối chiếu thiết kế, không thay thế kiểm thử query trên cube đã Deploy/Process.
 
 | STT Yêu cầu | Tên Yêu cầu / Câu hỏi Truy vấn / Báo cáo | Cột Fact / Measure sử dụng | Cột Dimension sử dụng | Ghi chú Kỹ thuật / Công thức |
 | :--- | :--- | :--- | :--- | :--- |
-| **Q1 / MDX 1** | Tổng vốn gọi và Burn Rate bình quân theo ngành | `Total Raised Usd`, `Avg Monthly Burn Rate` | `Dim_Industry.Industry` | `NON EMPTY`; dùng Calculated Member để lấy số bình quân. |
-| **Q2 / MDX 2** | Tỷ lệ sống sót 5 năm theo nguồn vốn | `Fact Startup Count`, `Survived 5y`, `Survival Rate 5Y %` | `Dim_Funding.Funding Path` | Calculated Member tỷ lệ sống sót. |
-| **Q3 / MDX 3** | Rủi ro dòng tiền của nhóm mở rộng quy mô sớm theo nguồn vốn | `Fact Startup Count`, `Avg Monthly Burn Rate`, `Avg Runway Months` | `Dim_Execution.Premature Scaling`, `Dim_Funding.Funding Path` | Named Set và Slice tại `premature_scaling = 1`. |
+| **Q1 / MDX 1** | Tổng vốn lifetime raised và Burn Rate bình quân theo phân cấp Sector → Industry | `Total Raised Usd`, `Avg Monthly Burn Rate` | `Dim_Industry.Industry Breakdown` (`Analysis Sector` → `Industry`) | `DrilldownLevel`; hiển thị tổng cấp Sector và chi tiết Industry. |
+| **Q2 / MDX 2** | Xếp hạng funding path theo tỷ lệ đạt mốc sống sót 5 năm (`survived_5y = 1`) | `Fact Startup Count`, `Survived 5y`, `Survival Rate 5Y %` | `Dim_Funding.Funding Path` | `Order(..., BDESC)` theo `Survival Rate 5Y %`; không đồng nhất phần bù với tỷ lệ thất bại. |
+| **Q3 / MDX 3** | So sánh burn rate và runway của nhóm `premature_scaling = 1` theo nguồn vốn | `Fact Startup Count`, `Avg Monthly Burn Rate`, `Avg Runway Months` | `Dim_Execution.Premature Scaling`, `Dim_Funding.Funding Path` | Slice tại `premature_scaling = 1`; không dùng named set ở sai grain. |
 | **Q4 / MDX 4** | Ma trận ngành nghề × nguồn vốn | `Total Raised Usd` | `Dim_Industry.Industry`, `Dim_Funding.Funding Path` | `Crossjoin`. |
 | **Q5 / MDX 5** | Top 3 ngành thu hút vốn lớn nhất | `Total Raised Usd` | `Dim_Industry.Industry` | `TopCount(..., 3, ...)`. |
-| **Q6 / MDX 6** | Thị phần vốn của từng ngành | `Total Raised Usd`, `Capital Share %` | `Dim_Industry.Industry` | Tuple cấp `[All]`, Calculated Member. |
-| **Q7 / MDX 7** | Startup có xung đột đồng sáng lập trên 5.0 | `Cofounder Conflict`, `Team Completeness` | `Dim_Founder.Founder Key` | `Filter`; giới hạn kết quả theo truy vấn chuẩn. |
-| **Q8 / MDX 8** | Top 3 ngành theo từng nhóm kết quả hoạt động | `Fact Startup Count`, `Total Raised Usd` | `Dim_Outcome.Outcome Group`, `Dim_Industry.Industry` | `Generate` + `TopCount`. |
-| **Q9 / MDX 9** | Tỷ trọng thất bại theo nguyên nhân | `Failed`, `Failure Reason Share %` | `Dim_Outcome.Failure Reason` | Tính tỷ trọng trong tổng số startup thất bại. |
+| **Q6 / MDX 6** | Tỷ trọng vốn của từng industry trong sector cha | `Total Raised Usd`, `Sector Total Capital`, `Share In Sector %` | `Dim_Industry.Industry Breakdown` (`Analysis Sector` → `Industry`) | `CurrentMember.Parent`, `Order(..., BDESC)`. |
+| **Q7 / MDX 7** | Top 100 hồ sơ Founder có xung đột bình quân > 5.0 | `Fact Startup Count`, `Avg Cofounder Conflict`, `Avg Team Completeness` | `Dim_Founder.Founder Key` (hồ sơ thuộc tính, không phải startup) | Filter theo average, sau đó TopCount; đổi rõ grain câu hỏi so với lọc từng startup. |
+| **Q8 / MDX 8** | Giữ tổng Failed và drilldown nhánh Survived | `Fact Startup Count`, `Total Raised Usd`, `Outcome Share of Parent %` | `Dim_Outcome.Outcome Breakdown` (`Outcome Status` → `Outcome Detail`) | `DrilldownMember`; mở Survived, giữ Failed ở cấp cha. |
+| **Q9 / MDX 9** | Xếp hạng nguyên nhân thất bại theo tỷ trọng trong nhóm Failed | `Fact Startup Count`, `Total Raised Usd`, `Outcome Share of Parent %` | `Dim_Outcome.Outcome Breakdown` → `Failed.Children` | `.Children`, `Order(..., BDESC)`; vốn là số đã huy động gắn với nhóm, không phải mức lỗ thực tế. |
 | **Q10 / MDX 10** | Phân tích vốn, Burn Rate và Runway của `tech_saas` theo nguồn vốn | `Total Raised Usd`, `Avg Monthly Burn Rate`, `Avg Runway Months` | `Dim_Industry.Industry`, `Dim_Funding.Funding Path` | Slice tại `tech_saas`. |
 | **Q11 / MDX 11** | So sánh PMF và Unit Economics theo Premature Scaling | `Fact Startup Count`, `Avg PMF Score`, `Avg Unit Economics Score` | `Dim_Execution.Premature Scaling` | So sánh hai nhóm 0/1. |
-| **Q12 / MDX 12** | Vốn gọi lũy kế YTD theo năm thành lập | `Total Raised Usd`, `YTD Total Raised` | `Dim_Time.Founding Year` | `YTD()` và `Sum()`. |
-| **Q13 / MDX 13** | Ba năm tăng trưởng cao nhất và ba năm suy giảm nhất | `Fact Startup Count`, `Prev Year Startups`, `YoY Growth %` | `Dim_Time.Founding Year` | `TopCount`, `BottomCount`, `Union`. |
-| **Q14 / MDX 14** | Khoan xuống vòng đời theo phân cấp thời gian | `Fact Startup Count`, `Total Raised Usd`, `Avg Years To Outcome` | `Dim_Time.Time Hierarchy` | `DrilldownLevel`. |
-| **Q15 / MDX 15** | Top 5 ngành đốt tiền cao trong vùng Runway dưới 19 tháng | `Fact Startup Count`, `Avg Monthly Burn Rate`, `Avg Runway Months`, `Total Raised Usd` | `Dim_Industry.Industry` | `Filter`, `Order(..., BDESC)`, `Head(..., 5)`. |
+| **Q12 / MDX 12** | Vốn huy động lifetime lũy kế theo cohort năm thành lập | `Total Raised Usd`, `Cumulative Capital by Founding Cohort` | `Dim_Time.Founding Year` | Prefix sum theo member năm; không phải YTD theo ngày giao dịch. |
+| **Q13 / MDX 13** | Top 3/Bottom 3 tăng trưởng số startup theo năm hợp lệ | `Fact Startup Count`, `Prev Year Startups`, `YoY Growth %` | `Dim_Time.Founding Year` | Lọc prior count rỗng/0 trước `TopCount`, `BottomCount`, `Union`; kiểm tra lịch năm liên tục. |
+| **Q14 / MDX 14** | Drilldown cohort thành lập xuống từng năm | `Fact Startup Count`, `Total Raised Usd`, `Avg Years To Outcome` | `Dim_Time.Founding Cohorts` (`Founding Period` → `Founding Year`) | `DrilldownLevel`; Time Hierarchy cũ giữ để tương thích. |
+| **Q15 / MDX 15** | Top 5 ngành có runway bình quân dưới ngưỡng phân tích `< 19`, xếp theo burn rate | `Fact Startup Count`, `Avg Monthly Burn Rate`, `Avg Runway Months`, `Total Raised Usd` | `Dim_Industry.Industry` | `Filter`, `Order(..., BDESC)`, `Head(..., 5)`. |
 | **Power BI Dash 1** | Executive Overview & Survival Rate | `survived_5y`, `total_raised_usd`, `years_to_outcome` | `Dim_Time`, `Dim_Industry`, `Dim_Outcome` | Biểu đồ Column, Donut, Treemap [cite: 26]. |
 | **Power BI Dash 2** | Financial Health & Burn Rate | `monthly_burn_rate`, `runway_months`, `total_raised_usd`, `unit_economics_score` | `Dim_Funding`, `Dim_Industry`, `Dim_Outcome` | Biểu đồ Scatter Plot, Matrix, Bar chart [cite: 26]. |
 | **Power BI Dash 3** | Execution Risk Diagnostics | `product_market_fit_score`, `cofounder_conflict`, `failed` | `Dim_Execution`, `Dim_Outcome`, `Dim_Founder` | Biểu đồ Matrix Heatmap, Pareto Chart [cite: 26]. |

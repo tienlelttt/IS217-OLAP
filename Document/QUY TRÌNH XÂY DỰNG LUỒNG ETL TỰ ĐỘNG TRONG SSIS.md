@@ -1,7 +1,7 @@
 # QUY TRÌNH XÂY DỰNG LUỒNG ETL TỰ ĐỘNG TRONG SSIS (SQL SERVER INTEGRATION SERVICES)
 ## DỰ ÁN: KHO DỮ LIỆU PHÂN TÍCH KHẢ NĂNG SỐNG SÓT CỦA STARTUP (STARTUP SURVIVAL DW)
 
-Cẩm nang toàn tập quy trình xây dựng, cấu hình và thực thi luồng ETL tự động hóa 100% trong **SSIS (Visual Studio)**. Hướng dẫn được đúc kết trực tiếp từ quá trình triển khai thực tế trên bộ dữ liệu `startup_survival_cleaned.csv` (48,000 dòng) và CSDL kho dữ liệu `StartupSurvival_DW`.
+Hướng dẫn cấu hình và chạy package ETL trong **SSIS (Visual Studio)**. Sau khi đã tạo database/schema, cài công cụ, cấu hình connection và hoàn tất package, các bước nạp dữ liệu có thể chạy theo Control Flow; đây là full reload, không phải triển khai hạ tầng hay ETL gia tăng tự động 100%. Hướng dẫn được đúc kết trực tiếp từ quá trình triển khai thực tế trên bộ dữ liệu `startup_survival_cleaned.csv` (48,000 dòng) và CSDL kho dữ liệu `StartupSurvival_DW`.
 
 ---
 
@@ -119,7 +119,7 @@ Trong cửa sổ **Connection Managers** ở góc dưới giao diện Visual Stu
 
 ---
 
-### BƯỚC 3: GIAI ĐOẠN 1 — TỰ ĐỘNG DỌN DẸP DỮ LIỆU CŨ (`Execute SQL Task`)
+### BƯỚC 3: GIAI ĐOẠN 1 — DỌN DỮ LIỆU CŨ CHO LẦN NẠP LẠI (`Execute SQL Task`)
 
 1. Từ **SSIS Toolbox**, kéo công cụ **Execute SQL Task** vào màn hình Control Flow. Đổi tên thành **`SQL_Reset_DW_Data`**.
 2. Nhấp đúp chuột vào task để cấu hình:
@@ -127,12 +127,11 @@ Trong cửa sổ **Connection Managers** ở góc dưới giao diện Visual Stu
    * **SQLStatement:** Dán toàn bộ nội dung kịch bản tối ưu từ file `Database/Reset_DW_Data.sql`:
      ```sql
      USE StartupSurvival_DW;
-     GO
 
      BEGIN TRY
          BEGIN TRANSACTION;
 
-         -- 1. Xóa toàn bộ Fact cực nhanh bằng TRUNCATE (không làm phình dung lượng log)
+         -- 1. Xóa Fact trước; TRUNCATE vẫn được ghi log và có thể rollback trong transaction này
          TRUNCATE TABLE dbo.Fact_Startup;
 
          -- 2. Xóa các Dim, bảo toàn bản ghi mặc định SK = -1 (Unknown Members)
@@ -161,7 +160,7 @@ Trong cửa sổ **Connection Managers** ở góc dưới giao diện Visual Stu
      END CATCH;
      ```
 3. Nhấn **OK**.
-   * *(Mẹo nhỏ: Do Connection Manager đã trỏ sẵn vào CSDL `StartupSurvival_DW`, nên nếu trong cửa sổ SQL Statement của SSIS có hiện cảnh báo ở từ khóa `GO`, bạn chỉ cần bỏ 2 dòng đầu `USE StartupSurvival_DW;` và `GO` đi là hoàn toàn trơn tru).*
+   * `Database/Reset_DW_Data.sql` được giữ là một batch không có `GO`, nên có thể dùng trong Execute SQL Task. Nếu Initial Catalog của Connection Manager đã là `StartupSurvival_DW`, có thể bỏ dòng `USE` và để database trên connection làm ngữ cảnh thực thi.
 
 ---
 
@@ -247,7 +246,7 @@ Trong cửa sổ **Connection Managers** ở góc dưới giao diện Visual Stu
 * Nhấp đúp chuột vào **`DF_Dim_Founder`**.
 * **Flat File Source:** 
   * Tab **Columns**: Select 5 cột: `founder_prior_exits`, `prior_failures`, `domain_experience_years`, `technical_cofounder`, `age_of_founder`.
-  * *(Tùy chọn an toàn chống lỗi phân cách thập phân)*: Tại tab **Error Output**, ở dòng `domain_experience_years`, có thể đặt cột *Error* và *Truncation* thành **`Ignore failure`**.
+  * Để lỗi chuyển kiểu dừng component; không dùng `Ignore failure` cho trường tham gia khóa. Xác nhận `domain_experience_years` có kiểu `DT_NUMERIC(5,2)` và không có giá trị ngoài precision/scale trước khi nạp.
 * **Sort Transformation:**
   * Nối từ Source sang Sort.
   * Tick chọn cả **5 cột** ở trên.
@@ -322,6 +321,9 @@ Trong cửa sổ **Connection Managers** ở góc dưới giao diện Visual Stu
 [Derived Column: DC_Calc_OutcomeYear]
        │
        ▼
+[Data Conversion: measures dạng chuỗi sang kiểu số]
+       │
+       ▼
 [Lookup Time] ────────────────► Output: Lookup Match Output
        │ 
        ▼
@@ -362,10 +364,11 @@ Khi bạn kéo mũi tên màu xanh từ một khối Lookup thả vào khối ti
 2. Nhấp đúp chuột vào khối để cấu hình:
    * **Flat file connection manager:** Chọn `Source_Startup_CSV`.
    * **Tab Columns:** Giữ nguyên tích chọn toàn bộ các cột nguồn.
-   * *(Tùy chọn an toàn)*: Chuyển sang tab **Error Output**, ở dòng `domain_experience_years`, có thể đổi sang **`Ignore failure`** cho cả cột *Error* và *Truncation*.
+   * Giữ xử lý lỗi mặc định `Fail Component` cho trường khóa. Không bỏ qua lỗi chuyển kiểu vì khóa Founder không khớp sẽ làm dòng Fact không tra được dimension.
 3. Nhấn **OK**.
 4. Thêm khối **Derived Column**, đặt tên **`DC_Calc_OutcomeYear`**, tạo cột mới **`outcome_year`** kiểu `DT_I4` với biểu thức **`(DT_I4)(founding_year + years_to_outcome)`**, giống luồng `DF_Dim_Time`.
-5. Nối **`Flat File Source → DC_Calc_OutcomeYear → Lookup_Time`**. Giữ `years_to_outcome` kiểu `DT_I4` theo quy ước thống nhất của đồ án.
+5. Thêm **Data Conversion** cho các cột measure có metadata nguồn là `DT_STR` (đặt component sau Derived Column và trước các Lookup/OLE DB Destination). Chuyển `total_raised_usd`, `monthly_burn_rate`, `runway_months`, `years_to_outcome`, `product_market_fit_score`, `unit_economics_score`, `marketing_effectiveness`, `cofounder_conflict`, `team_completeness` sang `DT_R8`; chuyển `n_cofounders`, `pivots`, `failed`, `survived_5y` sang `DT_I4`. Đặt alias riêng (ví dụ hậu tố `_num`) và map các output này vào cột Fact tương ứng. Giữ `years_to_outcome` gốc kiểu `DT_I4` để tính `outcome_year`; dùng output `DT_R8` cho cột Fact SQL `FLOAT`.
+6. Nối **`Flat File Source → DC_Calc_OutcomeYear → Data Conversion → Lookup_Time`**. Cột `domain_experience_years` dùng cùng kiểu/precision `DT_NUMERIC(5,2)` ở nguồn lookup và Dim_Founder. Kiểm tra mapping sau khi thêm conversion; không mặc định metadata cũ tự cập nhật.
 
 ---
 
@@ -376,7 +379,7 @@ Nhấp đúp chuột vào khối **`Lookup_Time`**:
 * **Tab General:**
   * Mục *Cache mode*: Giữ mặc định **Full cache**.
   * Mục *Connection type*: Giữ mặc định **OLE DB connection manager**.
-  * Mục *Specify how to handle rows with no matching entries* (sổ xuống ở góc dưới): **Chọn `Redirect rows to No Match Output`** (hoặc `Ignore failure`).
+  * Mục *Specify how to handle rows with no matching entries*: chọn **`Fail Component`** cho lần nạp chuẩn để không âm thầm bỏ dòng. Chỉ chọn Redirect khi No Match Output đã nối đến nơi lưu lỗi/đối soát và có tiêu chí xử lý rõ ràng.
 * **Tab Connection:**
   * **OLE DB connection manager:** Chọn `StartupSurvival_DW`.
   * **Use a table or a view:** Chọn bảng **`[dbo].[Dim_Time]`**.
@@ -386,7 +389,7 @@ Nhấp đúp chuột vào khối **`Lookup_Time`**:
   * Ở bảng bên phải (*Available Lookup Columns*), **tick chọn ô `time_key`**.
   * *(Hàng vừa tích ở bảng bên dưới sẽ tự động hiển thị Lookup Column: `time_key`, Output Alias: `time_key`)*.
 * **Kiểm tra tính duy nhất:** bật `TreatDuplicateKeysAsError=True` trong Advanced Editor. Nhiều dòng Dim có cùng `founding_year` là hợp lệ; cặp `(founding_year, outcome_year)` phải duy nhất để Lookup trả đúng `time_key`.
-* **Kiểm tra No Match:** cấu hình hiện có chuyển dòng không khớp sang No Match Output. Nếu dùng cấu hình này, phải kiểm tra số dòng nhánh đó và nối tới nơi ghi lỗi/xử lý thích hợp; chưa thể coi có dòng Unknown `-1` là package tự động xử lý được mọi trường hợp không khớp.
+* **Kiểm tra No Match:** mặc định dùng `Fail Component` để dừng khi khóa không khớp. Nếu chuyển sang `Redirect rows to No Match Output`, phải nối nhánh đó vào nơi lưu lỗi, ghi số dòng, sửa nguyên nhân và chạy lại; Lookup không tự gán khóa Unknown `-1`. Chỉ hoàn tất khi số dòng lỗi đã được đối soát.
 * Nhấn **OK**.
 
 ---
@@ -396,7 +399,7 @@ Nhấp đúp chuột vào khối **`Lookup_Time`**:
 Nhấp đúp chuột vào khối **`Lookup_Industry`**:
 
 * **Tab General:**
-  * *Specify how to handle rows with no matching entries*: Chọn **`Redirect rows to No Match Output`**.
+  * *Specify how to handle rows with no matching entries*: chọn **`Fail Component`** cho lần nạp chuẩn. Nếu chủ động Redirect, phải lưu và đối soát toàn bộ dòng No Match.
 * **Tab Connection:**
   * **OLE DB connection manager:** Chọn `StartupSurvival_DW`.
   * **Use a table or a view:** Chọn bảng **`[dbo].[Dim_Industry]`**.
@@ -412,7 +415,7 @@ Nhấp đúp chuột vào khối **`Lookup_Industry`**:
 Nhấp đúp chuột vào khối **`Lookup_Funding`**:
 
 * **Tab General:**
-  * *Specify how to handle rows with no matching entries*: Chọn **`Redirect rows to No Match Output`**.
+  * *Specify how to handle rows with no matching entries*: chọn **`Fail Component`** cho lần nạp chuẩn. Nếu chủ động Redirect, phải lưu và đối soát toàn bộ dòng No Match.
 * **Tab Connection:**
   * **OLE DB connection manager:** Chọn `StartupSurvival_DW`.
   * **Use a table or a view:** Chọn bảng **`[dbo].[Dim_Funding]`**.
@@ -428,7 +431,7 @@ Nhấp đúp chuột vào khối **`Lookup_Funding`**:
 Nhấp đúp chuột vào khối **`Lookup_Founder`**:
 
 * **Tab General:**
-  * *Specify how to handle rows with no matching entries*: Chọn **`Redirect rows to No Match Output`**.
+  * *Specify how to handle rows with no matching entries*: chọn **`Fail Component`** cho lần nạp chuẩn. Nếu chủ động Redirect, phải lưu và đối soát toàn bộ dòng No Match.
 * **Tab Connection:**
   * **OLE DB connection manager:** Chọn `StartupSurvival_DW`.
   * **Use a table or a view:** Chọn bảng **`[dbo].[Dim_Founder]`**.
@@ -449,7 +452,7 @@ Nhấp đúp chuột vào khối **`Lookup_Founder`**:
 Nhấp đúp chuột vào khối **`Lookup_Execution`**:
 
 * **Tab General:**
-  * *Specify how to handle rows with no matching entries*: Chọn **`Redirect rows to No Match Output`**.
+  * *Specify how to handle rows with no matching entries*: chọn **`Fail Component`** cho lần nạp chuẩn. Nếu chủ động Redirect, phải lưu và đối soát toàn bộ dòng No Match.
 * **Tab Connection:**
   * **OLE DB connection manager:** Chọn `StartupSurvival_DW`.
   * **Use a table or a view:** Chọn bảng **`[dbo].[Dim_Execution]`**.
@@ -467,7 +470,7 @@ Nhấp đúp chuột vào khối **`Lookup_Execution`**:
 Nhấp đúp chuột vào khối **`Lookup_Outcome`**:
 
 * **Tab General:**
-  * *Specify how to handle rows with no matching entries*: Chọn **`Redirect rows to No Match Output`**.
+  * *Specify how to handle rows with no matching entries*: chọn **`Fail Component`** cho lần nạp chuẩn. Nếu chủ động Redirect, phải lưu và đối soát toàn bộ dòng No Match.
 * **Tab Connection:**
   * **OLE DB connection manager:** Chọn `StartupSurvival_DW`.
   * **Use a table or a view:** Chọn bảng **`[dbo].[Dim_Outcome]`**.
@@ -492,7 +495,7 @@ Nhấp đúp chuột vào khối **`Lookup_Outcome`**:
    * **Connection Manager:** Chọn `StartupSurvival_DW`.
    * **Data access mode:** Chọn **`Table or view - fast load`** *(để tối ưu hóa tốc độ ghi dữ liệu)*.
    * **Name of the table or the view:** Chọn **`[dbo].[Fact_Startup]`**.
-   * Chuyển sang **Tab Mappings**: SSIS sẽ tự động nối các đường ánh xạ cho **toàn bộ 20 cột** trùng tên:
+   * Chuyển sang **Tab Mappings**: Sau khi cấu hình Data Conversion, map rõ ràng từng output số đã convert vào cột đích tương ứng; không mặc định SSIS tự chuyển kiểu chỉ dựa trên tên cột:
      * **Khóa thoái hóa (1):** `startup_id` ➔ `startup_id`.
      * **6 Khóa ngoại:** `time_key`, `industry_key`, `funding_key`, `founder_key`, `execution_key`, `outcome_key`.
      * **11 Độ đo định lượng:** `total_raised_usd`, `monthly_burn_rate`, `runway_months`, `n_cofounders`, `pivots`, `years_to_outcome`, `product_market_fit_score`, `unit_economics_score`, `marketing_effectiveness`, `cofounder_conflict`, `team_completeness`.
@@ -507,7 +510,7 @@ Nhấp đúp chuột vào khối **`Lookup_Outcome`**:
 | STT | Tên Lỗi / Thông báo Lỗi | Nguyên nhân Kỹ thuật | Giải pháp Xử lý Triệt để |
 | :---: | :--- | :--- | :--- |
 | **1** | **Decimal Point Mismatch in Flat File**<br>*(Data conversion failed on row 2, status value 2: potential loss of data)* | Cài đặt `Locale` của Flat File Connection Manager là tiếng Việt (1066/4096), quy ước dấu thập phân là dấu phẩy `,`. Khi gặp số có dấu chấm như `5.3`, SSIS coi dấu chấm là ngăn cách hàng nghìn và báo lỗi tràn dữ liệu. | 1. Mở Connection Manager ➔ Tab **General** ➔ Đổi **Locale** sang **`English (United States)`** (LocaleID = 1033).<br>2. Cột `domain_experience_years` trong Flat File Source đặt **`errorRowDisposition` = `IgnoreFailure`** và **`truncationRowDisposition` = `IgnoreFailure`**. |
-| **2** | **Floating Point Data Type in Lookup Key**<br>*(Cannot map lookup column because column is set to floating point)* | Khối SSIS Lookup tạo Hash Table trong RAM để so sánh bằng (`=`), do đó **cấm tuyệt đối** dùng cột kiểu số thực phẩy động (`FLOAT`/`DT_R8`) làm điều kiện tra cứu vì luôn có sai số vi phân nhị phân. | 1. **SQL Server:** Đổi cột `domain_experience_years` trong bảng `Dim_Founder` sang **`DECIMAL(5,2)`**.<br>2. **SSIS:** Đổi DataType của cột này sang **`numeric [DT_NUMERIC]`** (Precision=5, Scale=2) để bảo toàn nguyên vẹn số thập phân mà vẫn Lookup thành công 100%. |
+| **2** | **Floating Point Data Type in Lookup Key**<br>*(Cannot map lookup column because column is set to floating point)* | Khối SSIS Lookup tạo Hash Table trong RAM để so sánh bằng (`=`), do đó **cấm tuyệt đối** dùng cột kiểu số thực phẩy động (`FLOAT`/`DT_R8`) làm điều kiện tra cứu vì luôn có sai số vi phân nhị phân. | 1. **SQL Server:** Đổi cột `domain_experience_years` trong bảng `Dim_Founder` sang **`DECIMAL(5,2)`**.<br>2. **SSIS:** Đổi DataType của cột này sang **`numeric [DT_NUMERIC]`** (Precision=5, Scale=2) ở cả nguồn và cột lookup. Kiểm tra lỗi/no-match và đối chiếu số dòng; kiểu dữ liệu phù hợp không tự bảo đảm Lookup thành công nếu giá trị khác nhau. |
 | **3** | **Code Page Mismatch**<br>*(The column 'startup_id' cannot be processed because more than one code page are specified)* | Xung đột mã trang giữa chuỗi Ansi nguồn (`1252` hoặc `65001`) và mã trang hệ thống mặc định (`1258` hoặc `1252`) tại khối OLE DB Destination. | Chọn khối `OLE DB Destination` ➔ Cửa sổ **Properties (F4)** ➔ Đổi **`AlwaysUseDefaultCodePage` = `True`** và đặt **`DefaultCodePage` = `1252`** (hoặc `65001` khớp với nguồn). |
 | **4** | **External Columns Out of Synchronization**<br>*(The external columns for OLE DB Destination are out of synchronization)* | Bảng trong Database SQL Server đã bị `ALTER TABLE` đổi kiểu dữ liệu, nhưng component trong SSIS vẫn giữ cache metadata cũ. | Mở khối `OLE DB Destination` (hoặc Lookup) ➔ Bấm sang tab **Mappings** ➔ Bấm **OK** để SSIS tự động refresh lại metadata mới. |
 | **5** | **Nhân bản dữ liệu rác vào Bảng Dim**<br>*(Data Duplication)* | File CSV gốc chứa nhiều dòng lặp lại thuộc tính của Bảng Dim nhưng không được lọc lấy phần tử duy nhất trước khi nạp. | Bắt buộc chèn khối **`Sort Transformation`** trước OLE DB Destination của từng Bảng Dim và **tick chọn ô "Remove rows with duplicate sort values"**. |
@@ -564,7 +567,7 @@ SELECT 'Dim_Time', COUNT(*) - 1 FROM dbo.Dim_Time;
 
 ---
 
-## 🎬 V. CHECKLIST 5 NGUYÊN TẮC VÀNG ĐẢM BẢO QUAY VIDEO CHẠY SSIS THÀNH CÔNG 100%
+## 🎬 V. CHECKLIST KIỂM TRA PACKAGE SSIS TRƯỚC KHI GHI NHẬN KẾT QUẢ
 
 Để buổi ghi hình demo đồ án diễn ra trơn tru, không gặp bất kỳ lỗi đỏ bất ngờ nào:
 
