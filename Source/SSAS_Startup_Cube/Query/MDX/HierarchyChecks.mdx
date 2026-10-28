@@ -1,0 +1,73 @@
+/*
+Run each SELECT separately after deploying/processing the updated SSAS model.
+These statements are read-only and have not been executed on the user's server.
+Reference counts come from the CSV, not from a new live SSAS query.
+*/
+
+-- 1. Baseline: adding hierarchies must not change the fact grain or totals.
+SELECT {
+ [Measures].[Fact Startup Count],
+ [Measures].[Failed],
+ [Measures].[Survived 5y],
+ [Measures].[Total Raised Usd]
+} ON COLUMNS
+FROM [Startup Cube];
+
+-- 2. Outcome: inspect All, groups, composite-key details and parent shares.
+-- Count: failed=31587, acquired=1971, ipo=10, still_operating=14432 in source.
+-- All share is empty; no_market_need / all failed is about 39.18%.
+SELECT {
+ [Measures].[Fact Startup Count],
+ [Measures].[Total Raised Usd],
+ [Measures].[Outcome Share of Parent %]
+} ON COLUMNS,
+NON EMPTY [Dim_Outcome].[Outcome Breakdown].AllMembers ON ROWS
+FROM [Startup Cube];
+
+-- 3. Sector -> industry: all eleven real industries must appear once.
+SELECT {
+ [Measures].[Fact Startup Count],
+ [Measures].[Total Raised Usd]
+} ON COLUMNS,
+NON EMPTY DrilldownLevel(
+ [Dim_Industry].[Industry Breakdown].[Analysis Sector].Members
+) ON ROWS
+FROM [Startup Cube];
+
+-- 4. Period -> year: expected period counts 16965 / 17351 / 13684 in source.
+SELECT {
+ [Measures].[Fact Startup Count],
+ [Measures].[Total Raised Usd]
+} ON COLUMNS,
+NON EMPTY DrilldownLevel(
+ [Dim_Time].[Founding Cohorts].[Founding Period].Members
+) ON ROWS
+FROM [Startup Cube];
+
+-- 5. Parent shares under an independent slicer must use the same filtered context.
+SELECT {
+ [Measures].[Fact Startup Count],
+ [Measures].[Outcome Share of Parent %]
+} ON COLUMNS,
+NON EMPTY [Dim_Outcome].[Outcome Breakdown].AllMembers ON ROWS
+FROM [Startup Cube]
+WHERE ([Dim_Execution].[Premature Scaling].&[1]);
+
+-- 6. Event years remain independent attributes for cohort x outcome analysis.
+-- Trust this only after verifying that ETL joined the complete time pair.
+SELECT {
+ [Measures].[Fact Startup Count],
+ [Measures].[Avg Years To Outcome]
+} ON COLUMNS,
+NON EMPTY Crossjoin(
+ [Dim_Time].[Founding Year].[Founding Year].Members,
+ [Dim_Time].[Outcome Year].[Outcome Year].Members
+) ON ROWS
+FROM [Startup Cube];
+
+-- 7. Compatibility: legacy hierarchy is hidden in the cube but still queryable.
+SELECT {[Measures].[Fact Startup Count]} ON COLUMNS,
+NON EMPTY DrilldownLevel(
+ [Dim_Time].[Time Hierarchy].[Founding Year].Members
+) ON ROWS
+FROM [Startup Cube];

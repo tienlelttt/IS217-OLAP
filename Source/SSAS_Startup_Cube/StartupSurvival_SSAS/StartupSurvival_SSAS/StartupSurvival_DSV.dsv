@@ -321,6 +321,24 @@
                       </xs:restriction>
                     </xs:simpleType>
                   </xs:element>
+                  <xs:element name="sector_code" msdata:ReadOnly="true" msprop:DbColumnName="sector_code" msprop:IsLogical="True" msprop:ComputedColumnExpression="CASE
+ WHEN industry_key = -1 OR industry IS NULL OR industry IN ('Unknown','Unknown Industry') THEN 0
+ WHEN industry IN ('tech_saas','fintech','healthtech','biotech','consumer_app') THEN 10
+ WHEN industry IN ('ecommerce','marketplace') THEN 20
+ WHEN industry IN ('hardware','food_bev','agriculture','services') THEN 30
+ ELSE 99 END" type="xs:int" />
+                  <xs:element name="sector_name" msdata:ReadOnly="true" msprop:DbColumnName="sector_name" msprop:IsLogical="True" msprop:ComputedColumnExpression="CAST(CASE
+ WHEN industry_key = -1 OR industry IS NULL OR industry IN ('Unknown','Unknown Industry') THEN 'Unknown'
+ WHEN industry IN ('tech_saas','fintech','healthtech','biotech','consumer_app') THEN 'Technology &amp; Life Sciences'
+ WHEN industry IN ('ecommerce','marketplace') THEN 'Commerce &amp; Platforms'
+ WHEN industry IN ('hardware','food_bev','agriculture','services') THEN 'Physical Industries &amp; Services'
+ ELSE 'Unmapped' END AS NVARCHAR(64))">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="64" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
                 </xs:sequence>
               </xs:complexType>
             </xs:element>
@@ -369,6 +387,24 @@
                     <xs:simpleType>
                       <xs:restriction base="xs:string">
                         <xs:maxLength value="11" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="founding_period_code" msdata:ReadOnly="true" msprop:DbColumnName="founding_period_code" msprop:IsLogical="True" msprop:ComputedColumnExpression="CASE
+ WHEN time_key = -1 OR founding_year IS NULL OR founding_year &lt;= 0 THEN 0
+ WHEN founding_year BETWEEN 2008 AND 2012 THEN 2008
+ WHEN founding_year BETWEEN 2013 AND 2017 THEN 2013
+ WHEN founding_year BETWEEN 2018 AND 2021 THEN 2018
+ ELSE 9999 END" type="xs:int" />
+                  <xs:element name="founding_period_name" msdata:ReadOnly="true" msprop:DbColumnName="founding_period_name" msprop:IsLogical="True" msprop:ComputedColumnExpression="CAST(CASE
+ WHEN time_key = -1 OR founding_year IS NULL OR founding_year &lt;= 0 THEN 'Unknown'
+ WHEN founding_year BETWEEN 2008 AND 2012 THEN '2008-2012'
+ WHEN founding_year BETWEEN 2013 AND 2017 THEN '2013-2017'
+ WHEN founding_year BETWEEN 2018 AND 2021 THEN '2018-2021'
+ ELSE 'Outside study range' END AS NVARCHAR(64))">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="64" />
                       </xs:restriction>
                     </xs:simpleType>
                   </xs:element>

@@ -99,9 +99,57 @@
           <ColumnID>industry</ColumnID>
         </Source>
       </NameColumn>
+      <AttributeRelationships>
+        <AttributeRelationship>
+          <AttributeID>Analysis Sector</AttributeID>
+          <Name>Analysis Sector</Name>
+          <RelationshipType>Flexible</RelationshipType>
+        </AttributeRelationship>
+      </AttributeRelationships>
       <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
       <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
+
+    <Attribute>
+      <ID>Analysis Sector</ID>
+      <Name>Analysis Sector</Name>
+      <KeyColumns>
+        <KeyColumn>
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding">
+            <TableID>dbo_Dim_Industry</TableID>
+            <ColumnID>sector_code</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <NameColumn>
+        <DataType>WChar</DataType>
+        <DataSize>64</DataSize>
+        <Source xsi:type="ColumnBinding">
+          <TableID>dbo_Dim_Industry</TableID>
+          <ColumnID>sector_name</ColumnID>
+        </Source>
+      </NameColumn>
+      <OrderBy>Key</OrderBy>
+    </Attribute>
   </Attributes>
+  <Hierarchies>
+    <Hierarchy>
+      <ID>Industry Breakdown</ID>
+      <Name>Industry Breakdown</Name>
+      <Levels>
+        <Level>
+          <ID>Analysis Sector</ID>
+          <Name>Analysis Sector</Name>
+          <SourceAttributeID>Analysis Sector</SourceAttributeID>
+        </Level>
+        <Level>
+          <ID>Industry</ID>
+          <Name>Industry</Name>
+          <SourceAttributeID>Industry Key</SourceAttributeID>
+        </Level>
+      </Levels>
+    </Hierarchy>
+  </Hierarchies>
   <ddl300:ProcessingState>Unprocessed</ddl300:ProcessingState>
 </Dimension>

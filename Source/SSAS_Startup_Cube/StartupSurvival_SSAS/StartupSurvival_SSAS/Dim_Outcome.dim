@@ -104,9 +104,11 @@
           <AttributeID>Failure Reason</AttributeID>
           <Name>Failure Reason</Name>
         </AttributeRelationship>
-        <AttributeRelationship dwd:design-time-name="0248d0ec-0b84-4258-b277-9cfac9666f94">
-          <AttributeID>Outcome 1</AttributeID>
-          <Name>Outcome Group</Name>
+
+        <AttributeRelationship>
+          <AttributeID>Outcome Detail</AttributeID>
+          <Name>Outcome Detail</Name>
+          <RelationshipType>Flexible</RelationshipType>
         </AttributeRelationship>
       </AttributeRelationships>
       <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
@@ -145,6 +147,63 @@
       <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
       <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
+
+    <Attribute>
+      <ID>Outcome Detail</ID>
+      <Name>Outcome Detail</Name>
+      <KeyColumns>
+        <KeyColumn>
+          <DataType>WChar</DataType>
+          <DataSize>50</DataSize>
+          <Source xsi:type="ColumnBinding">
+            <TableID>dbo_Dim_Outcome</TableID>
+            <ColumnID>outcome</ColumnID>
+          </Source>
+        </KeyColumn>
+        <KeyColumn>
+          <DataType>WChar</DataType>
+          <DataSize>100</DataSize>
+          <Source xsi:type="ColumnBinding">
+            <TableID>dbo_Dim_Outcome</TableID>
+            <ColumnID>failure_reason</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <NameColumn>
+        <DataType>WChar</DataType>
+        <DataSize>100</DataSize>
+        <Source xsi:type="ColumnBinding">
+          <TableID>dbo_Dim_Outcome</TableID>
+          <ColumnID>failure_reason</ColumnID>
+        </Source>
+      </NameColumn>
+      <AttributeRelationships>
+        <AttributeRelationship>
+          <AttributeID>Outcome 1</AttributeID>
+          <Name>Outcome 1</Name>
+          <RelationshipType>Flexible</RelationshipType>
+        </AttributeRelationship>
+      </AttributeRelationships>
+      <OrderBy>Key</OrderBy>
+    </Attribute>
   </Attributes>
+  <Hierarchies>
+    <Hierarchy>
+      <ID>Outcome Breakdown</ID>
+      <Name>Outcome Breakdown</Name>
+      <Levels>
+        <Level>
+          <ID>Outcome Group</ID>
+          <Name>Outcome Group</Name>
+          <SourceAttributeID>Outcome 1</SourceAttributeID>
+        </Level>
+        <Level>
+          <ID>Outcome Detail</ID>
+          <Name>Outcome Detail</Name>
+          <SourceAttributeID>Outcome Detail</SourceAttributeID>
+        </Level>
+      </Levels>
+    </Hierarchy>
+  </Hierarchies>
   <ddl300:ProcessingState>Unprocessed</ddl300:ProcessingState>
 </Dimension>

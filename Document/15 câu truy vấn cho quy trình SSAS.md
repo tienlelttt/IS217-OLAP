@@ -882,8 +882,8 @@ FROM [Startup Cube]
 
 * **Mục tiêu:** Phân tích chi tiết vòng đời hoạt động của các thế hệ startup bằng cách thực hiện thao tác **Drill-down (Khoan xuống)** từ năm thành lập (`Founding Year`) xuống chi tiết từng năm thoái vốn/giải thể (`Outcome Year`) để theo dõi tốc độ thoái vốn và dòng vốn giải ngân tích lũy.
 * **Thao tác kéo thả chi tiết:**  
-  * **Vùng Rows:** Mở `Dim_Time` ➔ Kéo cây phân cấp **`Time Hierarchy`** thả vào vùng Rows (mặc định hiển thị danh sách các năm thành lập `Founding Year`).
-  * **Thực hiện thao tác Drill-down:** Nhấp chuột vào biểu tượng dấu cộng **`+`** (Expand) trước các năm thành lập (ví dụ năm 2012, 2013, 2014) để mở rộng các năm kết quả (`Outcome Year`) tương ứng bên dưới.
+  * **Phân tích chéo hai mốc:** Kéo attribute **Founding Year** vào Rows và **Outcome Year** vào Columns (hoặc lồng hai attribute trong Rows).
+  * **Phân cấp tự nhiên mới:** Nếu cần drill-down Period → Year, dùng **Founding Cohorts**. Phân tích Founding Year × Outcome Year là phân tích chéo hai mốc; Time Hierarchy cũ chỉ giữ ẩn để MDX/Excel cũ tiếp tục truy vấn.
   * **Vùng Values:** 
     * Kéo độ đo đếm `Fact Startup Count` (Số lượng startup).
     * Kéo độ đo tổng vốn `Total Raised Usd` (Tổng vốn đầu tư đã huy động).
@@ -893,8 +893,8 @@ FROM [Startup Cube]
 #### 3.10.14.2. Sử dụng Pivot Excel
 
 * **Cấu hình PivotTable Fields:**  
-  * **Rows:** Kéo `Dim_Time` ➔ cây phân cấp **`Time Hierarchy`** vào vùng Rows.
-  * **Thao tác tương tác:** Nhấp đúp chuột vào một năm thành lập bất kỳ (hoặc nhấp chuột phải ➔ chọn **Expand/Collapse** ➔ **Expand to Next Level**) để bung chi tiết các `Outcome Year`.
+  * **Rows/Columns:** Chọn hai attribute **Founding Year** và **Outcome Year** cho phân tích chéo. Workbook cũ vẫn có thể truy vấn hierarchy legacy đã ẩn.
+  * **Thao tác tương tác:** Dùng bộ lọc của hai attribute. Để drill-down tự nhiên theo giai đoạn thành lập, chọn **Founding Cohorts**, mở Founding Period xuống Founding Year.
   * **Values:** Kéo `Fact Startup Count`, `Total Raised Usd`, và `[Avg Years To Outcome]`.
 * **Trực quan hóa (PivotChart):** Chèn biểu đồ **Sunburst Chart** hoặc **Stacked Bar Chart** để minh họa trực quan sự phân rã của từng thế hệ startup theo các năm kết thúc hoạt động.
 

@@ -1,4 +1,4 @@
-<Cube xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="64d19bdb-dc80-4287-a2fa-9b613a60504a" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+﻿<Cube xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="64d19bdb-dc80-4287-a2fa-9b613a60504a" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
   <ID>Startup Cube</ID>
   <Name>Startup Cube</Name>
   <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
@@ -263,7 +263,15 @@
         <Attribute dwd:design-time-name="b7074875-7790-4778-bd84-1edf5d5401a3">
           <AttributeID>Industry Key</AttributeID>
         </Attribute>
+        <Attribute>
+          <AttributeID>Analysis Sector</AttributeID>
+        </Attribute>
       </Attributes>
+      <Hierarchies>
+        <Hierarchy>
+          <HierarchyID>Industry Breakdown</HierarchyID>
+        </Hierarchy>
+      </Hierarchies>
     </Dimension>
     <Dimension dwd:design-time-name="0ce4331a-f8fc-40bd-8d70-df9da8489973">
       <ID>Dim_Execution</ID>
@@ -295,7 +303,15 @@
         <Attribute dwd:design-time-name="c4b5a400-ebb4-49bd-8964-713b0c05e713">
           <AttributeID>Outcome 1</AttributeID>
         </Attribute>
+        <Attribute>
+          <AttributeID>Outcome Detail</AttributeID>
+        </Attribute>
       </Attributes>
+      <Hierarchies>
+        <Hierarchy>
+          <HierarchyID>Outcome Breakdown</HierarchyID>
+        </Hierarchy>
+      </Hierarchies>
     </Dimension>
     <Dimension dwd:design-time-name="3068aa65-8f36-4b19-bea7-e6a9a6490806">
       <ID>Dim_Funding</ID>
@@ -321,10 +337,17 @@
         <Attribute dwd:design-time-name="ab15420d-f61b-4f29-b71f-49412faffb1a">
           <AttributeID>Outcome Year</AttributeID>
         </Attribute>
+        <Attribute>
+          <AttributeID>Founding Period</AttributeID>
+        </Attribute>
       </Attributes>
       <Hierarchies>
         <Hierarchy dwd:design-time-name="e69e6096-f2cd-4d26-95ab-1296f6141f62">
           <HierarchyID>Hierarchy</HierarchyID>
+          <Visible>false</Visible>
+        </Hierarchy>
+        <Hierarchy>
+          <HierarchyID>Founding Cohorts</HierarchyID>
         </Hierarchy>
       </Hierarchies>
     </Dimension>
@@ -760,6 +783,18 @@ CREATE MEMBER CURRENTCUBE.[Measures].[YoY Growth %] AS
 /* =========================================================================
    2. TẬP HỢP ĐẶT TÊN (NAMED SETS) - QUẢN TRỊ RỦI RO
    ========================================================================= */
+
+-- Share within the parent of the new Outcome Breakdown hierarchy.
+-- The All member has no parent share. Other dimension filters are retained.
+CREATE MEMBER CURRENTCUBE.[Measures].[Outcome Share of Parent %] AS
+  IIF([Dim_Outcome].[Outcome Breakdown].CurrentMember.Level.Ordinal = 0, NULL,
+    IIF(([Dim_Outcome].[Outcome Breakdown].CurrentMember.Parent,
+         [Measures].[Fact Startup Count]) = 0, NULL,
+      [Measures].[Fact Startup Count] /
+      ([Dim_Outcome].[Outcome Breakdown].CurrentMember.Parent,
+       [Measures].[Fact Startup Count]))),
+  FORMAT_STRING = "0.00%",
+  VISIBLE = 1;
 
 -- 2.1 Nhóm Startup có nguy cơ cạn kiệt tài chính (Runway &lt; 12 tháng)
 CREATE SET CURRENTCUBE.[High Risk Startups] AS

@@ -1,5 +1,8 @@
 # CHƯƠNG 3\. QUÁ TRÌNH PHÂN TÍCH DỮ LIỆU ĐA CHIỀU (SSAS &amp; OLAP)
 
+> Cập nhật hierarchy 29/10/2026: xem [thiết kế và cách kiểm tra hiện tại](SSAS_HIERARCHY.md). Founding Cohorts là phân cấp thời gian chính; Time Hierarchy cũ được giữ ẩn ở Cube để tương thích MDX/Excel.
+
+
 ## 3.1\. CHUẨN BỊ CÔNG CỤ
 
 Để triển khai hệ thống phân tích dữ liệu đa chiều (Online Analytical Processing - OLAP) cho Kho dữ liệu Phân tích Khả năng Sống sót của Startup, nhóm thực hiện sử dụng bộ công cụ nằm trong hệ sinh thái **Microsoft SQL Server Business Intelligence (MSBI)**.
@@ -102,13 +105,14 @@ Nhấp đúp vào từng Bảng Chiều trong thư mục **Dimensions** để k�
 * **`Dim_Execution`:** `execution_key`, `did_customer_validation`, `premature_scaling`.
 * **`Dim_Outcome`:** `outcome_key`, `outcome`, `failure_reason`.
 
-### 3.5.4\. Tạo Hierarchies và Attribute Relationships
+### 3.5.4. Tạo Hierarchies và Attribute Relationships
 
-1. **Phân cấp Thời gian (`Dim_Time`):**  
-  * Tạo Hierarchy đặt tên là **`Time Hierarchy`**: Cấp cao nhất là `founding_year` ➔ Cấp dưới là `outcome_year`.
-  * Thiết lập **Attribute Relationship**: `outcome_year` ➔ `founding_year`.
-2. **Phân cấp Ngành &amp; Gọi vốn (`Dim_Industry` &amp; `Dim_Funding`):**  
-  * Đảm bảo thuộc tính `industry` và `funding_path` được thiết lập làm Key Attribute hoặc Display Name hiển thị trên giao diện người dùng.
+1. **Dim_Time:** tạo **Founding Cohorts: Founding Period → Founding Year**. Quan hệ thuộc tính: Time Key → Founding Year → Founding Period; giữ Time Key → Outcome Year. Không thiết lập Outcome Year → Founding Year. Time Hierarchy cũ chỉ giữ ẩn ở Cube để tương thích.
+2. **Dim_Industry:** tạo **Industry Breakdown: Analysis Sector → Industry**. Sector là quy ước phân tích nội bộ; có nhánh Unknown/Unmapped, không coi là chuẩn quốc tế.
+3. **Dim_Outcome:** tạo **Outcome Breakdown: Outcome Group → Outcome Detail**. Detail dùng KeyColumns=(outcome,failure_reason), NameColumn=failure_reason; quan hệ Outcome Key → Outcome Detail → Outcome Group.
+4. **Dim_Funding, Dim_Founder, Dim_Execution:** giữ các attribute phẳng; không ép các thuộc tính không xác định nhau thành natural relationship.
+
+Cách tạo Named Calculations, xử lý khóa ghép và kiểm chứng: [SSAS_HIERARCHY.md](SSAS_HIERARCHY.md).
 
 ### 3.5.5. Xác định Measures và Calculated Members
 
@@ -270,8 +274,8 @@ Mở Tab **Dimension Usage** trong giao diện thiết kế `Startup Cube` để
 ## 3.8. PHÂN CẤP DỮ LIỆU (HIERARCHIES), MEMBER TÍNH TOÁN & NAMED SETS
 
 1. **Tạo Cây Phân cấp (Hierarchies):**  
-  * Mở `Dim_Time`: Tạo Hierarchy **`Time Hierarchy`** gồm 2 cấp bậc: Cấp trên `founding_year` ➔ Cấp dưới `outcome_year`.
-  * Cấu hình Attribute Relationships: `outcome_year` ➔ `founding_year` để tối ưu hóa khả năng Aggregation dồn của SSAS.
+  * Dùng ba hierarchy chính: Founding Cohorts, Industry Breakdown và Outcome Breakdown theo [SSAS_HIERARCHY.md](SSAS_HIERARCHY.md).
+  * Khai báo đúng quan hệ member con → member cha. Outcome Year là attribute độc lập; không nối natural relationship sang Founding Year.
 2. **Tạo Thành viên Tính toán (Calculated Members) trong Tab Calculations:**  
   * **Mức đốt tiền bình quân tháng (`[Avg Monthly Burn Rate]`):**
   ```mdx
@@ -1190,8 +1194,8 @@ FROM [Startup Cube]
 
 * **Mục tiêu:** Phân tích chi tiết vòng đời hoạt động của các thế hệ startup bằng cách thực hiện thao tác **Drill-down (Khoan xuống)** từ năm thành lập (`Founding Year`) xuống chi tiết từng năm thoái vốn/giải thể (`Outcome Year`) để theo dõi tốc độ thoái vốn và dòng vốn giải ngân tích lũy.
 * **Thao tác kéo thả chi tiết:**  
-  * **Vùng Rows:** Mở `Dim_Time` ➔ Kéo cây phân cấp **`Time Hierarchy`** thả vào vùng Rows (mặc định hiển thị danh sách các năm thành lập `Founding Year`).
-  * **Thực hiện thao tác Drill-down:** Nhấp chuột vào biểu tượng dấu cộng **`+`** (Expand) trước các năm thành lập (ví dụ năm 2012, 2013, 2014) để mở rộng các năm kết quả (`Outcome Year`) tương ứng bên dưới.
+  * **Phân tích chéo hai mốc:** Kéo attribute **Founding Year** vào Rows và **Outcome Year** vào Columns (hoặc lồng hai attribute trong Rows).
+  * **Phân cấp tự nhiên mới:** Nếu cần drill-down Period → Year, dùng **Founding Cohorts**. Phân tích Founding Year × Outcome Year là phân tích chéo hai mốc; Time Hierarchy cũ chỉ giữ ẩn để MDX/Excel cũ tiếp tục truy vấn.
   * **Vùng Values:** 
     * Kéo độ đo đếm `Fact Startup Count` (Số lượng startup).
     * Kéo độ đo tổng vốn `Total Raised Usd` (Tổng vốn đầu tư đã huy động).
@@ -1201,8 +1205,8 @@ FROM [Startup Cube]
 #### 3.10.14.2. Sử dụng Pivot Excel
 
 * **Cấu hình PivotTable Fields:**  
-  * **Rows:** Kéo `Dim_Time` ➔ cây phân cấp **`Time Hierarchy`** vào vùng Rows.
-  * **Thao tác tương tác:** Nhấp đúp chuột vào một năm thành lập bất kỳ (hoặc nhấp chuột phải ➔ chọn **Expand/Collapse** ➔ **Expand to Next Level**) để bung chi tiết các `Outcome Year`.
+  * **Rows/Columns:** Chọn hai attribute **Founding Year** và **Outcome Year** cho phân tích chéo. Workbook cũ vẫn có thể truy vấn hierarchy legacy đã ẩn.
+  * **Thao tác tương tác:** Dùng bộ lọc của hai attribute. Để drill-down tự nhiên theo giai đoạn thành lập, chọn **Founding Cohorts**, mở Founding Period xuống Founding Year.
   * **Values:** Kéo `Fact Startup Count`, `Total Raised Usd`, và `[Avg Years To Outcome]`.
 * **Trực quan hóa (PivotChart):** Chèn biểu đồ **Sunburst Chart** hoặc **Stacked Bar Chart** để minh họa trực quan sự phân rã của từng thế hệ startup theo các năm kết thúc hoạt động.
 
