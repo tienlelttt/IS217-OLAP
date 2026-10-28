@@ -305,7 +305,7 @@ Trong cửa sổ **Connection Managers** ở góc dưới giao diện Visual Stu
 | **`DF_Dim_Outcome`** | `outcome`, `failure_reason` | 48,000 | **11** dòng | `[dbo].[Dim_Outcome]` |
 
 > 💡 **Giải thích kỹ thuật về số dòng `Dim_Time` (266 dòng):**
-> Trong file CSV gốc, cột `years_to_outcome` có các giá trị số thực phân số lẻ (ví dụ: `2.7`, `1.5` năm) nên nếu tính theo số thực sẽ có 2,456 tổ hợp thô. Tuy nhiên, khi qua khối **Derived Column** với biểu thức ép kiểu số nguyên `(DT_I4)(founding_year + years_to_outcome)`, kết quả trả về các năm nguyên (ví dụ: 2017). Sau đó, khối **Sort** lọc bỏ các cặp năm nguyên trùng lặp, tạo ra đúng **266 cặp năm thành lập - năm kết thúc độc nhất** (từ 2008 đến 2021). Do đó, số dòng hiển thị trên Data Flow và trong Database chính xác là **266 dòng**.
+> Đồ án thống nhất đọc `years_to_outcome` bằng **`DT_I4` ngay tại Flat File Connection Manager**. Cả luồng Dim và luồng Fact dùng cùng giá trị thời lượng nguyên đó để tính `outcome_year` bằng `(DT_I4)(founding_year + years_to_outcome)`. Sort giữ các cặp `(founding_year, outcome_year)` khác nhau; lần chạy được ghi nhận trước đây có **266 cặp**. Năm thành lập nằm trong 2008–2021; năm kết quả có thể lớn hơn 2021. Cần kiểm tra lại số dòng và khóa ánh xạ sau mỗi lần nạp, thay vì chỉ dựa vào số dòng kỳ vọng.
 
 ---
 
@@ -317,6 +317,9 @@ Trong cửa sổ **Connection Managers** ở góc dưới giao diện Visual Stu
 
 ```text
 [Flat File Source: Source_Startup_CSV]
+       │
+       ▼
+[Derived Column: DC_Calc_OutcomeYear]
        │
        ▼
 [Lookup Time] ────────────────► Output: Lookup Match Output
@@ -361,7 +364,8 @@ Khi bạn kéo mũi tên màu xanh từ một khối Lookup thả vào khối ti
    * **Tab Columns:** Giữ nguyên tích chọn toàn bộ các cột nguồn.
    * *(Tùy chọn an toàn)*: Chuyển sang tab **Error Output**, ở dòng `domain_experience_years`, có thể đổi sang **`Ignore failure`** cho cả cột *Error* và *Truncation*.
 3. Nhấn **OK**.
-4. Kéo **mũi tên màu xanh lá cây** từ khối `Flat File Source` này nối trực tiếp vào khối **`Lookup_Time`**.
+4. Thêm khối **Derived Column**, đặt tên **`DC_Calc_OutcomeYear`**, tạo cột mới **`outcome_year`** kiểu `DT_I4` với biểu thức **`(DT_I4)(founding_year + years_to_outcome)`**, giống luồng `DF_Dim_Time`.
+5. Nối **`Flat File Source → DC_Calc_OutcomeYear → Lookup_Time`**. Giữ `years_to_outcome` kiểu `DT_I4` theo quy ước thống nhất của đồ án.
 
 ---
 
@@ -378,9 +382,11 @@ Nhấp đúp chuột vào khối **`Lookup_Time`**:
   * **Use a table or a view:** Chọn bảng **`[dbo].[Dim_Time]`**.
 * **Tab Columns:**
   * Ở bảng bên trái (*Available Input Columns*), dùng chuột kéo cột **`founding_year`** thả nối trực tiếp sang cột **`founding_year`** ở bảng bên phải (*Available Lookup Columns*).
+  * Nối thêm cột **`outcome_year`** vừa tính sang **`outcome_year`** bên phải. Phải có **hai điều kiện bằng nhau đồng thời** để xác định đúng cặp năm.
   * Ở bảng bên phải (*Available Lookup Columns*), **tick chọn ô `time_key`**.
   * *(Hàng vừa tích ở bảng bên dưới sẽ tự động hiển thị Lookup Column: `time_key`, Output Alias: `time_key`)*.
-* 💡 *Mẹo quay video / giải trình:* Chỉ cần map `founding_year` sang `founding_year` là đã tra cứu được `time_key`, không cần phải thêm khối Derived Column tính lại `outcome_year` trong luồng Fact.
+* **Kiểm tra tính duy nhất:** bật `TreatDuplicateKeysAsError=True` trong Advanced Editor. Nhiều dòng Dim có cùng `founding_year` là hợp lệ; cặp `(founding_year, outcome_year)` phải duy nhất để Lookup trả đúng `time_key`.
+* **Kiểm tra No Match:** cấu hình hiện có chuyển dòng không khớp sang No Match Output. Nếu dùng cấu hình này, phải kiểm tra số dòng nhánh đó và nối tới nơi ghi lỗi/xử lý thích hợp; chưa thể coi có dòng Unknown `-1` là package tự động xử lý được mọi trường hợp không khớp.
 * Nhấn **OK**.
 
 ---
@@ -548,7 +554,7 @@ SELECT 'Dim_Time', COUNT(*) - 1 FROM dbo.Dim_Time;
 
 | Tên Bảng (Dim / Fact) | Số Lượng Dòng Kỳ Vọng (Rows) | Ghi Chú Ý Nghĩa Nghiệp Vụ |
 | :--- | :---: | :--- |
-| **`Fact_Startup`** | **48,000** | Toàn bộ 48,000 sự kiện Startup được nạp đầy đủ, khớp 100% dữ liệu gốc |
+| **`Fact_Startup`** | **48,000** | Kỳ vọng đủ startup; `years_to_outcome` được chuẩn hóa số nguyên theo quy ước `DT_I4`, vẫn cần đối chiếu từng khóa Dim |
 | **`Dim_Industry`** | **11** | 11 lĩnh vực kinh doanh độc nhất |
 | **`Dim_Funding`** | **4** | 4 lộ trình huy động vốn (`bootstrapped`, `angel`, `vc_seed`, `vc_series_a_plus`) |
 | **`Dim_Execution`** | **4** | 4 tổ hợp thực thi (2 cờ nhị phân: validation, premature scaling) |
