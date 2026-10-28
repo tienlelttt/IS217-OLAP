@@ -1,11 +1,3 @@
-WITH
-  MEMBER [Measures].[Sector Total Capital] AS
-    ([Dim_Industry].[Industry Breakdown].CurrentMember.Parent,
-     [Measures].[Total Raised Usd])
-  MEMBER [Measures].[Share In Sector %] AS
-    IIF([Measures].[Sector Total Capital] = 0, NULL,
-        [Measures].[Total Raised Usd] / [Measures].[Sector Total Capital]),
-    FORMAT_STRING = "0.00%"
 SELECT
   NON EMPTY {
     [Measures].[Total Raised Usd],

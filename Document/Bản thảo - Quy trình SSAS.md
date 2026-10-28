@@ -122,7 +122,7 @@ Quan hệ dựa trên phân nhóm trong DSV được cấu hình `Flexible`. Dù
 
 Trong **Cube Structure**, kiểm tra measure group Fact Startup. Total Raised Usd và measure số nền dùng **Sum**; Failed và Survived 5y là cờ 0/1 nên Sum để đếm cờ; Fact Startup Count dùng **Count** trên dòng fact.
 
-Các Calculated Members đã lưu trong tab **Calculations** của Startup Cube.cube. Khi dựng lại, khai báo một lần trong Cube; các query gọi trực tiếp tên member, không khai báo lại bằng `WITH MEMBER`. Trong snapshot `startup_survival_cleaned.csv` hiện tại (48.000 dòng), các cột dùng cho những measure average dưới đây không có giá trị rỗng; vì vậy `SUM(metric) / Fact Startup Count` cho trung bình chính xác trên snapshot này. DDL vẫn cho phép NULL ở các cột metric; nếu dữ liệu nạp sau này có NULL, phải đổi mẫu số sang số giá trị không NULL để tránh coi NULL như 0.
+Các Calculated Members được khai báo trong tab **Calculations** của `Startup Cube.cube`. Khai báo một lần trong Cube; truy vấn gọi trực tiếp các member đã lưu, không lặp lại công thức bằng `WITH MEMBER`. Trong snapshot `startup_survival_cleaned.csv` hiện tại (48.000 dòng), các cột dùng cho những measure average dưới đây không có giá trị rỗng; vì vậy `SUM(metric) / Fact Startup Count` cho trung bình chính xác trên snapshot này. DDL vẫn cho phép NULL ở các cột metric; nếu dữ liệu nạp sau này có NULL, phải đổi mẫu số sang số giá trị không NULL để tránh coi NULL như 0.
 
 | Calculated Member | Công thức / ngữ nghĩa |
 |---|---|
@@ -139,6 +139,8 @@ Các Calculated Members đã lưu trong tab **Calculations** của Startup Cube.
 | Failure Rate % | Ở All: Failed / Fact Startup Count; ở Failure Reason detail: Failed của reason / tổng Failed. Member bổ trợ cho thuộc tính Failure Reason độc lập; Q8–Q9 trên hierarchy Outcome Breakdown dùng Outcome Share of Parent %. |
 | Failure Reason Share % | Failed của Failure Reason hiện tại / Failed tại All của Failure Reason |
 | Cumulative Capital by Founding Cohort | Prefix sum Total Raised Usd từ năm đầu đến Founding Year hiện tại; All trả tổng trong ngữ cảnh. |
+| Sector Total Capital | Total Raised Usd tại parent Analysis Sector của Industry; NULL ngoài cấp Industry. |
+| Share In Sector % | Total Raised Usd / Sector Total Capital; NULL nếu mẫu số rỗng hoặc bằng 0. |
 | Prev Year Startups | Fact Startup Count tại `Founding Year.CurrentMember.PrevMember`; `Founding Year` được sắp theo Key Integer |
 | YoY Growth % | (Fact Startup Count − Prev Year Startups) / Prev Year Startups; NULL nếu prior rỗng/0. |
 | Outcome Share of Parent % | Fact Startup Count hiện tại / Fact Startup Count tại member cha; All không có tỷ trọng cha. |
@@ -164,7 +166,7 @@ Mỗi câu trong 15 câu truy vấn dưới đây được trình bày qua ba ph
 - **Manual trên Visual Studio:** mở `Startup Cube.cube` → tab **Browser** → **Reconnect** nếu cần; kéo các hierarchy/measures vào Rows, Columns, Filter và Data; bấm **Execute Query**.
 - **Pivot Excel:** mở workbook `PivotExcelQuery1.xlsx`–`PivotExcelQuery15.xlsx` trong `Source/SSAS_Startup_Cube/Query/Pivot Excel`; chọn **Data → Refresh All**. Các workbook hiện kết nối `localhost / StartupSurvival_SSAS / Startup Cube`.
 - **MDX:** mở `MDXQuery1.mdx`–`MDXQuery15.mdx` trong `Source/SSAS_Startup_Cube/Query/MDX`; kết nối SSMS tới đúng Analysis Services instance/database → **New MDX Query** → chạy câu tương ứng.
-- Cả ba phương thức chỉ đọc được dữ liệu sau khi cube đã Deploy và Process thành công. Calculated Members đã có trong Cube; `WITH SET` là tập cục bộ của query, còn `WITH MEMBER` ở Q6 khai báo hai phép tính riêng cho câu đó.
+- Cả ba phương thức chỉ đọc được dữ liệu sau khi cube đã Deploy và Process thành công. Calculated Members đã có trong Cube, gồm hai member dùng ở Q6; `WITH SET` ở Q7, Q13 và Q15 khai báo tập cục bộ cho từng query.
 ### 3.6.1\. Câu truy vấn 1: So sánh Quy mô Gọi vốn và Burn Rate theo phân cấp Sector → Industry
 
 **Mục tiêu:** So sánh tổng lifetime raised và burn rate bình quân theo Sector rồi tới Industry.
@@ -400,32 +402,29 @@ Tổng vốn lifetime raised không đo tính thanh khoản, định giá, lợi
 
 **Mục tiêu:** Tính phần vốn của mỗi Industry trên tổng vốn của Analysis Sector cha.
 
-**Công thức / tập hợp dùng:** Sector Total Capital = Total Raised Usd tại CurrentMember.Parent; Share In Sector % = Total Raised Usd / Sector Total Capital. Hai member chỉ khai báo trong query.
+**Công thức / tập hợp dùng:** Hai Calculated Members dưới đây đã được khai báo trong Cube; Manual, Excel và MDX dùng trực tiếp các member này, không khai báo lại bằng `WITH MEMBER`.
+
+| Calculated Member | Định nghĩa |
+|---|---|
+| Sector Total Capital | Ở cấp Industry: `Total Raised Usd` tại member cha `Analysis Sector`; NULL ở cấp All và Analysis Sector. |
+| Share In Sector % | `Total Raised Usd / Sector Total Capital`; NULL khi mẫu số rỗng hoặc bằng 0. |
 
 #### 3.6.6.1. Manual trên Visual Studio (Cube Browser)
 
 * Đưa hierarchy `Industry Breakdown` vào Rows và mở `Analysis Sector` xuống `Industry`.
-* Đưa `Total Raised Usd` vào Data; tỷ trọng query-local được hiển thị trong MDX. Pivot Excel tính tỷ trọng theo parent bằng thiết lập riêng ở tiểu mục kế tiếp.
+* Đưa `Total Raised Usd`, `Sector Total Capital` và `Share In Sector %` vào Data; hai Calculated Members đã được lưu trong Cube.
 * **Lưu ý:** `Analysis Sector` là taxonomy nội bộ của đồ án, không phải phân loại GICS hay chuẩn ngành quốc tế.
 
 #### 3.6.6.2. Pivot Excel
 
 * Mở `PivotExcelQuery6.xlsx` → **Data → Refresh All**.
 * **Rows:** `Dim_Industry` → `Industry Breakdown` (`Analysis Sector` → `Industry`).
-* **Values:** `Total Raised Usd`.
-* **Hiển thị tỷ trọng:** **Value Field Settings → Show Values As → % of Parent Row Total**; giữ cả `Total Raised Usd` để người đọc thấy tử số và mẫu số.
+* **Values:** `Total Raised Usd`, `Sector Total Capital` và `Share In Sector %` từ danh sách measures của Cube.
+* Định dạng `Share In Sector %` dạng phần trăm; `Sector Total Capital` và `Total Raised Usd` dạng tiền tệ để đọc tử số, mẫu số và tỷ trọng cùng nhau.
 
 #### 3.6.6.3. MDX
 
 ```mdx
-WITH
-  MEMBER [Measures].[Sector Total Capital] AS
-    ([Dim_Industry].[Industry Breakdown].CurrentMember.Parent,
-     [Measures].[Total Raised Usd])
-  MEMBER [Measures].[Share In Sector %] AS
-    IIF([Measures].[Sector Total Capital] = 0, NULL,
-        [Measures].[Total Raised Usd] / [Measures].[Sector Total Capital]),
-    FORMAT_STRING = "0.00%"
 SELECT
   NON EMPTY {
     [Measures].[Total Raised Usd],
@@ -440,11 +439,11 @@ SELECT
 FROM [Startup Cube]
 ```
 
-* **Diễn giải:** `CurrentMember.Parent` lấy sector cha của từng industry; `Order(..., BDESC)` xếp các ngành theo tỷ trọng trong sector của chính ngành đó. Danh sách được sắp chung theo tỷ lệ, không chia thành nhiều vùng kết quả theo sector.
+* **Diễn giải:** `Sector Total Capital` lấy vốn tại parent sector của Industry hiện tại; `Share In Sector %` chia vốn ngành cho vốn sector cha. `Order(..., BDESC)` xếp chung các ngành theo tỷ trọng, không chia thành từng vùng kết quả theo sector.
 
 #### 3.6.6.4. Giải thích MDX
 
-CurrentMember.Parent lấy Sector cha; Order(..., BDESC) xếp chung các Industry theo tỷ trọng.
+Calculated Members lấy vốn Sector cha và tỷ trọng của Industry; `Order(..., BDESC)` xếp chung các Industry theo tỷ trọng.
 
 #### 3.6.6.5. Nhận xét và giới hạn
 

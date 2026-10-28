@@ -60,7 +60,7 @@ Bộ Q1–Q15 lấy từ Mục 3.10 của bản thảo SSAS.
 #### 3.10.6.1. Sử dụng Cube Browser
 
 * **Mục tiêu:** So sánh vốn huy động của mỗi `Industry` với tổng vốn của `Analysis Sector` cha trong phân cấp nội bộ của đồ án.
-* **Thao tác:** Đưa `Industry Breakdown` vào Rows; mở `Analysis Sector` xuống `Industry`; đưa `Total Raised Usd` vào Values. Tỷ trọng có thể tính bằng **Show Values As → % of Parent Row Total** trong PivotTable; query MDX tương ứng nằm trong tài liệu **15 Câu truy vấn Ngôn ngữ MDX Nâng cao**.
+* **Thao tác:** Đưa `Industry Breakdown` vào Rows; mở `Analysis Sector` xuống `Industry`; đưa `Total Raised Usd`, `Sector Total Capital` và `Share In Sector %` từ Cube vào Values. MDX tương ứng gọi trực tiếp hai calculated measures đã khai báo trong Cube.
 * **Lưu ý:** `Analysis Sector` là taxonomy nội bộ của đồ án, không phải phân loại GICS hay chuẩn ngành quốc tế.
 
 ---

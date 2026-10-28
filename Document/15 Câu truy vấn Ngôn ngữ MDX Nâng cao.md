@@ -140,17 +140,11 @@ FROM [Startup Cube]
 
 ---
 
+**Calculated Members trong Cube:** `Sector Total Capital` trả vốn của parent `Analysis Sector` tại cấp Industry; `Share In Sector %` = `Total Raised Usd / Sector Total Capital`, NULL khi mẫu số rỗng hoặc bằng 0.
+
 #### 3.10.6.3. Sử dụng ngôn ngữ MDX
 
 ```mdx
-WITH
-  MEMBER [Measures].[Sector Total Capital] AS
-    ([Dim_Industry].[Industry Breakdown].CurrentMember.Parent,
-     [Measures].[Total Raised Usd])
-  MEMBER [Measures].[Share In Sector %] AS
-    IIF([Measures].[Sector Total Capital] = 0, NULL,
-        [Measures].[Total Raised Usd] / [Measures].[Sector Total Capital]),
-    FORMAT_STRING = "0.00%"
 SELECT
   NON EMPTY {
     [Measures].[Total Raised Usd],
@@ -165,7 +159,7 @@ SELECT
 FROM [Startup Cube]
 ```
 
-* **Diễn giải:** `CurrentMember.Parent` lấy sector cha của từng industry; `Order(..., BDESC)` xếp các ngành theo tỷ trọng trong sector của chính ngành đó. Danh sách được sắp chung theo tỷ lệ, không chia thành nhiều vùng kết quả theo sector.
+* **Diễn giải:** Calculated Member `Sector Total Capital` lấy vốn tại parent sector của Industry hiện tại; `Share In Sector %` chia vốn ngành cho vốn sector cha. `Order(..., BDESC)` xếp chung các ngành theo tỷ trọng.
 
 ---
 
@@ -397,6 +391,6 @@ FROM [Startup Cube]
 | `Descendants` với key `[Technology & Life Sciences]` | Không dùng unique name theo caption. `Analysis Sector` lấy key `sector_code`; ví dụ đã sửa sang key `10`. |
 | `Filter` funding path trong Q3 | Không thêm điều kiện trùng lặp: `WHERE` đã cắt lát `premature_scaling = 1`, còn `NON EMPTY` loại dòng rỗng. |
 | Dùng mọi `.Members` trong Q8 hoặc Q11 | Giữ tập status tường minh ở Q8 và hai giá trị 0/1 cùng All ở Q11 để tránh kéo member không thuộc câu hỏi vào kết quả. |
-| Bỏ `WITH MEMBER` khỏi Q6 | Không áp dụng: cube chưa có measure tính tỷ trọng vốn trong Sector. `Sector Total Capital` và `Share In Sector %` là phép tính cần thiết cho insight Q6; bỏ chúng sẽ làm mất tử số/mẫu số theo cha. |
+| Chuyển phép tính Q6 vào Cube | Đã áp dụng: `Sector Total Capital` và `Share In Sector %` là Calculated Members dùng lại được; Q6 chỉ tham chiếu hai member này. |
 | `Crossjoin` tất cả chiều vào cùng một trục ở Q4 | Không thay layout ma trận hiện có: Funding Path ở cột và Industry ở hàng giúp đọc so sánh dễ hơn; hai trục tạo cùng tập giao điểm. |
 | Nói bộ 15 câu đã dùng “100%” hàm MDX | Không đưa vào tài liệu. Bộ query dùng một tập hàm phù hợp mục tiêu; không cần dùng mọi hàm để chứng minh độ đa dạng. |

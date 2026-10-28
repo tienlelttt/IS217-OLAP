@@ -199,29 +199,22 @@ Tổng vốn lifetime raised không đo tính thanh khoản, định giá, lợi
 
 ### 3.10.6. Câu truy vấn 6: Tỷ trọng vốn của từng ngành trong Khối ngành trực thuộc (Industry Breakdown)
 
-#### 3.10.6.1. Sử dụng Cube Browser
+**Calculated Members đã khai báo trong Cube:** `Sector Total Capital` lấy `Total Raised Usd` tại parent `Analysis Sector` của Industry (NULL ngoài cấp Industry); `Share In Sector %` = `Total Raised Usd / Sector Total Capital` (NULL nếu mẫu số rỗng hoặc bằng 0). Các công cụ dùng trực tiếp hai member này.
+
+### 3.10.6.1. Sử dụng Cube Browser
 
 * **Mục tiêu:** So sánh vốn huy động của mỗi `Industry` với tổng vốn của `Analysis Sector` cha trong phân cấp nội bộ của đồ án.
-* **Thao tác:** Đưa `Industry Breakdown` vào Rows; mở `Analysis Sector` xuống `Industry`; đưa `Total Raised Usd` vào Values. Tỷ trọng có thể tính bằng **Show Values As → % of Parent Row Total** trong Excel hoặc bằng MDX bên dưới.
+* **Thao tác:** Đưa `Industry Breakdown` vào Rows; mở `Analysis Sector` xuống `Industry`; đưa `Total Raised Usd`, `Sector Total Capital` và `Share In Sector %` vào Values. Hai calculated measures đã được khai báo trong Cube.
 * **Lưu ý:** `Analysis Sector` là taxonomy nội bộ của đồ án, không phải phân loại GICS hay chuẩn ngành quốc tế.
 
 #### 3.10.6.2. Sử dụng Pivot Excel
 
 * **Rows:** `Dim_Industry` → `Industry Breakdown` (`Analysis Sector` → `Industry`).
-* **Values:** `Total Raised Usd`.
-* **Hiển thị tỷ trọng:** **Value Field Settings → Show Values As → % of Parent Row Total**; giữ cả `Total Raised Usd` để người đọc thấy tử số và mẫu số.
+* **Values:** `Total Raised Usd`, `Sector Total Capital` và `Share In Sector %` đã khai báo trong Cube. Định dạng tỷ trọng dạng phần trăm và các measure vốn dạng tiền tệ.
 
 #### 3.10.6.3. Sử dụng ngôn ngữ MDX
 
 ```mdx
-WITH
-  MEMBER [Measures].[Sector Total Capital] AS
-    ([Dim_Industry].[Industry Breakdown].CurrentMember.Parent,
-     [Measures].[Total Raised Usd])
-  MEMBER [Measures].[Share In Sector %] AS
-    IIF([Measures].[Sector Total Capital] = 0, NULL,
-        [Measures].[Total Raised Usd] / [Measures].[Sector Total Capital]),
-    FORMAT_STRING = "0.00%"
 SELECT
   NON EMPTY {
     [Measures].[Total Raised Usd],
@@ -236,7 +229,7 @@ SELECT
 FROM [Startup Cube]
 ```
 
-* **Diễn giải:** `CurrentMember.Parent` lấy sector cha của từng industry; `Order(..., BDESC)` xếp các ngành theo tỷ trọng trong sector của chính ngành đó. Danh sách được sắp chung theo tỷ lệ, không chia thành nhiều vùng kết quả theo sector.
+* **Diễn giải:** Calculated Member `Sector Total Capital` lấy vốn tại parent sector của Industry hiện tại; `Share In Sector %` chia vốn ngành cho vốn sector cha. `Order(..., BDESC)` xếp chung các ngành theo tỷ trọng.
 
 #### 3.10.6.4. Nhận xét & Data Storytelling
 

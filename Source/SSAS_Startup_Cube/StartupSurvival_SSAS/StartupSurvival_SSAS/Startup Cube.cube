@@ -802,6 +802,21 @@ CREATE MEMBER CURRENTCUBE.[Measures].[YoY Growth %] AS
 
 
 
+-- Q6 sector capital and industry share within the Analysis Sector parent.
+-- These measures return values only at the Industry level of Industry Breakdown.
+CREATE MEMBER CURRENTCUBE.[Measures].[Sector Total Capital] AS
+  IIF([Dim_Industry].[Industry Breakdown].CurrentMember.Level.Ordinal &lt;&gt; 2, NULL,
+      ([Dim_Industry].[Industry Breakdown].CurrentMember.Parent,
+       [Measures].[Total Raised Usd])),
+  FORMAT_STRING = "Currency",
+  VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Share In Sector %] AS
+  IIF(IsEmpty([Measures].[Sector Total Capital]) OR [Measures].[Sector Total Capital] = 0, NULL,
+      [Measures].[Total Raised Usd] / [Measures].[Sector Total Capital]),
+  FORMAT_STRING = "0.00%",
+  VISIBLE = 1;
+
 -- Share within the parent of the new Outcome Breakdown hierarchy.
 -- The All member has no parent share. Other dimension filters are retained.
 CREATE MEMBER CURRENTCUBE.[Measures].[Outcome Share of Parent %] AS
