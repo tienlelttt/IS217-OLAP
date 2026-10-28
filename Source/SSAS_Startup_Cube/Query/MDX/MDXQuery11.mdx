@@ -5,8 +5,5 @@ SELECT
     [Measures].[Avg Unit Economics Score] 
   } ON COLUMNS,
   NON EMPTY 
-    Union(
-      [Dim_Execution].[Premature Scaling].[Premature Scaling].Members,
-      { [Dim_Execution].[Premature Scaling].[All] }
-    ) ON ROWS
+    { [Dim_Execution].[Premature Scaling].[Premature Scaling].&[0], [Dim_Execution].[Premature Scaling].[Premature Scaling].&[1], [Dim_Execution].[Premature Scaling].[All] } ON ROWS
 FROM [Startup Cube]

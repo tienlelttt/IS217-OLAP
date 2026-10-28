@@ -178,6 +178,9 @@ CREATE TABLE dbo.Fact_Startup (
         execution_key,
         outcome_key
     ),
+    -- Enforce the declared grain: one fact row per startup.
+    -- For an existing DW, check duplicates before adding this constraint.
+    CONSTRAINT UQ_Fact_Startup_ID UNIQUE (startup_id),
 
     -- Các ràng buộc Khóa ngoại (Foreign Key Constraints)
     CONSTRAINT FK_Fact_Time FOREIGN KEY (time_key) REFERENCES dbo.Dim_Time (time_key),
@@ -198,7 +201,7 @@ CREATE NONCLUSTERED INDEX IX_Fact_Startup_FundingKey ON dbo.Fact_Startup(funding
 CREATE NONCLUSTERED INDEX IX_Fact_Startup_FounderKey ON dbo.Fact_Startup(founder_key);
 CREATE NONCLUSTERED INDEX IX_Fact_Startup_ExecutionKey ON dbo.Fact_Startup(execution_key);
 CREATE NONCLUSTERED INDEX IX_Fact_Startup_OutcomeKey ON dbo.Fact_Startup(outcome_key);
-CREATE NONCLUSTERED INDEX IX_Fact_Startup_StartupID ON dbo.Fact_Startup(startup_id);
+-- UQ_Fact_Startup_ID already creates an index that supports startup_id lookups.
 GO
 
 PRINT N'=====================================================================================';

@@ -1,21 +1,12 @@
-WITH 
-  MEMBER [Measures].[Total Failed Startups] AS
-    ( [Dim_Outcome].[Failure Reason].[All], [Measures].[Failed] )
-  MEMBER [Measures].[Failure Share %] AS
-    IIF([Measures].[Total Failed Startups] = 0, NULL,
-        [Measures].[Failed] / [Measures].[Total Failed Startups]),
-    FORMAT_STRING = "0.00%"
 SELECT
-  NON EMPTY { 
-    [Measures].[Failed], 
-    [Measures].[Failure Share %] 
+  {
+    [Measures].[Fact Startup Count],
+    [Measures].[Total Raised Usd],
+    [Measures].[Outcome Share of Parent %]
   } ON COLUMNS,
   NON EMPTY Order(
-    Except(
-      [Dim_Outcome].[Failure Reason].[Failure Reason].Members,
-      { [Dim_Outcome].[Failure Reason].[survived] }
-    ),
-    [Measures].[Failed],
-    BASC
+    [Dim_Outcome].[Outcome Breakdown].[Outcome Status].&[Failed].Children,
+    [Measures].[Fact Startup Count],
+    BDESC
   ) ON ROWS
 FROM [Startup Cube]

@@ -1,12 +1,19 @@
+-- Prev Year Startups is evaluated from Founding Year.CurrentMember.PrevMember (OrderBy Key).
+WITH
+  SET [ValidYears] AS
+    Filter(
+      [Dim_Time].[Founding Year].[Founding Year].Members,
+      NOT ISEMPTY([Measures].[Prev Year Startups])
+      AND [Measures].[Prev Year Startups] > 0
+    )
 SELECT
-  { 
-    [Measures].[Fact Startup Count], 
+  {
+    [Measures].[Fact Startup Count],
     [Measures].[Prev Year Startups],
-    [Measures].[YoY Growth %] 
+    [Measures].[YoY Growth %]
   } ON COLUMNS,
-  NON EMPTY 
-    Union(
-      TopCount([Dim_Time].[Founding Year].[Founding Year].Members, 3, [Measures].[YoY Growth %]),
-      BottomCount([Dim_Time].[Founding Year].[Founding Year].Members, 3, [Measures].[YoY Growth %])
-    ) ON ROWS
+  NON EMPTY Union(
+    TopCount([ValidYears], 3, [Measures].[YoY Growth %]),
+    BottomCount([ValidYears], 3, [Measures].[YoY Growth %])
+  ) ON ROWS
 FROM [Startup Cube]

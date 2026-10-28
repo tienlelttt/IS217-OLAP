@@ -1,13 +1,19 @@
-SELECT
-  NON EMPTY { 
-    [Measures].[Cofounder Conflict], 
-    [Measures].[Team Completeness] 
-  } ON COLUMNS,
-  NON EMPTY Head(
+WITH
+  SET [HighConflictProfiles] AS
     Filter(
-      [Dim_Founder].[Founder Key].[Founder Key].Members, 
-      [Measures].[Cofounder Conflict] > 5
-    ), 
-    100
+      [Dim_Founder].[Founder Key].[Founder Key].Members,
+      [Measures].[Fact Startup Count] > 0
+      AND [Measures].[Avg Cofounder Conflict] > 5.0
+    )
+SELECT
+  {
+    [Measures].[Fact Startup Count],
+    [Measures].[Avg Cofounder Conflict],
+    [Measures].[Avg Team Completeness]
+  } ON COLUMNS,
+  NON EMPTY TopCount(
+    [HighConflictProfiles],
+    100,
+    [Measures].[Avg Cofounder Conflict]
   ) ON ROWS
 FROM [Startup Cube]

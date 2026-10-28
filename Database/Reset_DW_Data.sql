@@ -4,12 +4,11 @@
 -- =====================================================================================
 
 USE StartupSurvival_DW;
-GO
 
 BEGIN TRY
     BEGIN TRANSACTION;
 
-    -- 1. Xóa toàn bộ Bảng Fact bằng TRUNCATE
+    -- Full reload: xóa dữ liệu Fact trước; TRUNCATE vẫn được ghi log và có thể rollback trong transaction.
     TRUNCATE TABLE dbo.Fact_Startup;
 
     -- 2. Xóa dữ liệu Bảng Chiều, bảo lưu bản ghi mặc định SK = -1
@@ -38,4 +37,3 @@ BEGIN CATCH
     PRINT N'[Lỗi] Quá trình dọn dẹp thất bại: ' + ERROR_MESSAGE();
     THROW;
 END CATCH;
-GO

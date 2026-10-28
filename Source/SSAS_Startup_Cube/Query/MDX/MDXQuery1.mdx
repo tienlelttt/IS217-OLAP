@@ -3,5 +3,7 @@ SELECT
     [Measures].[Total Raised Usd], 
     [Measures].[Avg Monthly Burn Rate] 
   } ON COLUMNS,
-  NON EMPTY [Dim_Industry].[Industry].Members ON ROWS
+  NON EMPTY DrilldownLevel(
+    [Dim_Industry].[Industry Breakdown].[Analysis Sector].Members
+  ) ON ROWS
 FROM [Startup Cube]

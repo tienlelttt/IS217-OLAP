@@ -1,13 +1,10 @@
--- Compatibility query: Time Hierarchy remains enabled but hidden in the cube.
--- New natural drill-down examples: HierarchyChecks.mdx (Founding Cohorts).
 SELECT
-  { 
+  {
     [Measures].[Fact Startup Count],
     [Measures].[Total Raised Usd],
     [Measures].[Avg Years To Outcome]
   } ON COLUMNS,
-  NON EMPTY 
-    DrilldownLevel(
-      [Dim_Time].[Time Hierarchy].[Founding Year].Members
-    ) ON ROWS
+  NON EMPTY DrilldownLevel(
+    [Dim_Time].[Founding Cohorts].[Founding Period].Members
+  ) ON ROWS
 FROM [Startup Cube]

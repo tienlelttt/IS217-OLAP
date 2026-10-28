@@ -43,7 +43,7 @@ foreach ($group in $partitions.MeasureGroups) {
 }
 $db.Cubes.Add($cube) | Out-Null
 
-if ($db.Dimensions['Dim_Outcome'].Attributes['Outcome Detail'].KeyColumns.Count -ne 2) { throw 'Outcome Detail must have a composite key.' }
+if ($db.Dimensions['Dim_Outcome'].Attributes['Outcome Detail'].KeyColumns.Count -ne 1) { throw 'Outcome Detail must use the unique outcome_detail key.' }
 foreach ($spec in @(
     @('Dim_Outcome','Outcome Breakdown'),
     @('Dim_Industry','Industry Breakdown'),
@@ -79,7 +79,7 @@ if (-not $valid) {
     AMO = $assembly.FullName
     Dimensions = $db.Dimensions.Count
     NewHierarchies = 3
-    CompositeOutcomeKeyColumns = $db.Dimensions['Dim_Outcome'].Attributes['Outcome Detail'].KeyColumns.Count
+    OutcomeDetailKeyColumns = $db.Dimensions['Dim_Outcome'].Attributes['Outcome Detail'].KeyColumns.Count
     LegacyTimeHierarchyVisible = $cube.Dimensions['Dim_Time'].Hierarchies['Hierarchy'].Visible
     LocalValidationPassed = $valid
     ValidationErrors = $errors.Count

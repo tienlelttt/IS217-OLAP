@@ -1,15 +1,9 @@
-WITH 
-SET [HighRiskFundingPaths] AS
-  Filter(
-    [Dim_Funding].[Funding Path].[Funding Path].Members,
-    [Measures].[Fact Startup Count] > 0
-  )
 SELECT
   { 
     [Measures].[Fact Startup Count],
     [Measures].[Avg Monthly Burn Rate],
     [Measures].[Avg Runway Months] 
   } ON COLUMNS,
-  NON EMPTY [HighRiskFundingPaths] ON ROWS
+  NON EMPTY [Dim_Funding].[Funding Path].[Funding Path].Members ON ROWS
 FROM [Startup Cube]
 WHERE ([Dim_Execution].[Premature Scaling].&[1])

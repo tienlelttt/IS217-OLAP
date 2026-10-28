@@ -1,17 +1,9 @@
+-- Chạy riêng câu lệnh này; biến thể LastPeriods nằm trong tài liệu Q12.
 SELECT
-  { 
-    [Measures].[Total Raised Usd], 
-    [Measures].[YTD Total Raised] 
+  {
+    [Measures].[Total Raised Usd],
+    [Measures].[Cumulative Capital by Founding Cohort]
   } ON COLUMNS,
-  NON EMPTY 
+  NON EMPTY
     [Dim_Time].[Founding Year].[Founding Year].Members ON ROWS
-FROM [Startup Cube]
-
-SELECT
-  { 
-    [Measures].[Total Raised Usd], 
-    [Measures].[YTD Total Raised] 
-  } ON COLUMNS,
-  NON EMPTY 
-    LastPeriods(10, [Dim_Time].[Founding Year].[Founding Year].[2021]) ON ROWS
 FROM [Startup Cube]

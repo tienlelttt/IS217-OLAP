@@ -747,21 +747,40 @@ CREATE MEMBER CURRENTCUBE.[Measures].[Avg Marketing Effectiveness] AS
   FORMAT_STRING = "#,##0.00",
   VISIBLE = 1;
 
--- 1.10 Tổng vốn huy động lũy kế theo năm thành lập (YTD)
-CREATE MEMBER CURRENTCUBE.[Measures].[YTD Total Raised] AS
-  Sum(
-    Head(
-      [Dim_Time].[Founding Year].[Founding Year].Members,
-      Rank([Dim_Time].[Founding Year].CurrentMember, [Dim_Time].[Founding Year].[Founding Year].Members)
-    ),
-    [Measures].[Total Raised Usd]
+-- Profile-level averages for Q7. They use Fact Startup Count as denominator;
+-- this matches the current complete source metrics and must be revisited if NULLs enter the fact.
+CREATE MEMBER CURRENTCUBE.[Measures].[Avg Cofounder Conflict] AS
+  IIF([Measures].[Fact Startup Count] = 0, NULL,
+      [Measures].[Cofounder Conflict] / [Measures].[Fact Startup Count]),
+  FORMAT_STRING = "#,##0.00",
+  VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Avg Team Completeness] AS
+  IIF([Measures].[Fact Startup Count] = 0, NULL,
+      [Measures].[Team Completeness] / [Measures].[Fact Startup Count]),
+  FORMAT_STRING = "#,##0.00",
+  VISIBLE = 1;
+
+-- 1.10 Lifetime raised capital accumulated across founding-year cohorts.
+-- This is not transaction-date YTD: the model has no funding-event date.
+CREATE MEMBER CURRENTCUBE.[Measures].[Cumulative Capital by Founding Cohort] AS
+  IIF(
+    [Dim_Time].[Founding Year].CurrentMember.Level.Ordinal = 0,
+    [Measures].[Total Raised Usd],
+    Sum(
+      Head(
+        [Dim_Time].[Founding Year].[Founding Year].Members,
+        Rank([Dim_Time].[Founding Year].CurrentMember, [Dim_Time].[Founding Year].[Founding Year].Members)
+      ),
+      [Measures].[Total Raised Usd]
+    )
   ),
   FORMAT_STRING = "Currency",
   VISIBLE = 1;
 
--- 1.11 Số lượng Startup gia nhập năm liền trước (ParallelPeriod)
+-- 1.11 Số Startup ở member Founding Year liền trước (attribute hierarchy, OrderBy Key)
 CREATE MEMBER CURRENTCUBE.[Measures].[Prev Year Startups] AS
-  ([Measures].[Fact Startup Count], ParallelPeriod([Dim_Time].[Founding Year].[Founding Year], 1, [Dim_Time].[Founding Year].CurrentMember)),
+  ([Measures].[Fact Startup Count], [Dim_Time].[Founding Year].CurrentMember.PrevMember),
   FORMAT_STRING = "#,##0",
   VISIBLE = 1;
 
@@ -783,10 +802,6 @@ CREATE MEMBER CURRENTCUBE.[Measures].[YoY Growth %] AS
 
 
 
-/* =========================================================================
-   2. TẬP HỢP ĐẶT TÊN (NAMED SETS) - QUẢN TRỊ RỦI RO
-   ========================================================================= */
-
 -- Share within the parent of the new Outcome Breakdown hierarchy.
 -- The All member has no parent share. Other dimension filters are retained.
 CREATE MEMBER CURRENTCUBE.[Measures].[Outcome Share of Parent %] AS
@@ -799,9 +814,6 @@ CREATE MEMBER CURRENTCUBE.[Measures].[Outcome Share of Parent %] AS
   FORMAT_STRING = "0.00%",
   VISIBLE = 1;
 
--- 2.1 Nhóm Startup có nguy cơ cạn kiệt tài chính (Runway &lt; 12 tháng)
-CREATE SET CURRENTCUBE.[High Risk Startups] AS
-  Filter([Dim_Execution].[Execution Key].Members, [Measures].[Runway Months] &lt; 12);
 </Text>
         </Command>
       </Commands>

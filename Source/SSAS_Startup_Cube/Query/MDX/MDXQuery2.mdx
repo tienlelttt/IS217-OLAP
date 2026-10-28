@@ -4,5 +4,9 @@ SELECT
     [Measures].[Survived 5y], 
     [Measures].[Survival Rate 5Y %] 
   } ON COLUMNS,
-  NON EMPTY [Dim_Funding].[Funding Path].Members ON ROWS
+  NON EMPTY Order(
+    [Dim_Funding].[Funding Path].[Funding Path].Members,
+    [Measures].[Survival Rate 5Y %],
+    BDESC
+  ) ON ROWS
 FROM [Startup Cube]
