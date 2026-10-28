@@ -1,506 +1,1041 @@
-Dưới đây là danh sách **15 câu truy vấn nghiệp vụ chuẩn hóa** cho đồ án **"Xây dựng kho dữ liệu và hệ thống OLAP phân tích khả năng sống sót của Startup"** [cite: 65, 79]. 
+## Bộ 15 câu truy vấn nghiệp vụ chuẩn (theo Mục 3.10)
 
-Toàn bộ 15 câu hỏi đã được tái thiết kế lại theo **văn phong báo cáo phân tích chuyên sâu (Academic & Executive Query Style)** [cite: 1], lồng ghép **mạch kể chuyện dữ liệu (Data Storytelling)** dưới góc nhìn của các Quản trị viên & Quỹ đầu tư mạo hiểm (VCs) [cite: 1, 79], đồng thời bám sát 100% tên thuộc tính trong Bảng Fact (`Fact_Startup`) và 6 Bảng Chiều (`Dim_Time`, `Dim_Industry`, `Dim_Funding`, `Dim_Founder`, `Dim_Execution`, `Dim_Outcome`) [cite: 66, 68, 69, 70, 71].
+Các tài liệu truy vấn bên dưới được đồng bộ theo 15 kịch bản chi tiết trong Mục 3.10 của bản thảo SSAS. Mỗi mã MDX tương ứng với cùng số thứ tự Q1–Q15.
 
----
+### 3.10.1\. Câu truy vấn 1: Phân tích Quy mô Gọi vốn và Tốc độ Đốt tiền (Burn Rate) theo Lĩnh vực Kinh doanh
 
-### 📊 DANH SÁCH 15 CÂU TRUY VẤN CHUẨN NGHIỆP VỤ & DATA STORYTELLING
+#### 3.10.1.1\. Sử dụng Cube Browser
 
-#### **1. Phân tích Quy mô Gọi vốn và Tốc độ Đốt tiền (Burn Rate) Bình quân theo Lĩnh vực Kinh doanh**
-* **Góc nhìn Data Storytelling:** Cung cấp cho các Nhà đầu tư mạo hiểm (VCs) bức tranh định mức (Industry Benchmark) về dòng tiền [cite: 2, 79, 87]; giúp nhận diện những ngành nghề thâm dụng vốn nhưng có mức độ đốt tiền quá nhanh để cân đối lại tỷ trọng phân bổ vốn trong danh mục đầu tư [cite: 2, 79].
-* **Phát biểu truy vấn chuẩn:** *"Thống kê tổng số vốn tài trợ tích lũy (`total_raised_usd`) và mức chi tiêu dòng tiền ròng bình quân mỗi tháng (`monthly_burn_rate`) phân bổ theo từng lĩnh vực hoạt động (`industry`), áp dụng kỹ thuật loại bỏ ô rỗng (`NON EMPTY`) để tối ưu hiệu năng khối"* [cite: 2, 3].
-* **Thuộc tính & Phép toán:** `SUM(total_raised_usd)`, `AVG(monthly_burn_rate)` gom nhóm theo `Dim_Industry.industry` [cite: 2, 25].
+* **Mục tiêu:** Thống kê tổng số vốn huy động lũy kế (`total_raised_usd`) và mức đốt tiền ròng trung bình hàng tháng (`monthly_burn_rate`) phân bổ theo từng ngành nghề.
+* **Thao tác kéo thả:**  
+  * Kéo thuộc tính `Dim_Industry.industry` thả vào vùng **Rows**.
+  * Kéo độ đo `total_raised_usd` và `Avg Monthly Burn Rate` (Calculated Member tính bình quân) thả vào vùng **Values** (hoặc kéo `monthly_burn_rate` và thiết lập hàm tổng hợp phù hợp).
+  * Bấm **Execute Query** để hiển thị kết quả.
 
----
+#### 3.10.1.2. Sử dụng Pivot Excel
 
-#### **2. Đo lường Tỷ lệ Sinh tồn Vượt mốc 5 năm (`Survival Rate 5Y %`) Phân cấp theo Lộ trình Gọi vốn**
-* **Góc nhìn Data Storytelling:** Đánh giá hiệu quả "giữ chân" doanh nghiệp của từng kênh tài trợ (Bootstrapped, Angel, VC Seed, VC Series A+) [cite: 3, 4, 88]; hỗ trợ Founder chọn lựa lộ trình huy động vốn tối ưu nhất để tránh nguy cơ "chết lâm sàng" trước mốc 5 năm [cite: 3, 4, 79].
-* **Phát biểu truy vấn chuẩn:** *"Định nghĩa Thành viên Tính toán (`Calculated Member`) tính tỷ lệ % số lượng doanh nghiệp duy trì hoạt động trên 5 năm (`survived_5y`) so với tổng số quy mô startup (`Fact Startup Count`) phân nhóm theo từng hình thức gọi vốn (`funding_path`), xử lý bẫy lỗi chia cho 0 và định dạng phần trăm"* [cite: 3, 4].
-* **Thuộc tính & Phép toán:** Calculated Member `[Survival Rate 5Y %] = SUM(survived_5y) / COUNT(Fact Startup)` kết hợp hàm `IIF()` và `FORMAT_STRING = "Percent"` trên `Dim_Funding.funding_path` [cite: 4, 26].
+* **Khởi tạo kết nối tự động:** Tại tab **Browser** trong Cube Designer (Visual Studio), nhấp vào nút **`Analyze in Excel`** (biểu tượng bảng tính Excel màu xanh có chữ X trên thanh công cụ) ➔ Visual Studio tự động sinh tệp kết nối dữ liệu ODC và kích hoạt Excel với danh sách **PivotTable Fields** đã kết nối trực tiếp đến khối `Startup Cube`.
+* **Cấu hình PivotTable Fields:**  
+  * **Rows:** Mở rộng `Dim_Industry` ➔ Kéo thuộc tính **`Industry`** vào vùng Rows.
+  * **Values:** Mở rộng `Fact Startup` ➔ Kéo **`Total Raised Usd`** (Sum) và Calculated Member **`Avg Monthly Burn Rate`** vào vùng Values.
+* **Trực quan hóa (Data Visualization):** Chèn biểu đồ **Clustered Column Chart** so sánh tổng vốn huy động và tốc độ đốt tiền bình quân giữa các ngành.
 
----
+#### 3.10.1.3. Sử dụng ngôn ngữ MDX
+```mdx
+SELECT
+  NON EMPTY { 
+    [Measures].[Total Raised Usd], 
+    [Measures].[Avg Monthly Burn Rate] 
+  } ON COLUMNS,
+  NON EMPTY [Dim_Industry].[Industry].Members ON ROWS
+FROM [Startup Cube]
+```
 
-#### **3. Bóc tách Nhóm Startup thuộc Vùng Báo động Rủi ro Tài chính (Tận dụng Named Set `[High Risk Startups]`)**
-* **Góc nhìn Data Storytelling:** Phát tín hiệu cảnh báo sớm (Early Warning System) đối với các startup đang cạn kiệt tiền mặt báo động (`runway_months < 12` tháng) nhưng vẫn duy trì tốc độ đốt tiền cao (`monthly_burn_rate > $50,000/tháng`) , giúp ban quản trị lập tức kích hoạt kịch bản thắt chặt chi phí .
-* **Phát biểu truy vấn chuẩn:** *"Khởi tạo Tập hợp Đặt tên (`Named Set`) trích xuất danh sách các đơn vị có thời gian duy trì tiền mặt dưới 12 tháng, đối chiếu mức chi tiêu ròng bình quân hàng tháng để chẩn đoán rủi ro giải thể khẩn cấp"* .
-* **Thuộc tính & Phép toán:** `WITH SET [High Risk Startups] AS Filter(execution_key, runway_months < 12)`, chiếu độ đo `monthly_burn_rate` và `runway_months` .
+#### 3.10.1.4. Nhận xét & Data Storytelling
 
----
+##### 1. Phân tích Phân bổ Quy mô Vốn gọi (Total Raised USD)
+* **Vị thế dẫn đầu tuyệt đối:** **`tech_saas`** chiếm lượng vốn tài trợ kỷ lục **12.50 tỷ USD** (~16.2% tổng vốn toàn thị trường), cao gấp **1.33 lần** ngành xếp thứ hai là `ecommerce` ($9.42B).
+* **Top 3 ngành thu hút vốn lớn nhất:** `tech_saas` ($12.50B) ➔ `ecommerce` ($9.42B) ➔ `services` ($9.20B) — phản ánh sức hút từ mô hình có khả năng mở rộng (scalability) cao.
+* **Top 3 ngành nhận ít vốn nhất:** `biotech` ($3.81B), `agriculture` ($3.91B) và `hardware` ($4.86B) do rào cản kỹ thuật lớn, chu kỳ R&D kéo dài và thời gian thương mại hóa lâu.
 
-#### **4. Phân tích Ma trận Tích Cartesian (`Crossjoin`) giữa Lĩnh vực Hoạt động và Cấu trúc Nguồn vốn**
-* **Góc nhìn Data Storytelling:** Rà soát các "vùng trũng" vốn và sự lệch pha giữa ngành nghề kinh doanh và hình thức tài trợ , giúp các nhà làm chính sách khởi nghiệp biết ngành nào đang bị "đói vốn" hoặc phụ thuộc quá đà vào một nguồn tài trợ đơn lẻ .
-* **Phát biểu truy vấn chuẩn:** *"Lập ma trận kết hợp đa chiều nhân tích Cartesian (`Crossjoin`) giữa tất cả các ngành nghề kinh doanh và các hình thức gọi vốn nhằm đo lường tổng số vốn ròng tài trợ huy động được"* .
-* **Thuộc tính & Phép toán:** `Crossjoin(Dim_Industry.industry.Members, {[Measures].[total_raised_usd]})` trên trục ROWS\\( [cite: 5, 44] [cite: 5, 79] [cite: 5, 6] [cite: 6, 26] [cite: 7] [cite: 7, 79] [cite: 7, 8]\times\\) `Dim_Funding.funding_path.Members` trên trục COLUMNS .
+##### 2. Phân tích Tốc độ Đốt tiền Bình quân (Avg Monthly Burn Rate)
+* **Mặt bằng chung:** Mức burn rate bình quân của các ngành dao động ổn định trong biên độ **$93.8K – $104.8K/tháng** (quanh mức trung vị ~$100K/tháng).
+* **Đốt tiền cao nhất:** **`marketplace`** (**$104.8K/tháng**) và **`healthtech`** (**$102.7K/tháng**) — chịu áp lực lớn từ chi phí tạo hiệu ứng mạng lưới (Network Effect) và chi phí tuân thủ lâm sàng.
+* **Đốt tiền thấp nhất:** **`consumer_app`** (**$93.8K/tháng**) và **`fintech`** (**$94.1K/tháng**) nhờ tối ưu hóa chi phí vận hành dựa trên nền tảng số hóa có sẵn.
 
----
+##### 3. Bảng Tóm tắt Chỉ số Quản trị Dòng vốn
 
-#### **5. Xếp hạng Top 3 Lĩnh vực Kinh doanh Thu hút Dòng vốn Đầu tư Lớn nhất Thị trường (`TopCount`)**
-* **Góc nhìn Data Storytelling:** Định hình các "đầu sóng" công nghệ (Hotspots) đang dẫn dắt dòng chảy vốn mạo hiểm , hỗ trợ các chiến lược rót vốn đón đầu xu hướng của các quỹ đầu tư lớn .
-* **Phát biểu truy vấn chuẩn:** *"Trích xuất danh sách Top 3 ngành nghề có tổng quy mô vốn huy động lũy kế (`total_raised_usd`) cao nhất toàn thị trường bằng hàm trích xuất xếp hạng `TopCount()`"* .
-* **Thuộc tính & Phép toán:** `TopCount(Dim_Industry.industry.Members, 3, [Measures].[total_raised_usd])` .
+| Lĩnh vực (Industry) | Tổng vốn gọi | Burn Rate TB ($/tháng) | Đánh giá Hiệu quả Dòng vốn (Capital Efficiency) |
+| :--- | :---: | :---: | :--- |
+| **`tech_saas`** | **$12.50B** (16.2%) | $100.0K | **Tối ưu nhất:** Hút vốn kỷ lục nhưng kiểm soát burn rate ở mức trung bình. |
+| **`marketplace`** | $7.16B (9.3%) | **$104.8K** | **Áp lực nhất:** Quy mô vốn trung bình nhưng tốc độ đốt tiền cao nhất. |
+| **`consumer_app`** | $7.50B (9.7%) | **$93.8K** | **Tinh gọn nhất:** Tốc độ đốt tiền thấp nhất nhờ tối ưu hóa hạ tầng app. |
 
----
-
-#### **6. Xác định Thị phần Huy động Vốn (`Capital Share %`) của Từng Ngành so với Tổng Quy mô Thị trường**
-* **Góc nhìn Data Storytelling:** Đo lường tỷ trọng tập trung vốn ròng (%) của từng ngành nghề so với toàn bộ hệ sinh thái khởi nghiệp , nhận diện ngành nào đang chiếm ưu thế áp đảo và ngành nào chiếm tỷ trọng yếu ớt .
-* **Phát biểu truy vấn chuẩn:** *"Tính chỉ số tỷ trọng phần trăm đóng góp vốn (`Capital Share %`) của từng ngành bằng cách so sánh tổng vốn huy động của ngành đó với giá trị tổng vốn của nút gốc toàn thị trường (`[All]`)"* .
-* **Thuộc tính & Phép toán:** Tuple `([Dim Industry].[industry].[All], [Measures].[total_raised_usd])` làm mẫu số phép chia tính Calculated Member `[Capital Share %]` .
-
----
-
-#### **7. Chẩn đoán Rủi ro Mâu thuẫn Ban Sáng lập (`cofounder_conflict > 5.0`) và Độ Hoàn thiện Đội ngũ**
-* **Góc nhìn Data Storytelling:** Bóc tách "sát thủ thầm lặng" về mặt nhân sự — mâu thuẫn nội bộ Co-founders (`cofounder_conflict > 5.0`)  — ở những đội ngũ chưa hoàn thiện năng lực chuyên môn (`team_completeness`), hỗ trợ VCs can thiệp tái cấu trúc bộ máy quản trị .
-* **Phát biểu truy vấn chuẩn:** *"Trích xuất tập hợp các startup chịu rủi ro xung đột nội bộ ban sáng lập vượt ngưỡng 5.0 bằng hàm `Filter()`, đối chiếu với điểm số đánh giá mức độ hoàn thiện cấu trúc nhân sự đội ngũ"* .
-* **Thuộc tính & Phép toán:** `Filter(Dim_Founder.founder_key.Members, [Measures].[cofounder_conflict] > 5)` chiếu độ đo `cofounder_conflict` và `team_completeness` .
-
----
-
-#### **8. Phân tích Tần suất Chuyển hướng Mô hình (`Pivots`) và Vòng đời Hoạt động của Nhóm Exit Thành công (`acquired`, `ipo`)**
-* **Góc nhìn Data Storytelling:** Giải mã "công thức thành công": Những startup gặt hái quả ngọt thoái vốn rực rỡ (M&A hoặc lên sàn chứng khoán IPO) thường phải linh hoạt xoay trục mô hình bao nhiêu lần và mất bao nhiêu năm kiên trì .
-* **Phát biểu truy vấn chuẩn:** *"Thống kê số lần chuyển hướng mô hình kinh doanh trung bình (`pivots`) và vòng đời hoạt động bình quân (`years_to_outcome`) của nhóm các doanh nghiệp đạt kết quả thoái vốn thành công (`acquired`, `ipo`)"* .
-* **Thuộc tính & Phép toán:** Lọc tập thuộc tính `{ [Dim Outcome].[outcome].&[acquired], [Dim Outcome].[outcome].&[ipo] }` trên trục ROWS, tính `AVG(pivots)` và `AVG(years_to_outcome)` .
+##### 4. Khuyến nghị Nghiệp vụ (Executive Insights)
+* **Đối với Quỹ đầu tư (VCs):** Thiết lập định mức chi tiêu chuẩn (**Industry Benchmark**) để kiểm soát chặt chẽ ngân sách (*Burn Multiple*) của các startup nhóm `marketplace` và `healthtech`.
+* **Đối với Founder:** Startup nhóm `biotech` và `agriculture` cần ưu tiên chiến lược tài chính tinh gọn (*Bootstrapping*) do dung lượng vốn đầu tư mạo hiểm phân bổ cho nhóm này hạn chế hơn hẳn so với mảng phần mềm.
 
 ---
 
-#### **9. Thống kê Cơ cấu Tỷ lệ Thất bại (`Failure Rate %`) theo Nhóm Nguyên nhân Giải thể Cụ thể**
-* **Góc nhìn Data Storytelling:** Chẩn đoán chi tiết các "nguyên nhân tử vong" phổ biến nhất (`ran_out_of_cash`, `no_market_need`, `team_conflict`...) , giúp các Founder xây dựng bảng kiểm tra (Checklist) quản trị rủi ro vận hành .
-* **Phát biểu truy vấn chuẩn:** *"Tính chỉ số tỷ lệ % đóng góp của từng nguyên nhân thất bại (`failure_reason`) trên tổng số lượng các doanh nghiệp giải thể (`failed`) bằng Calculated Member"* .
-* **Thuộc tính & Phép toán:** Calculated Member `[Failure Rate %] = failed / Fact Startup Count` kết hợp `FORMAT_STRING = "Percent"`, gom nhóm theo `Dim_Outcome.failure_reason` .
+---
+
+### 3.10.2\. Câu truy vấn 2: Đo lường Tỷ lệ Sinh tồn Vượt mốc 5 năm theo Lộ trình Gọi vốn
+
+#### 3.10.2.1. Sử dụng Cube Browser
+
+* **Mục tiêu:** Tính tỷ lệ phần trăm doanh nghiệp duy trì hoạt động trên 5 năm theo từng kênh huy động vốn.
+* **Thao tác kéo thả:**  
+  * Kéo thuộc tính `Dim_Funding` ➔ **`Funding Path`** thả vào vùng **Rows**.
+  * Mở rộng `Measures`: Kéo **`Fact Startup Count`**, **`Survived 5y`**, và Calculated Member **`Survival Rate 5Y %`** thả vào vùng **Values**.
+  * Bấm **Execute Query** để hiển thị kết quả.
+
+#### 3.10.2.2. Sử dụng Pivot Excel
+
+* **Thao tác trên Sheet mới:** Tại file Excel báo cáo, tạo Sheet mới mang tên **`Q2_Funding`**.
+* **Cấu hình PivotTable Fields:**  
+  * **Rows:** `Dim_Funding` ➔ Kéo trường **`Funding Path`**.
+  * **Values:** Kéo **`Fact Startup Count`**, **`Survived 5y`**, và **`Survival Rate 5Y %`** vào vùng Values (hoặc chỉ lấy `Survival Rate 5Y %`).
+* **Trực quan hóa:** Chèn **Bar Chart** (Biểu đồ thanh ngang) sắp xếp tỷ lệ sống sót từ cao xuống thấp giữa 4 lộ trình vốn.
+
+#### 3.10.2.3. Sử dụng ngôn ngữ MDX
+```mdx
+SELECT
+  NON EMPTY { 
+    [Measures].[Fact Startup Count], 
+    [Measures].[Survived 5y], 
+    [Measures].[Survival Rate 5Y %] 
+  } ON COLUMNS,
+  NON EMPTY [Dim_Funding].[Funding Path].Members ON ROWS
+FROM [Startup Cube]
+```
+
+#### 3.10.2.4. Nhận xét & Data Storytelling
+
+##### 1. Phát hiện Cốt lõi từ Dữ liệu (Key Findings)
+* **Tự lực tài chính (`bootstrapped`) có sức sống bền bỉ nhất:** Đạt tỷ lệ sống sót 5 năm cao nhất thị trường (**56.00%**). Việc không phụ thuộc vốn ngoài buộc doanh nghiệp duy trì kỷ luật dòng tiền và sớm tìm điểm hòa vốn.
+* **Quy luật nghịch biến:** Tỷ lệ sống sót giảm dần đều theo từng vòng gọi vốn:
+  $$\text{bootstrapped (56.00\%)} \rightarrow \text{angel (50.32\%)} \rightarrow \text{vc\_seed (48.09\%)} \rightarrow \text{vc\_series\_a\_plus (37.63\%)}$$
+* **Nghịch lý Gọi vốn mạo hiểm (Venture Capital Paradox):** Nhóm nhận vốn vòng sâu (`vc_series_a_plus`) có tỷ lệ giải thể cao nhất (**62.37%**). Áp lực mở rộng quy mô siêu tốc (*Blitzscaling*) và đẩy cao tốc độ đốt tiền (*burn rate*) trước khi hoàn thiện sản phẩm là nguyên nhân chính dẫn đến đổ vỡ.
+
+##### 2. Bảng Tổng hợp Chỉ số Sinh tồn theo Nguồn vốn
+
+| Kênh Gọi vốn (`funding_path`) | Quy mô Mẫu | Số lượng Sống sót | Tỷ lệ Sống sót (`5Y`) | Tỷ lệ Đổ vỡ (`5Y`) | Đánh giá An toàn |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **`bootstrapped`** | **20,318** | **11,378** | **56.00%** | 44.00% | 🟢 **Cao nhất** (Tự chủ dòng tiền) |
+| **`angel`** | 10,556 | 5,312 | **50.32%** | 49.68% | 🟡 **Khá** (Áp lực vốn vừa phải) |
+| **`vc_seed`** | 11,473 | 5,517 | **48.09%** | 51.91% | 🟠 **Trung bình** (Bắt đầu tăng burn rate) |
+| **`vc_series_a_plus`** | 5,653 | 2,127 | **37.63%** | **62.37%** | 🔴 **Thấp nhất** (Rủi ro scale-up cao) |
+
+##### 3. Khuyến nghị Thực tiễn (Actionable Insights)
+* **Về kỹ thuật OLAP:** Độ đo ảo `[Survival Rate 5Y %]` tính toán động qua Calculated Member giúp phân tích tỷ lệ chính xác trên mọi chiều mà không làm phình kích thước vật lý của Fact table.
+* **Cho Founder:** Không nên vội vã gọi vốn lớn ở giai đoạn sớm; cần ưu tiên tối ưu hóa kinh tế đơn vị (*Unit Economics*) và kéo dài đường băng tài chính (*Runway*).
+* **Cho Quỹ đầu tư (VCs):** Đổi mới tiêu chí thẩm định ở các vòng Series A+: Chú trọng năng lực kiểm soát chi phí và dòng tiền thực tế thay vì chỉ nhìn vào tăng trưởng người dùng ảo.
 
 ---
 
-#### **10. Định vị Lát cắt Phân tích Chuyên sâu (`Slice`) Chi phí và Runway riêng cho Ngành `tech_saas`**
-* **Góc nhìn Data Storytelling:** Cố định góc nhìn phân tích riêng cho mô hình Software-as-a-Service (`tech_saas`) — ngành có đặc thù chi phí tiếp thị ban đầu lớn nhưng biên lợi nhuận mở rộng cao  — nhằm đưa ra chiến lược gọi vốn thích ứng .
-* **Phát biểu truy vấn chuẩn:** *"Thực hiện thao tác cắt lát không gian đa chiều (`Slice`) bằng mệnh đề `WHERE` để cô lập dữ liệu ngành `tech_saas`, đánh giá tổng vốn gọi, tốc độ đốt tiền và số tháng tiền mặt dự phòng theo từng nguồn vốn"* .
-* **Thuộc tính & Phép toán:** Mệnh đề `WHERE ([Dim Industry].[industry].&[tech_saas])`, chiếu `total_raised_usd`, `monthly_burn_rate`, `runway_months` lên `Dim_Funding.funding_path` .
+---
+
+### 3.10.3. Câu truy vấn 3: Bóc tách Rủi ro Dòng tiền và Tốc độ Đốt tiền của Nhóm Mở rộng Quy mô Sớm (premature_scaling = 1) theo Kênh Huy động Vốn (WITH SET & SLICE)
+
+#### 3.10.3.1. Sử dụng Cube Browser
+
+* **Mục tiêu:** Đo lường quy mô mẫu, tốc độ "đốt tiền" bình quân hàng tháng (`Avg Monthly Burn Rate`) và thời gian sinh tồn dự phòng bình quân (`Avg Runway Months`) của nhóm startup mắc sai lầm mở rộng quy mô khi chưa đạt chuẩn Product-Market Fit (`premature_scaling = 1`) bóc tách theo từng lộ trình gọi vốn (`funding_path`).
+* **Thao tác kéo thả chi tiết:**  
+  * **Vùng Filter (Bộ lọc cắt lát):** Mở thư mục `Dim_Execution` ➔ Kéo thuộc tính **`Premature Scaling`** thả vào vùng Filter trên cùng ➔ Thiết lập giá trị lọc: `{ 1 }`.
+  * **Vùng Rows (Trục dòng):** Mở `Dim_Funding` ➔ Kéo thuộc tính **`Funding Path`** thả vào vùng Rows.
+  * **Vùng Values (Trục giá trị):** 
+    * Kéo độ đo đếm `Fact Startup Count` (Quy mô doanh nghiệp mỗi kênh).
+    * Mở khung Calculated Members ➔ Kéo **`[Avg Monthly Burn Rate]`** (Tốc độ tiêu hao tiền mặt bình quân hàng tháng).
+    * Kéo tiếp **`[Avg Runway Months]`** (Số tháng dự phòng sinh tồn bình quân).
+  * Nhấn biểu tượng dấu chấm than đỏ **`!` (Execute)** trên thanh công cụ.
+
+#### 3.10.3.2. Sử dụng Pivot Excel
+
+* **Cấu hình PivotTable Fields:**  
+  * **Filters / Slicers:** Kéo `Dim_Execution` ➔ `premature_scaling` vào vùng Filters (hoặc chèn **Slicer** cho `premature_scaling`), nhấp chọn giá trị **`1`**.
+  * **Rows:** Kéo `Dim_Funding` ➔ **`funding_path`** vào vùng Rows.
+  * **Values:** Kéo lần lượt:
+    * `Fact Startup Count`
+    * `[Avg Monthly Burn Rate]` (Định dạng Currency `$#,##0`)
+    * `[Avg Runway Months]` (Định dạng Number `0.00`)
+* **Trực quan hóa (PivotChart):** Chèn biểu đồ **Combo Chart (Clustered Column - Line on Secondary Axis)**:
+  * Cột (Primary Axis): `Avg Monthly Burn Rate` phản ánh sự leo thang chóng mặt của chi phí đốt tiền qua các vòng vốn.
+  * Đường (Secondary Axis): `Avg Runway Months` vạch rõ mốc dự phòng sinh tồn tương quan giữa các nhóm.
+
+#### 3.10.3.3. Sử dụng ngôn ngữ MDX
+```mdx
+WITH 
+SET [HighRiskFundingPaths] AS
+  Filter(
+    [Dim_Funding].[Funding Path].[Funding Path].Members,
+    [Measures].[Fact Startup Count] > 0
+  )
+SELECT
+  { 
+    [Measures].[Fact Startup Count],
+    [Measures].[Avg Monthly Burn Rate],
+    [Measures].[Avg Runway Months] 
+  } ON COLUMNS,
+  NON EMPTY [HighRiskFundingPaths] ON ROWS
+FROM [Startup Cube]
+WHERE ([Dim_Execution].[Premature Scaling].&[1])
+```
+
+#### 3.10.3.4. Nhận xét & Data Storytelling (Câu truy vấn 3)
+
+##### 1. Phân tích Rủi ro Dòng tiền Nhóm Mở rộng Quy mô Sớm (`premature_scaling = 1`)
+
+* **Tốc độ đốt tiền tăng vọt theo thứ bậc gọi vốn (Burn Rate Escalation):**
+  * Ở nhóm startup mở rộng quy mô khi chưa đạt chuẩn Product-Market Fit (`premature_scaling = 1`), mức tiêu hao tiền mặt bình quân toàn hệ sinh thái lên tới **$99,892 / tháng**.
+  * Sự chênh lệch chi phí giữa các kênh diễn ra theo cấp số nhân: Nhóm **`bootstrapped`** vận hành siêu tinh gọn với **$1,738 / tháng**; nhóm **`angel`** tăng lên **$12,111 / tháng** (gấp 7 lần). Khi bước vào vòng vốn mạo hiểm, tốc độ đốt tiền bùng nổ lên **$100,844 / tháng** ở **`vc_seed`** (gấp **58 lần** Bootstrapped) và chạm đỉnh kỷ lục **$622,037 / tháng** ở **`vc_series_a_plus`** (gấp **358 lần** Bootstrapped).
+* **Nghịch lý Dự phòng Sinh tồn (The Runway Paradox):**
+  * Mặc dù tốc độ đốt tiền chênh lệch hàng trăm lần, thời gian sinh tồn dự phòng của cả 3 nhóm nhận vốn ngoài (`angel`, `vc_seed`, `vc_series_a_plus`) đều duy trì đồng đều ở ngưỡng **20.0 – 20.1 tháng**.
+  * Ngược lại, nhóm tự thân vận động **`bootstrapped`** có Runway ngắn nhất (**17.2 tháng**, ngắn hơn ~3 tháng so với nhóm nhận vốn đầu tư).
+* **Báo động Rủi ro Bốc hơi Thanh khoản ở Series A+:** Việc đốt hơn **$622K / tháng** khi sản phẩm chưa hoàn thiện PMF tạo ra áp lực tài chính cực lớn. Dù có 20 tháng Runway, nhóm Series A+ rất dễ rơi vào tình trạng mất thanh khoản đột ngột nếu thị trường vốn đóng băng hoặc vòng gọi vốn tiếp theo bị đình trệ.
+
+##### 2. Bảng Tổng hợp Chỉ số Quản trị Tài chính Nhóm Mở rộng Quy mô Sớm
+
+| Lộ trình Gọi vốn (`funding_path`) | Quy mô Startup | Tỷ trọng Mẫu (%) | Burn Rate TB ($/tháng) | Runway TB (Tháng) | Đánh giá Mức độ Rủi ro Thanh khoản |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **`bootstrapped`** | **10,134** | **42.38%** | **$1,738** | **17.2** | 🟢 **Tự lực tinh gọn:** Runway ngắn nhất nhưng kiểm soát chi phí cực tốt, tự chủ cao. |
+| **`angel`** | 5,208 | 21.78% | $12,111 | 20.1 | 🟡 **Rủi ro thấp:** Chi tiêu vừa phải để thử nghiệm mô hình và sản phẩm. |
+| **`vc_seed`** | 5,798 | 24.25% | $100,844 | 20.1 | 🟠 **Tăng tốc chi tiêu:** Bắt đầu đốt tiền nhanh để mở rộng thị phần. |
+| **`vc_series_a_plus`** | **2,770** | **11.59%** | **$622,037** | **20.0** | 🔴 **Báo động đỏ:** Chi tiêu kỷ lục, nguy cơ sụp đổ dòng tiền nếu đứt gãy vòng vốn. |
+| **Toàn nhóm (`premature_scaling = 1`)** | **23,910** | **100.00%** | **$99,892** | **18.9** | ⚠️ **Chiếm 49.81% quy mô toàn bộ hệ sinh thái (48,000 startup)** |
+
+##### 3. Ý nghĩa Nghiệp vụ & Khuyến nghị Quản trị (Executive Insights)
+
+* **Về kỹ thuật OLAP:** Phép cắt lát (*Slice*) theo thuộc tính `[Premature Scaling] = 1` kết hợp phân cấp `[Dim_Funding].[Funding Path]` và các Calculated Members (`Avg Monthly Burn Rate`, `Avg Runway Months`) giúp bóc tách chính xác hệ quả tài chính của từng kênh tài trợ vốn mà không làm xáo trộn cấu trúc phân cấp đa chiều.
+* **Cho Founder:** Nhận vốn lớn ở vòng Series A+ không đồng nghĩa với an toàn. Đốt hơn $600K/tháng khi chưa đạt PMF là "con dao hai lưỡi". Founder cần duy trì kỷ luật dòng tiền, ưu tiên tối ưu hóa *Unit Economics* và kiểm soát hệ số *Burn Multiple* (< 1.5x - 2.0x).
+* **Cho Quỹ đầu tư (VCs):** Đưa chỉ số kiểm định kỷ luật mở rộng quy mô (*Premature Scaling Check*) vào điều kiện thẩm định và giám sát sau đầu tư; thiết lập kịch bản phòng vệ thanh khoản khẩn cấp cho các startup Series A+ ngay khi Runway chạm mốc dưới 12 tháng.
 
 ---
 
-#### **11. Đánh giá Tác hại của Mở rộng Quy mô Quá sớm (`premature_scaling`) đến Chỉ số PMF và Kinh tế Đơn vị (`Unit Economics`)**
-* **Góc nhìn Data Storytelling:** Kiểm chứng cái giá phải trả của sai lầm kinh điển: Mở rộng quy mô khi chưa đạt được Product-Market Fit (`premature_scaling = 1`) , làm suy giảm nghiêm trọng sức khỏe kinh tế đơn vị (`unit_economics_score`) .
-* **Phát biểu truy vấn chuẩn:** *"So sánh chênh lệch giữa điểm số phù hợp sản phẩm - thị trường (`product_market_fit_score`) và chỉ số kinh tế đơn vị (`unit_economics_score`) giữa nhóm vi phạm mở rộng quy mô quá sớm (`premature_scaling = 1`) và nhóm vận hành chuẩn mực (`0`)"* .
-* **Thuộc tính & Phép toán:** Trục ROWS = `Dim_Execution.premature_scaling.Members`, chiếu `AVG(product_market_fit_score)` và `AVG(unit_economics_score)` .
+---
+
+### 3.10.4\. Câu truy vấn 4: Phân tích Ma trận Tích Cartesian giữa Lĩnh vực Hoạt động và Cấu trúc Nguồn vốn
+
+#### 3.10.4.1\. Sử dụng Cube Browser
+
+* **Mục tiêu:** Lập ma trận chéo không gian hai chiều giữa danh mục Ngành nghề và Kênh tài trợ để đo lường tổng vốn huy động.
+* **Thao tác kéo thả:**  
+  * Kéo `Dim_Industry` ➔ `Industry` thả vào vùng **Rows**.
+  * Kéo `Dim_Funding` ➔ `Funding Path` thả vào vùng **Columns**.
+  * Kéo độ đo `[Total Raised Usd]` thả vào vùng **Values**.
+
+#### 3.10.4.2\. Sử dụng Pivot Excel
+
+* **Cấu hình PivotTable Fields:**  
+  * **Rows:** `Dim_Industry` ➔ `industry`.
+  * **Columns:** `Dim_Funding` ➔ `funding_path`.
+  * **Values:** `Sum of total_raised_usd` (hoặc `Total Raised Usd`).
+* **Trực quan hóa:** Chèn **Heatmap (Color Scale)** để nhận diện ngay các điểm tập trung vốn ròng lớn nhất.
+
+#### 3.10.4.3\. Sử dụng ngôn ngữ MDX
+```mdx
+SELECT
+  NON EMPTY [Dim_Funding].[Funding Path].[Funding Path].Members ON COLUMNS,
+  NON EMPTY Crossjoin(
+    [Dim_Industry].[Industry].[Industry].Members, 
+    { [Measures].[Total Raised Usd] }
+  ) ON ROWS
+FROM [Startup Cube]
+```
+
+#### 3.10.4.4. Nhận xét & Data Storytelling
+
+##### 1. Phát hiện Cốt lõi từ Dữ liệu (Key Findings)
+* **Sự thống trị tuyệt đối của Quỹ đầu tư mạo hiểm (VCs):**
+  * Nhóm VCs kiểm soát tới **96.63%** tổng lượng vốn trên toàn thị trường ($74.57B / $77.16B).
+  * Trong đó, riêng vòng **`vc_series_a_plus`** độc chiếm tới **56.07 tỷ USD** (**72.66%**), cao gấp 3 lần vòng `vc_seed` ($18.50B ~ 23.97%).
+  * Các nguồn vốn nội lực/giai đoạn đầu như `angel` ($2.07B ~ 2.68%) và `bootstrapped` ($0.53B ~ 0.69%) chiếm tỷ trọng không đáng kể về mặt quy mô tài chính.
+* **Giao điểm Kỷ lục ("Điểm nóng tài chính"):** Cặp tích Cartesian **`tech_saas` $\times$ `vc_series_a_plus`** đạt mức vốn tài trợ kỷ lục toàn thị trường với **9.26 tỷ USD** (chiếm 12.0% tổng vốn của toàn bộ 44 giao điểm), xếp sau là `ecommerce` ($6.88B) và `services` ($6.64B).
+* **Giao điểm Thấp nhất ("Vùng trũng tài chính"):** Cặp **`agriculture` $\times$ `bootstrapped`** chỉ đạt **25.32 triệu USD** (thấp hơn giao điểm kỷ lục tới **365 lần**). Ngành công nghệ sinh học (`biotech` $\times$ `bootstrapped`) cũng chỉ đạt 27.01 triệu USD do rào cản nghiên cứu R&D quá lớn, không thể tự thân nuôi sống nếu thiếu vốn mạo hiểm.
+
+##### 2. Bảng Tổng hợp Ma trận Phân bổ Dòng vốn (Crossjoin Summary)
+
+| Kênh Gọi vốn (`funding_path`) | Quy mô Vốn (USD) | Tỷ trọng % | Ngành Thu hút Vốn Cao nhất | Ngành Thu hút Vốn Thấp nhất |
+| :--- | :---: | :---: | :--- | :--- |
+| **`vc_series_a_plus`** | **$56.07B** | **72.66%** | `tech_saas` ($9.26B) | `biotech` ($2.77B) |
+| **`vc_seed`** | **$18.50B** | **23.97%** | `tech_saas` ($2.82B) | `agriculture` ($0.90B) |
+| **`angel`** | **$2.07B** | **2.68%** | `tech_saas` ($0.33B) | `agriculture` ($0.098B) |
+| **`bootstrapped`** | **$0.53B** | **0.69%** | `tech_saas` ($0.087B) | `agriculture` ($0.025B) |
+| **Tổng cộng (Grand Total)** | **$77.16B** | **100.0%** | **`tech_saas` ($12.50B)** | **`biotech` ($3.81B)** |
+
+##### 3. Khuyến nghị Thực tiễn (Actionable Insights)
+* **Về kỹ thuật OLAP:** Phép nhân tích Cartesian (`Crossjoin`) trong MDX tạo ra không gian 2 chiều ($11 \times 4 = 44$ giao điểm), giúp trực quan hóa cấu trúc vốn vi mô mà không bị sai lệch bởi các giá trị tổng gộp bán phần.
+* **Cho Quỹ đầu tư (VCs):** Định vị các cơ hội "định giá hấp dẫn" (Undervalued) tại các ngành công nghệ nền tảng thuộc vùng trũng như `healthtech` hoặc `hardware` ở vòng Seed, tránh tâm lý bầy đàn đổ xô cạnh tranh định giá cao ở mảng `tech_saas` Series A+.
+* **Cho Founder:** Doanh nghiệp trong các lĩnh vực thâm dụng vốn R&D (`biotech`, `agriculture`, `hardware`) không nên chọn con đường Bootstrapping thuần túy; cần chủ động chuẩn bị hồ sơ gọi vốn VC Seed/Series A ngay từ giai đoạn nghiên cứu ban đầu.
 
 ---
 
-#### **12. Phân tích Chu kỳ Tăng trưởng Vốn Huy động Lũy kế từ Đầu Năm (`YTD Total Raised`) qua Các Thế hệ Startup**
-* **Góc nhìn Data Storytelling:** Đo lường tốc độ tích lũy dòng vốn đầu tư theo thời gian (giai đoạn 2008–2021) , giúp các nhà nghiên cứu thị trường thấy rõ các "năm vàng" bùng nổ dòng tiền mạo hiểm .
-* **Phát biểu truy vấn chuẩn:** *"Sử dụng hàm phân tích chuỗi thời gian `YTD()` để tính tổng số vốn tài trợ huy động được dồn tích lũy từ đầu chu kỳ (`YTD Total Raised`) qua các mốc năm thành lập của startup"* .
-* **Thuộc tính & Phép toán:** Calculated Member `Sum(YTD([Dim Time].[founding_year].CurrentMember), [Measures].[total_raised_usd])` chiếu trên `Dim_Time.founding_year` .
+---
+
+### 3.10.5\. Câu truy vấn 5: Xếp hạng Top 3 Lĩnh vực Kinh doanh Thu hút Dòng vốn Đầu tư Lớn nhất Thị trường
+
+#### 3.10.5.1\. Sử dụng Cube Browser
+
+* **Mục tiêu:** Xếp hạng và lọc ra đúng 3 ngành chiếm tổng quy mô vốn tài trợ cao nhất toàn thị trường.
+* **Thao tác kéo thả:**  
+  * Kéo `Dim_Industry.industry` thả vào vùng **Rows**.
+  * Nhấp chuột phải vào tiêu đề cột ➔ Chọn **Filter** ➔ **Top 10...** ➔ Đổi thành **Top 3** theo độ đo `total_raised_usd`.
+  * Kéo độ đo `total_raised_usd` thả vào vùng **Values**.
+
+#### 3.10.5.2\. Sử dụng Pivot Excel
+
+* **Cấu hình PivotTable Fields:**  
+  * **Rows:** `Dim_Industry.industry` (Áp dụng Value Filter -&gt; Top 3 by `total_raised_usd`).
+  * **Values:** `Sum of total_raised_usd`.
+* **Trực quan hóa:** Chèn **Pie Chart** hoặc **Donut Chart** thể hiện thị phần của Top 3 ngành dẫn đầu.
+
+#### 3.10.5.3\. Sử dụng ngôn ngữ MDX
+```mdx
+SELECT
+  NON EMPTY { [Measures].[Total Raised Usd] } ON COLUMNS,
+  NON EMPTY TopCount(
+    [Dim_Industry].[Industry].[Industry].Members, 
+    3, 
+    [Measures].[Total Raised Usd]
+  ) ON ROWS
+FROM [Startup Cube]
+```
+
+#### 3.10.5.4. Nhận xét & Data Storytelling
+
+##### 1. Phát hiện Cốt lõi từ Dữ liệu (Key Findings)
+* **Sự tập trung dòng vốn vào Top 3:** Tổng lượng vốn rót vào 3 ngành dẫn đầu đạt **31.13 tỷ USD**, chiếm tới **40.34%** tổng quy mô vốn của toàn bộ 11 ngành nghề trên thị trường ($77.16 tỷ USD).
+* **`tech_saas` giữ vị thế ngôi vương tuyệt đối:**
+  * Thu hút kỷ lục **12.50 tỷ USD**, chiếm **40.17%** tổng vốn Top 3 và **16.20%** toàn thị trường.
+  * Vốn của `tech_saas` vượt xa ngành xếp thứ hai (`ecommerce`) tới **32.66%** (~3.08 tỷ USD) nhờ khả năng mở rộng quy mô siêu tốc (*Scalability*) và mô hình doanh thu định kỳ hấp dẫn (*Recurring Revenue*).
+* **Cuộc đua bám đuổi sát sao giữa `ecommerce` và `services`:**
+  * `ecommerce` xếp thứ 2 với **9.42 tỷ USD** (12.21% thị trường).
+  * `services` xếp thứ 3 với **9.20 tỷ USD** (11.92% thị trường).
+  * Chênh lệch giữa vị trí thứ 2 và thứ 3 chỉ là **223.8 triệu USD** (~2.4%), phản ánh sức hút đầu tư ngang ngửa của hai mô hình thâm dụng thị trường tiêu dùng.
+
+##### 2. Bảng Tổng hợp Chỉ số Quản trị Top 3 Lĩnh vực
+
+| Hạng | Lĩnh vực (`industry`) | Vốn Huy động (USD) | Tỷ trọng Top 3 (%) | Tỷ trọng Thị trường (%) | Đánh giá Vị thế Thị trường |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| **1** | **`tech_saas`** | **$12.50B** | **40.17%** | **16.20%** | 🟢 **Hotspot số 1:** Khả năng scale-up toàn cầu, biên lợi nhuận cao. |
+| **2** | **`ecommerce`** | **$9.42B** | **30.28%** | **12.21%** | 🟡 **Quy mô lớn:** Nhu cầu tiêu dùng cao, thâm dụng vốn logistics. |
+| **3** | **`services`** | **$9.20B** | **29.56%** | **11.92%** | 🟡 **Thực tiễn:** Thị trường rộng lớn, dòng tiền vận hành liên tục. |
+| **-** | **Tổng Top 3 (Grand Total)** | **$31.13B** | **100.00%** | **40.34%** | 🏆 **Trọng tâm Dòng vốn:** Chiếm hơn 2/5 tổng nguồn lực toàn thị trường. |
+
+##### 3. Khuyến nghị Thực tiễn (Actionable Insights)
+* **Về kỹ thuật OLAP:** Hàm `TopCount()` trong MDX tối ưu hóa thời gian xử lý đa chiều bằng cách tự động sắp xếp giảm dần và cắt lấy đúng $N$ phần tử đầu tiên trực tiếp từ khối Cube, loại bỏ hoàn toàn chi phí quét toàn bảng thủ công.
+* **Cho Quỹ đầu tư (VCs):** Nhóm Top 3 có tính thanh khoản cao nhất nhưng đối mặt với rủi ro "thổi phồng định giá" (*Valuation Bubble*). Quỹ cần thẩm định kỹ hiệu quả sử dụng vốn (*Capital Efficiency*) thay vì chỉ chạy theo hiệu ứng đám đông.
+* **Cho Founder:** Khởi nghiệp trong Top 3 ngành mang lại cơ hội tiếp cận dòng vốn dồi dào, nhưng đi kèm mức độ đào thải khốc liệt; đòi hỏi startup phải có năng lực tạo hào lũy công nghệ (*Moat*) để bảo vệ thị phần.
 
 ---
 
-#### **13. So sánh Mức độ Gia nhập Thị trường của Startup so với Chu kỳ Năm liền trước (`ParallelPeriod`)**
-* **Góc nhìn Data Storytelling:** Đo lường tốc độ tăng trưởng/suy thoái về số lượng doanh nghiệp khởi nghiệp mới gia nhập thị trường , phản ánh tâm lý thị trường và tác động của bối cảnh kinh tế vĩ mô .
-* **Phát biểu truy vấn chuẩn:** *"Sử dụng hàm thời gian song song `ParallelPeriod()` để đối ứng quy mô số lượng startup thành lập trong năm hiện tại với quy mô của chính năm liền trước đó"* .
-* **Thuộc tính & Phép toán:** Calculated Member `([Measures].[Fact Startup Count], ParallelPeriod([Dim Time].[founding_year].[founding_year], 1, [Dim Time].[founding_year].CurrentMember))` .
-
 ---
 
-#### **14. Sắp xếp Tối ưu Lộ trình Gọi vốn (`funding_path`) theo Tỷ lệ Sinh tồn 5 năm Giảm dần (`Order` & `BDESC`)**
-* **Góc nhìn Data Storytelling:** Lập danh sách xếp hạng các kênh huy động vốn mang lại xác suất sống sót cao nhất , làm cơ sở tư vấn cấu trúc vốn (Capital Structure) cho các Founder ở giai đoạn đầu .
-* **Phát biểu truy vấn chuẩn:** *"Khởi tạo Tập hợp Đặt tên đã sắp xếp (`WITH SET [OrderedFunding]`) bằng hàm `Order()` đi kèm cờ `BDESC` để xếp hạng danh sách các hình thức gọi vốn theo tỷ lệ sống sót 5 năm giảm dần trên toàn bộ tập hợp"* .
-* **Thuộc tính & Phép toán:** `Order(Dim_Funding.funding_path.Members, [Measures].[Survival Rate %], BDESC)` .
+### 3.10.6\. Câu truy vấn 6: Xác định Thị phần Huy động Vốn (%) của Từng Ngành so với Tổng Quy mô Thị trường
 
----
+#### 3.10.6.1\. Sử dụng Cube Browser
 
-#### **15. Kiểm chứng Tác động của Co-founder Kỹ thuật (`technical_cofounder`) đến Hiệu quả Tiếp thị và Sức khỏe Kinh tế Đơn vị**
-* **Góc nhìn Data Storytelling:** Giải mã cuộc tranh luận kinh điển trong giới khởi nghiệp: Đội ngũ có Founder kỹ thuật (`technical_cofounder = 1`) có thực sự làm kém đi hiệu quả tiếp thị (`marketing_effectiveness`) hay ngược lại sẽ tối ưu hóa chỉ số Unit Economics tốt hơn ?
-* **Phát biểu truy vấn chuẩn:** *"Đối chiếu sự chênh lệch về điểm hiệu quả tiếp thị (`marketing_effectiveness`) và điểm sức khỏe kinh tế đơn vị (`unit_economics_score`) giữa nhóm startup có nhà đồng sáng lập kỹ thuật và nhóm không có"* .
-* **Thuộc tính & Phép toán:** Trục ROWS = `Dim_Founder.technical_cofounder.Members`, chiếu `AVG(marketing_effectiveness)` và `AVG(unit_economics_score)` .
+* **Mục tiêu:** Đo lường tỷ trọng phần trăm đóng góp vốn của từng ngành so với giá trị tổng toàn bộ thị trường.
+* **Thao tác kéo thả:**  
+  * Kéo `Dim_Industry` ➔ `Industry` thả vào vùng **Rows**.
+  * Kéo độ đo `[Total Raised Usd]` và Calculated Member `[Capital Share %]` thả vào vùng **Values**.
 
----
+#### 3.10.6.2\. Sử dụng Pivot Excel
 
-### 💡 BẢNG ÁNH XẠ NHANH 15 CÂU TRUY VẤN VÀO BÁO CÁO ĐỒ ÁN
+* **Cấu hình PivotTable Fields:**  
+  * **Rows:** `Dim_Industry` ➔ `industry`.
+  * **Values:** `Sum of total_raised_usd` (Show Values As -&gt; `% of Grand Total`).
+* **Trực quan hóa:** Chèn **Treemap Chart** biểu diễn tỷ trọng diện tích đóng góp vốn của các ngành.
 
-| STT | Tên câu truy vấn chuẩn nghiệp vụ | Kỹ thuật MDX / OLAP Trọng tâm | Bảng Fact / Measure | Bảng Dim / Attribute |
-| :---: | :--- | :--- | :--- | :--- |
-| **Q1** | Vốn gọi & Burn rate theo Ngành | `NON EMPTY`, `.Members`  | `total_raised_usd`, `monthly_burn_rate`  | `Dim_Industry.industry`  |
-| **Q2** | Tỷ lệ sống sót 5 năm theo Nguồn vốn | `WITH MEMBER`, `IIF()`, `Percent`  | `survived_5y`, `Fact Startup Count`  | `Dim_Funding.funding_path`  |
-| **Q3** | Báo động Rủi ro Runway < 12 tháng | `WITH SET`, `Filter()`  | `monthly_burn_rate`, `runway_months`  | `Dim_Execution.execution_key`  |
-| **Q4** | Ma trận Ngành nghề\\( [cite: 7, 8] [cite: 8] [cite: 8, 79] [cite: 8, 9] [cite: 9, 26] [cite: 9, 10] [cite: 9, 10] [cite: 10, 11] [cite: 10, 11] [cite: 11, 72] [cite: 11, 72, 79] [cite: 11, 12] [cite: 12, 27] [cite: 12, 13] [cite: 13, 14] [cite: 13, 14] [cite: 14] [cite: 14, 79] [cite: 14, 15] [cite: 15, 27] [cite: 15, 16] [cite: 16, 79] [cite: 16, 17] [cite: 16, 28] [cite: 17, 72] [cite: 17, 37] [cite: 17, 18] [cite: 17, 18] [cite: 18, 19, 86] [cite: 18, 79] [cite: 18, 19] [cite: 19, 28] [cite: 19, 20] [cite: 20, 79] [cite: 20, 21] [cite: 21, 28] [cite: 21, 22] [cite: 21, 79] [cite: 21, 22] [cite: 22, 29] [cite: 23, 24, 72] [cite: 24, 25] [cite: 24, 25] [cite: 2] [cite: 2] [cite: 2] [cite: 4] [cite: 4] [cite: 4] [cite: 5] [cite: 6] [cite: 6]\times\\) Nguồn vốn | `Crossjoin()` [cite: 7] | `total_raised_usd` [cite: 7] | `Dim_Industry`, `Dim_Funding` [cite: 7] |
-| **Q5** | Top 3 Ngành thu hút vốn lớn nhất | `TopCount()` [cite: 8] | `total_raised_usd` [cite: 9] | `Dim_Industry.industry` [cite: 9] |
-| **Q6** | Thị phần vốn (%) so với Tổng thị trường | Tuple `([Dim].[All], [Measure])` [cite: 10] | `total_raised_usd` [cite: 10] | `Dim_Industry.industry` [cite: 10] |
-| **Q7** | Rủi ro Mâu thuẫn Co-founder > 5.0 | `Filter()` [cite: 11] | `cofounder_conflict`, `team_completeness` [cite: 12] | `Dim_Founder.founder_key` [cite: 12] |
-| **Q8** | Pivots & Vòng đời nhóm Exit thành công | Trục ROWS lọc `acquired`/`ipo` [cite: 13] | `pivots`, `years_to_outcome` [cite: 13] | `Dim_Outcome.outcome` [cite: 13] |
-| **Q9** | Tỷ lệ % Thất bại theo Nguyên nhân | `WITH MEMBER`, `IIF()` [cite: 15] | `failed`, `Fact Startup Count` [cite: 15] | `Dim_Outcome.failure_reason` [cite: 15] |
-| **Q10** | Cắt lát dữ liệu ngành `tech_saas` | Mệnh đề `WHERE` (Slice) [cite: 16] | `total_raised_usd`, `burn_rate`, `runway` [cite: 16] | `Dim_Industry.industry` (`tech_saas`) [cite: 17] |
-| **Q11** | Tác hại Mở rộng quy mô quá sớm | Trục ROWS nhị phân [cite: 18] | `product_market_fit_score`, `unit_economics` [cite: 18] | `Dim_Execution.premature_scaling` [cite: 18] |
-| **Q12** | Vốn gọi dồn tích lũy theo năm (`YTD`) | `YTD()`, `CurrentMember`, `Sum()` [cite: 19] | `total_raised_usd` [cite: 19] | `Dim_Time.founding_year` [cite: 20] |
-| **Q13** | So sánh Startup với năm trước | `ParallelPeriod()` [cite: 21] | `Fact Startup Count` [cite: 21] | `Dim_Time.founding_year` [cite: 21] |
-| **Q14** | Xếp hạng Nguồn vốn theo Tỷ lệ sống sót | `Order()`, `BDESC`, `WITH SET` [cite: 22] | `survived_5y`, `Fact Startup Count` [cite: 23] | `Dim_Funding.funding_path` [cite: 23] |
-| **Q15** | Tác động Co-founder Kỹ thuật | Trục ROWS nhị phân [cite: 24] | `marketing_effectiveness`, `unit_economics` [cite: 24] | `Dim_Founder.technical_cofounder` [cite: 24] |
-
----
-
-Bộ **15 câu truy vấn** trên đã được thiết kế và kiểm duyệt hoàn hảo để chuẩn hóa theo đúng yêu cầu đồ án môn học **IS217 (Kho dữ liệu & OLAP)**. 
-
-Dưới đây là 5 lý do khẳng định bộ 15 câu này là phương án **tối ưu, thực tế và toàn diện nhất** cho dataset và báo cáo đồ án của bạn:
-
----
-
-### 1. 🎯 Bám sát 100% Đề cương & Yêu cầu Đồ án IS217
-* **Bao phủ trọn vẹn 3 hình thức thực thi bắt buộc:** Bộ câu hỏi có thể chuyển đổi mượt mà giữa **Thao tác thủ công trên SSAS Cube Browser** (Manual OLAP), **Viết câu lệnh MDX nâng cao**, và **Dựng PivotTable trên Excel kết nối MSOLAP**.
-* **Đáp ứng đủ 5 kỹ thuật OLAP cốt lõi:** Lần lượt thể hiện rõ các thao tác **Roll-up** (Gom nhóm), **Drill-down** (Đào sâu), **Slice** (Cắt lát), **Dice** (Cắt khối đa chiều) và **Pivot** (Xoay chiều dữ liệu).
-
----
-
-### 2. 🌌 Đa dạng và Phủ kín 6 Bảng Chiều (Dimensions)
-Bộ 15 câu không bị tập trung lệch vào một góc nhìn nào mà phân bổ đều qua toàn bộ **6 Bảng Chiều** của Lược đồ Star Schema:
-* **`Dim_Time`** (Q12, Q13): Khai thác mốc năm thành lập, chu kỳ thời gian.
-* **`Dim_Industry`** (Q1, Q4, Q5, Q6, Q10): Phân loại ngành kinh doanh và thị phần vốn.
-* **`Dim_Funding`** (Q2, Q4, Q14): Lộ trình và hình thức huy động vốn (Bootstrapped, Angel, VC...).
-* **`Dim_Founder`** (Q7, Q15): Yếu tố con người (Cofounder kỹ thuật, điểm mâu thuẫn nội bộ, độ hoàn thiện team).
-* **`Dim_Execution`** (Q3, Q11): Sai lầm vận hành (Premature Scaling, khảo sát khách hàng).
-* **`Dim_Outcome`** (Q8, Q9): Trạng thái thoái vốn (Acquired, IPO) và các lý do thất bại.
-
----
-
-### 3. 📊 Khai thác 100% Cấu trúc Bảng Sự kiện (`Fact_Startup`)
-Bộ câu hỏi quét qua toàn bộ 20 thuộc tính của Bảng Fact mà không bỏ sót nhóm chỉ số nào:
-* **Độ đo cộng dồn (Additive):** `total_raised_usd`, `pivots`.
-* **Độ đo bán cộng dồn / Bán liên tục:** `monthly_burn_rate`, `n_cofounders`.
-* **Thang điểm chẩn đoán 0–10 (Non-additive):** `product_market_fit_score`, `unit_economics_score`, `marketing_effectiveness`, `cofounder_conflict`, `team_completeness`, `runway_months`.
-* **Cờ đếm nhị phân (Count Flags):** `failed`, `survived_5y` (phục vụ tính tỷ lệ % sống sót/thất bại).
-
----
-
-### 4. ⚡ Đa dạng Thuật toán & Kỹ thuật MDX Tối ưu
-Bộ truy vấn sử dụng những kỹ thuật MDX chuyên sâu nhất được giảng dạy trong môn học:
-* **Tối ưu hiệu năng:** Áp dụng `NON EMPTY` trên cả 2 trục để triệt tiêu ô rỗng.
-* **Thành phần tính toán (`WITH MEMBER`):** Dùng hàm bẫy lỗi chia cho 0 `IIF()` và ép định dạng phần trăm `FORMAT_STRING = "Percent"`.
-* **Tập hợp đặt tên (`WITH SET`):** Dùng `Filter()` khởi tạo các Named Set rủi ro cao để tái sử dụng.
-* **Toán tử không gian & Sắp xếp:** `Crossjoin()` nhân tích Cartesian, `TopCount()` lấy Top \\(N\\), `Order()` với cờ `BDESC`.
-* **Phép toán Tuple:** Sử dụng gốc tổng `([Dim].[All], [Measure])` để tính % thị phần.
-* **Time-Intelligence:** Áp dụng hàm chuỗi thời gian dồn tích lũy `YTD()` và so sánh chu kỳ song song `ParallelPeriod()`.
-
----
-
-### 5. 💼 Tính Thực tế & Khả thi Cao đối với Dataset Startup
-* Các kịch bản truy vấn giải quyết trực tiếp những bài toán "nóng" của giới đầu tư mạo hiểm: **Tốc độ đốt tiền (Burn rate)**, **Số tháng tiền mặt dự phòng (Runway)**, **Rủi ro mâu thuẫn Founder**, **Hội chứng mở rộng quy mô quá sớm (Premature Scaling)**.
-* Dữ liệu khớp 100% với miền giá trị từ file `data_dictionary_startup.csv`, đảm bảo khi đưa vào SSAS Cube hay chạy MDX thực tế sẽ **cho ra kết quả ngay lập tức mà không gặp bất kỳ lỗi kiểu dữ liệu hay lệch logic nào**.
-
----
-
-Dưới đây là **Top 15 câu truy vấn xuất sắc nhất** được tuyển chọn và chuẩn hóa cho đồ án môn học OLAP: **"Xây dựng kho dữ liệu và hệ thống OLAP phân tích khả năng sống sót của doanh nghiệp khởi nghiệp (Startup & Founder Survival Analysis)"** [cite: 1, 137]. 
-
-Bộ 15 câu hỏi này được thiết kế để **bao quát 100% Lược đồ Hình sao (`Fact_Startup` và 6 Bảng Chiều `Dim_Time`, `Dim_Industry`, `Dim_Funding`, `Dim_Founder`, `Dim_Execution`, `Dim_Outcome`)** [cite: 69, 70], đồng thời đáp ứng linh hoạt cả 3 hình thức thực thi: **Manual OLAP trên SSAS Cube Browser**, **Excel PivotTable (kết nối MSOLAP)**, và **Câu lệnh MDX nâng cao** [cite: 29, 46, 142].
-
----
-
-### 📊 BẢNG TỔNG HỢP MA TRẬN BAO PHỦ TOP 15 CÂU TRUY VẤN
-
-| STT | Tên Yêu cầu / Kịch bản Phân tích | Kỹ thuật OLAP / MDX Trọng tâm | Bảng Fact / Measure Sử dụng | Bảng Dim / Attribute Sử dụng |
-| :---: | :--- | :--- | :--- | :--- |
-| **Q1** | Thống kê Vốn gọi & Burn rate theo Ngành | `NON EMPTY`, `.Members`, Aggregation | `total_raised_usd`, `monthly_burn_rate` | `Dim_Industry.industry` [cite: 2, 24] |
-| **Q2** | Tỷ lệ sống sót 5 năm theo Nguồn vốn | `WITH MEMBER`, `IIF()`, `FORMAT_STRING` | `survived_5y`, `Fact Startup Count` | `Dim_Funding.funding_path` [cite: 4, 25] |
-| **Q3** | Nhóm rủi ro tài chính cao (Runway < 12m) | `WITH SET`, `Filter()`, Named Set | `monthly_burn_rate`, `runway_months` | `Dim_Execution.execution_key` [cite: 5, 25] |
-| **Q4** | Ma trận Tích Cartesian Ngành nghề x Nguồn vốn | `Crossjoin()` 2 chiều | `total_raised_usd` | `Dim_Industry`, `Dim_Funding` [cite: 7, 25] |
-| **Q5** | Top 3 Ngành nghề thu hút vốn lớn nhất | `TopCount()` | `total_raised_usd` | `Dim_Industry.industry` [cite: 8, 25] |
-| **Q6** | Tỷ lệ % vốn đóng góp so với toàn thị trường | Tuple `([Dim].[All], [Measure])` | `total_raised_usd` | `Dim_Industry.industry` [cite: 10, 26] |
-| **Q7** | Lọc mâu thuẫn Cofounder > 5.0 vs Completeness | `Filter()` theo biểu thức logic | `cofounder_conflict`, `team_completeness` | `Dim_Founder.founder_key` [cite: 11, 26] |
-| **Q8** | Pivots & Vòng đời ở nhóm Exit thành công | Sub-set Filter (`acquired`, `ipo`) | `pivots`, `years_to_outcome` | `Dim_Outcome.outcome` [cite: 13, 26] |
-| **Q9** | Tỷ lệ % Thất bại theo Nguyên nhân cụ thể | `WITH MEMBER`, `IIF()`, Count Flag | `failed`, `Fact Startup Count` | `Dim_Outcome.failure_reason` [cite: 14, 26] |
-| **Q10** | Cắt lát dữ liệu riêng cho ngành `tech_saas` | Mệnh đề `WHERE` (Slice) | `total_raised_usd`, `monthly_burn_rate` | `Dim_Industry.industry` (`tech_saas`) [cite: 16, 27] |
-| **Q11** | So sánh PMF theo Cờ Premature Scaling | Binary Attribute Axis | `product_market_fit_score`, `unit_economics` | `Dim_Execution.premature_scaling` [cite: 17, 27] |
-| **Q12** | Vốn gọi tích lũy theo chu kỳ năm thành lập | `YTD()`, `CurrentMember`, `Sum()` | `total_raised_usd` | `Dim_Time.founding_year` [cite: 18, 27] |
-| **Q13** | So sánh quy mô Startup với năm liền trước | `ParallelPeriod()` | `Fact Startup Count` | `Dim_Time.founding_year` [cite: 20, 27] |
-| **Q14** | Xếp hạng Nguồn vốn theo Tỷ lệ sống sót | `Order()`, `BDESC`, Named Set | `survived_5y`, `Fact Startup Count` | `Dim_Funding.funding_path` [cite: 21, 28] |
-| **Q15** | Tác động của Technical Cofounder đến Marketing | Binary Comparison Axis | `marketing_effectiveness`, `unit_economics` | `Dim_Founder.technical_cofounder` [cite: 23, 28] |
-
----
-
-### 🔍 PHÂN TÍCH CHI TIẾT NỘI DUNG 15 CÂU TRUY VẤN
-
-#### 1. Câu 1: Thống kê tổng vốn huy động (`total_raised_usd`) và Burn Rate trung bình theo Ngành nghề (`Dim_Industry`) [cite: 2]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Kéo `Dim_Industry.industry` vào **Rows**; kéo `total_raised_usd` (hàm `SUM`) và `monthly_burn_rate` (hàm `AVG`) vào **Values** [cite: 30].
-  * **Excel PivotTable:** Rows = `industry`, Values = `Sum of total_raised_usd`, `Average of monthly_burn_rate`.
-  * **MDX Query:**
-    ```mdx
-    SELECT
-    NON EMPTY { [Measures].[total_raised_usd], [Measures].[monthly_burn_rate] } ON COLUMNS,
-    NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
-    FROM [Startup Cube]
-    ``` [cite: 3]
-* **Lý do chọn & Tính khả thi:** Là câu hỏi benchmark nền tảng giúp đánh giá bức tranh tổng quan về dòng tiền và quy mô của từng ngành kinh doanh [cite: 2, 65]. Dữ liệu có sẵn 100% trong bảng Fact và Dim_Industry [cite: 65, 67].
-* **Điểm hay & Kỹ thuật đa dạng:** Áp dụng kỹ thuật tối ưu `NON EMPTY` trên cả hai trục `COLUMNS` và `ROWS` để triệt tiêu các cell dữ liệu rỗng, giúp ma trận trả về gọn gàng và tăng tốc độ xử lý của SSAS Engine [cite: 3].
-* **Bao quát mục tiêu:** Đáp ứng chuẩn thao tác gom nhóm (Aggregation) và chiếu (Projection) cơ bản trong môn học OLAP [cite: 59].
-
----
-
-#### 2. Câu 2: Định nghĩa Thành viên Tính toán (Calculated Member) xác định Tỷ lệ sống sót 5 năm (%) theo Nguồn vốn (`Dim_Funding`) [cite: 3, 4]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Kéo `Dim_Funding.funding_path` vào **Rows**; kéo cờ đếm `survived_5y` và `Fact Startup Count` vào **Values** [cite: 31].
-  * **Excel PivotTable (Pivot 1):** Rows = `Dim_Industry`, Cols = `Dim_Funding`, Values = độ đo ảo `Survival Rate 5Y %` (trực quan bằng Stacked Column Chart) [cite: 47].
-  * **MDX Query:**
-    ```mdx
-    WITH MEMBER [Measures].[Survival Rate 5Y %] AS
-    IIF([Measures].[Fact Startup Count] = 0, NULL,
-    [Measures].[survived_5y] / [Measures].[Fact Startup Count]),
-    FORMAT_STRING = "Percent"
-    SELECT
-    NON EMPTY { [Measures].[Fact Startup Count], [Measures].[survived_5y], [Measures].[Survival Rate 5Y %] } ON COLUMNS,
-    NON EMPTY [Dim Funding].[funding_path].[funding_path].Members ON ROWS
-    FROM [Startup Cube]
-    ``` [cite: 4, 5]
-* **Lý do chọn & Tính khả thi:** Thay vì chỉ lấy số lượng thô, việc tính tỷ lệ % giúp nhà đầu tư thấy rõ hiệu quả giữ chân doanh nghiệp của từng kênh tài trợ (VC Seed, Bootstrapped, Angel...) [cite: 3, 64].
-* **Điểm hay & Kỹ thuật đa dạng:** Khởi tạo độ đo ảo `WITH MEMBER` tính toán trực tiếp trong bộ nhớ RAM mà không làm phình dung lượng lưu trữ vật lý [cite: 5]. Áp dụng hàm bẫy lỗi chia cho 0 `IIF()` và định dạng `FORMAT_STRING = "Percent"` [cite: 4].
-
----
-
-#### 3. Câu 3: Định nghĩa Tập hợp Đặt tên (Named Set) quản trị nhóm Startup rủi ro tài chính cao (`High Risk Startups`) [cite: 5]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Đưa `monthly_burn_rate` (> 50,000) và `runway_months` (< 12) vào vùng **Filters**; kéo `funding_path` vào **Rows** [cite: 42].
-  * **Excel PivotTable:** Dùng Slicers kết hợp bộ lọc Value Filters để cô lập nhóm Startup có số tháng dự phòng Runway ở mức báo động (< 12 tháng) [cite: 46].
-  * **MDX Query:**
-    ```mdx
-    WITH SET [High Risk Startups] AS
-    Filter([Dim Execution].[execution_key].[execution_key].Members, [Measures].[runway_months] < 12)
-    SELECT
-    NON EMPTY { [Measures].[monthly_burn_rate], [Measures].[runway_months] } ON COLUMNS,
-    NON EMPTY [High Risk Startups] ON ROWS
-    FROM [Startup Cube]
-    ``` [cite: 6]
-* **Lý do chọn & Tính khả thi:** Giải quyết bài toán quản trị rủi ro dòng tiền khẩn cấp — một chỉ báo sinh tồn then chốt đối với các quỹ đầu tư mạo hiểm [cite: 5, 143].
-* **Điểm hay & Kỹ thuật đa dạng:** Kỹ thuật `WITH SET` tạo một bí danh (Alias) lưu giữ tập hợp thỏa mãn điều kiện logic [cite: 6]. Named Set này có thể tái sử dụng linh hoạt trong các câu lệnh MDX khác hoặc kéo thả trực tiếp trên Excel/Power BI [cite: 6].
-
----
-
-#### 4. Câu 4: Phân tích tích Cartesian (`Crossjoin`) ma trận hai chiều Ngành nghề x Nguồn vốn [cite: 7]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Kéo `Dim_Industry.industry` đặt vào **Rows**; kéo `Dim_Funding.funding_path` đặt vào **Columns**; `total_raised_usd` vào **Values** [cite: 30].
-  * **Excel PivotTable:** Tạo ma trận chéo (Matrix) giữa Ngành nghề và Kênh gọi vốn [cite: 46].
-  * **MDX Query:**
-    ```mdx
-    SELECT
-    NON EMPTY [Dim Funding].[funding_path].[funding_path].Members ON COLUMNS,
-    NON EMPTY Crossjoin([Dim Industry].[industry].[industry].Members,
-    { [Measures].[total_raised_usd] }) ON ROWS
-    FROM [Startup Cube]
-    ``` [cite: 7, 8]
-* **Lý do chọn & Tính khả thi:** Giúp phát hiện các "vùng trũng" vốn hoặc các xu hướng tập trung vốn của từng ngành theo từng giai đoạn gọi vốn [cite: 7].
-* **Điểm hay & Kỹ thuật đa dạng:** Áp dụng hàm tích tập hợp `Crossjoin()` để nhân tổ hợp các không gian đa chiều, thể hiện sức mạnh vượt trội của OLAP so với các câu lệnh SQL JOIN truyền thống [cite: 7, 8].
-
----
-
-#### 5. Câu 5: Lọc danh sách Top 3 Ngành nghề thu hút vốn đầu tư lớn nhất bằng `TopCount()` [cite: 8]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Kéo `industry` vào **Rows**, cài đặt chế độ Sort & Top 3 theo `total_raised_usd` [cite: 30].
-  * **Excel PivotTable:** Sử dụng tính năng **Value Filters -> Top 10...** (chỉnh tham số thành Top 3) trên trường `industry`.
-  * **MDX Query:**
-    ```mdx
-    SELECT
-    NON EMPTY { [Measures].[total_raised_usd] } ON COLUMNS,
-    NON EMPTY TopCount([Dim Industry].[industry].[industry].Members, 3, [Measures].[total_raised_usd]) ON ROWS
-    FROM [Startup Cube]
-    ``` [cite: 9]
-* **Lý do chọn & Tính khả thi:** Lãnh đạo doanh nghiệp và nhà đầu tư luôn ưu tiên theo dõi nhóm các ngành chiếm vị thế dẫn dắt thị trường [cite: 8].
-* **Điểm hay & Kỹ thuật đa dạng:** Hàm `TopCount()` tự động thực hiện 2 thao tác cùng lúc: sắp xếp tập hợp theo thứ tự giảm dần của độ đo và cắt lây đúng \\(N\\) phần tử đầu tiên mà không cần viết câu lệnh ORDER BY phức tạp [cite: 9].
-
----
-
-#### 6. Câu 6: Tính tỷ lệ phần trăm đóng góp vốn của từng ngành so với toàn bộ thị trường (`Capital Share %`) [cite: 9, 10]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Đưa `industry` vào **Rows**; `total_raised_usd` vào **Values** [cite: 30].
-  * **Excel PivotTable:** Right-click giá trị `total_raised_usd` -> **Show Values As -> % of Grand Total**.
-  * **MDX Query:**
-    ```mdx
-    WITH
-    MEMBER [Measures].[Total Market Capital] AS
-    ([Dim Industry].[industry].[All], [Measures].[total_raised_usd])
-    MEMBER [Measures].[Capital Share %] AS
+#### 3.10.6.3\. Sử dụng ngôn ngữ MDX
+```mdx
+WITH 
+  MEMBER [Measures].[Total Market Capital] AS
+    ( [Dim_Industry].[Industry].[All], [Measures].[Total Raised Usd] )
+  MEMBER [Measures].[Capital Share %] AS
     IIF([Measures].[Total Market Capital] = 0, NULL,
-    [Measures].[total_raised_usd] / [Measures].[Total Market Capital]),
-    FORMAT_STRING = "Percent"
-    SELECT
-    NON EMPTY { [Measures].[total_raised_usd], [Measures].[Capital Share %] } ON COLUMNS,
-    NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
-    FROM [Startup Cube]
-    ``` [cite: 10, 11]
-* **Lý do chọn & Tính khả thi:** Xác định quy mô và thị phần thu hút vốn ròng (%) của từng lĩnh vực khởi nghiệp [cite: 9, 10].
-* **Điểm hay & Kỹ thuật đa dạng:** Sử dụng khái niệm **Tuple** trong MDX `([Dim Industry].[industry].[All], [Measures].[total_raised_usd])` để truy cập ngược lên gốc tổng `[All]` của phân cấp chiều, lấy giá trị tổng thị trường làm mẫu số cho phép chia [cite: 11].
+        [Measures].[Total Raised Usd] / [Measures].[Total Market Capital]),
+    FORMAT_STRING = "0.00%"
+SELECT
+  NON EMPTY { 
+    [Measures].[Total Raised Usd], 
+    [Measures].[Capital Share %] 
+  } ON COLUMNS,
+  NON EMPTY Order(
+    [Dim_Industry].[Industry].[Industry].Members,
+    [Measures].[Total Raised Usd],
+    BDESC
+  ) ON ROWS
+FROM [Startup Cube]
+```
+
+#### 3.10.6.4. Nhận xét & Data Storytelling
+
+##### 1. Phát hiện Cốt lõi từ Dữ liệu (Key Findings)
+* **Cực tăng trưởng của Nhóm Dẫn đầu (> 10%):** Top 3 ngành đứng đầu (**`tech_saas`**, **`ecommerce`**, **`services`**) chi phối tới **40.34%** tổng thị phần vốn toàn thị trường (**31.13 tỷ USD** / $77.16B). Trong đó, `tech_saas` độc chiếm **16.20%** thị phần (**12.50 tỷ USD**).
+* **Trụ cột của Nhóm Tăng trưởng (8% – 10%):** 5 ngành phục vụ nhu cầu đại chúng (**`consumer_app`** 9.72%, **`marketplace`** 9.28%, **`fintech`** 8.30%, **`food_bev`** 8.04%, **`healthtech`** 8.02%) đóng góp tới **43.36%** thị phần vốn (**33.47 tỷ USD**), giữ vai trò bệ đỡ thanh khoản ổn định nhất hệ sinh thái.
+* **Sự lép vế của Nhóm Công nghệ sâu (< 7%):** 3 ngành có rào cản R&D cao (**`hardware`** 6.29%, **`agriculture`** 5.07%, **`biotech`** 4.94%) gom lại chỉ chiếm **16.30%** thị phần (**12.58 tỷ USD**). Ngành **`biotech`** rơi vào đáy bảng thị phần với chỉ **4.94%** do chu kỳ thử nghiệm lâm sàng kéo dài và rủi ro thất bại cao.
+
+##### 2. Bảng Tổng hợp Phân nhóm Thị phần Vốn Toàn Thị trường
+
+| Phân nhóm Thị phần | Lĩnh vực Kinh doanh (`industry`) | Quy mô Vốn (USD) | Tỷ trọng Thị phần (%) | Đánh giá Sức hút Dòng vốn |
+| :--- | :--- | :---: | :---: | :--- |
+| **Nhóm Dẫn đầu (> 10%)** | `tech_saas`, `ecommerce`, `services` | **$31.13B** | **40.34%** | 🟢 **Thống trị:** Khả năng mở rộng quy mô (scalability) cao, thanh khoản vốn lớn. |
+| **Nhóm Tăng trưởng (8–10%)** | `consumer_app`, `marketplace`, `fintech`, `food_bev`, `healthtech` | **$33.47B** | **43.36%** | 🟡 **Ổn định:** Dung lượng người dùng lớn, dòng vốn duy trì liên tục. |
+| **Nhóm Công nghệ sâu (< 7%)** | `hardware`, `agriculture`, `biotech` | **$12.58B** | **16.30%** | 🔴 **Vùng trũng:** Rủi ro kỹ thuật cao, chu kỳ R&D dài, khó tiếp cận vốn VC. |
+| **Tổng cộng (Grand Total)** | **Toàn bộ 11 Lĩnh vực Hoạt động** | **$77.16B** | **100.00%** | 🏆 **Quy mô Toàn Thị trường** |
+
+##### 3. Khuyến nghị Thực tiễn (Actionable Insights)
+* **Về kỹ thuật OLAP:** Phép toán **Tuple** `([Dim_Industry].[Industry].[All], [Measures].[Total Raised Usd])` kết hợp hàm `Order(..., BASC/BDESC)` trong MDX cho phép bóc tách tỷ lệ đóng góp của từng thành viên so với toàn bộ không gian đa chiều trực tiếp trong bộ nhớ đệm, tối ưu hiệu năng vượt bậc so với các câu truy vấn con lồng nhau (Subquery) trong RDBMS.
+* **Cho Quỹ đầu tư (VCs):** Việc hơn 40% dòng vốn đổ dồn vào 3 ngành phổ thông tạo ra rủi ro bão hòa thị trường. Các quỹ theo đuổi tỷ suất sinh lời vượt trội (Alpha) nên cân nhắc dịch chuyển sang nhóm Deep Tech (`biotech`, `healthtech`) khi mức định giá tại các nhóm này đang ở vùng đáy hấp dẫn.
+* **Cho Founder:** Founder mảng `biotech` và `agriculture` cần xác định chiến lược tài chính phòng thủ, ưu tiên tìm kiếm các khoản tài trợ không hoàn lại (Grants), vốn viện trợ nghiên cứu và liên doanh chiến lược thay vì chỉ dựa vào các quỹ đầu tư mạo hiểm thông thường.
 
 ---
 
-#### 7. Câu 7: Lọc tập các trường hợp mâu thuẫn đồng sáng lập nghiêm trọng (`cofounder_conflict > 5.0`) bằng `Filter()` [cite: 11]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Lọc `cofounder_conflict > 5.0` trong **Filters**; kéo `founder_key` hoặc `team_completeness` vào **Rows** [cite: 33].
-  * **Excel PivotTable:** Sử dụng Label/Value Filter lọc danh sách các Founder có điểm xung đột vượt ngưỡng 5.0.
-  * **MDX Query:**
+---
+
+### 3.10.7\. Câu truy vấn 7: Chẩn đoán Rủi ro Mâu thuẫn Ban Sáng lập (cofounder\_conflict &gt; 5.0) và Độ Hoàn thiện Đội ngũ
+
+#### 3.10.7.1\. Sử dụng Cube Browser
+
+* **Mục tiêu:** Lọc nhóm startup có điểm mâu thuẫn nội bộ Co-founders vượt ngưỡng 5.0 và kiểm tra điểm số hoàn thiện đội ngũ.
+* **Thao tác kéo thả:**  
+  * Đưa `cofounder_conflict` vào vùng **Filters**, đặt tiêu chí `&gt; 5.0`.
+  * Kéo `Dim_Founder.founder_key` thả vào vùng **Rows**.
+  * Kéo độ đo `cofounder_conflict` và `team_completeness` thả vào vùng **Values**.
+
+#### 3.10.7.2\. Sử dụng Pivot Excel
+
+* **Cấu hình PivotTable Fields:**  
+  * **Rows:** `Dim_Founder.founder_key` (Filter: `cofounder_conflict &gt; 5`).
+  * **Values:** `Average of cofounder_conflict`, `Average of team_completeness`.
+* **Trực quan hóa:** Chèn **Scatter Plot** thể hiện mối tương quan nghịch giữa xung đột Co-founder và độ hoàn thiện đội ngũ.
+
+#### 3.10.7.3\. Sử dụng ngôn ngữ MDX
+```mdx
+SELECT
+  NON EMPTY { 
+    [Measures].[Cofounder Conflict], 
+    [Measures].[Team Completeness] 
+  } ON COLUMNS,
+  NON EMPTY Head(
+    Filter(
+      [Dim_Founder].[Founder Key].[Founder Key].Members, 
+      [Measures].[Cofounder Conflict] > 5
+    ), 
+    100
+  ) ON ROWS
+FROM [Startup Cube]
+```
+
+#### 3.10.7.4. Nhận xét & Data Storytelling
+
+##### 1. Phát hiện Cốt lõi từ Dữ liệu (Key Findings)
+* **Quy mô lan rộng của Rủi ro Nhân sự:** Kết quả lọc bằng hàm `Filter()` trên tập `[Dim_Founder].[Founder Key]` ghi nhận **13,509 ban sáng lập** có mức mâu thuẫn vượt ngưỡng báo động (`cofounder_conflict > 5.0`), với tổng điểm xung đột tích lũy lên tới **166,225.7 điểm** (trung bình **~7.0 / 10**).
+* **Nghịch lý "Đội ngũ hoàn thiện vẫn vỡ trận":**
+  * Nhóm rạn nứt này có điểm hoàn thiện đội ngũ rất cao (**197,601.3 điểm**, trung bình **~8.3 / 10**), chứng minh startup sở hữu đầy đủ các nhân sự chuyên môn (Tech, Product, Business) nhưng vẫn rơi vào bất đồng nội bộ nghiêm trọng.
+  * *Bằng chứng điển hình:* **Founder ID 7** (`conflict` = **9.3**, `completeness` = **7.3**) và **Founder ID 19** (`conflict` = **9.6**, `completeness` = **9.3**) phản ánh thực tế: Chuyên môn kỹ thuật xuất sắc không thể bù đắp cho sự lệch pha về tầm nhìn và cái tôi lãnh đạo.
+* **Mâu thuẫn Co-founder là "Kẻ hủy diệt thầm lặng":** Dữ liệu đối soát toàn hệ thống cho thấy nhóm có mâu thuẫn cao (> 5.0) gánh chịu tỷ lệ thất bại lên tới **71.52%** (so với 62.95% ở nhóm xung đột thấp), biến rạn nứt nội bộ thành nguyên nhân giải thể hàng đầu trước cả các yếu tố thị trường.
+
+##### 2. Bảng Tổng hợp Chỉ số Quản trị Xung đột Ban Sáng lập
+
+| Chỉ số Đánh giá | Giá trị Nhóm Nguy cơ (`> 5.0`) | Ngưỡng Cảnh báo | Đánh giá Tác động Quản trị |
+| :--- | :---: | :---: | :--- |
+| **Quy mô Ban Sáng lập Rủi ro** | **13,509 founders** | - | 🔴 **Diện rộng:** Hơn 1/3 hệ sinh thái đối mặt với nguy cơ mâu thuẫn nội bộ. |
+| **Điểm Xung đột TB (`cofounder_conflict`)** | **~7.0 / 10** (Tổng: 166,225.7) | `> 5.0 / 10` | 🔴 **Báo động đỏ:** Bất đồng quyền lợi, phân chia cổ phần và định hướng kinh doanh. |
+| **Độ Hoàn thiện Đội ngũ TB (`team_completeness`)** | **~8.3 / 10** (Tổng: 197,601.3) | `< 6.0 / 10` | 🟡 **Nghịch lý:** Đội ngũ đủ mảnh ghép chuyên môn nhưng thiếu gắn kết văn hóa. |
+| **Tỷ lệ Thất bại Thực tế (`Failure Rate`)** | **71.52%** | `> 65.0%` | ⚠️ **Hệ quả tất yếu:** Đẩy tỷ lệ giải thể cao hơn 8.57% so với nhóm hòa hợp. |
+
+##### 3. Khuyến nghị Thực tiễn (Actionable Insights)
+* **Về kỹ thuật OLAP:** Việc áp dụng hàm **`Filter()`** trên thuộc tính chi tiết `Founder Key` cho phép hệ thống OLAP phân tích động các trường hợp cá biệt (Outliers) và khoanh vùng các điểm nóng rủi ro mà các báo cáo tổng hợp cấp cao dễ dàng bỏ sót.
+* **Cho Quỹ đầu tư (VCs):** Đổi mới quy trình thẩm định nhân sự (Team Due Diligence): Không chỉ đánh giá qua CV hay độ hoàn thiện kỹ năng (`team_completeness`), mà phải kiểm tra kỹ thỏa thuận cổ đông, lộ trình trao quyền (Vesting Schedule) và cơ chế biểu quyết để phòng ngừa nguy cơ phân rã ban lãnh đạo.
+* **Cho Founder:** Thiết lập "Thỏa thuận sáng lập" (Founders' Agreement) và quy trình giải quyết bất đồng (Conflict Resolution Mechanism) ngay từ ngày đầu; sẵn sàng đối thoại về văn hóa làm việc trước khi mở rộng quy mô.
+
+---
+
+---
+
+### 3.10.8. Câu truy vấn 8: Trích xuất Top 3 Lĩnh vực Kinh doanh Hút vốn Lớn nhất theo Từng Kịch bản Kết quả Hoạt động (GENERATE & TOPCOUNT)
+
+#### 3.10.8.1. Sử dụng Cube Browser
+
+* **Mục tiêu:** Tự động lặp qua từng kịch bản số phận của startup (`acquired`, `closed`, `ipo`, `operating`) và bóc tách **Top 3 Lĩnh vực kinh doanh (`Industry`)** thu hút quy mô dòng vốn đầu tư (`Total Raised Usd`) lớn nhất cho từng kịch bản đó.
+* **Thao tác kéo thả chi tiết:**  
+  * **Vùng Rows:** Mở `Dim_Outcome` ➔ Kéo thuộc tính **`Outcome`** thả vào vùng Rows. Mở tiếp `Dim_Industry` ➔ Kéo **`Industry`** thả vào vùng Rows ngay bên dưới `Outcome`.
+  * **Bộ lọc Top 3 theo nhóm:** Nhấp chuột phải vào trường `Industry` trên vùng Rows ➔ Chọn **Filter** ➔ **Top 10...** ➔ Thiết lập hiển thị **Top 3** theo độ đo `Total Raised Usd`.
+  * **Vùng Values:** 
+    * Kéo độ đo đếm `Fact Startup Count` (Số lượng startup).
+    * Kéo độ đo tổng vốn `Total Raised Usd` (Tổng vốn huy động lũy kế).
+  * Nhấn biểu tượng dấu chấm than đỏ **`!` (Execute)** trên thanh công cụ.
+
+#### 3.10.8.2. Sử dụng Pivot Excel
+
+* **Cấu hình PivotTable Fields:**  
+  * **Rows:** Kéo `Dim_Outcome` ➔ **`outcome`**, sau đó kéo tiếp `Dim_Industry` ➔ **`industry`** vào vùng Rows.
+  * **Thiết lập Top 3 lồng nhau:** Nhấp chuột vào mũi tên lọc tại tiêu đề `industry` ➔ Chọn **Value Filters** ➔ **Top 10...** ➔ Chỉnh thành **Top 3** dựa trên cột `Total Raised Usd`.
+  * **Values:** Kéo `Fact Startup Count` và `Total Raised Usd`.
+* **Trực quan hóa (PivotChart):** Chèn biểu đồ **Grouped Bar Chart (Thanh ngang đa cụm)** phân nhóm theo từng trạng thái `outcome` để so sánh trực diện quy mô dòng vốn của các ngành dẫn đầu.
+
+#### 3.10.8.3. Sử dụng ngôn ngữ MDX
+```mdx
+SELECT
+  { 
+    [Measures].[Fact Startup Count], 
+    [Measures].[Total Raised Usd] 
+  } ON COLUMNS,
+  NON EMPTY 
+    GENERATE(
+      [Dim_Outcome].[Outcome Group].[Outcome Group].Members,
+      TOPCOUNT(
+        [Dim_Outcome].[Outcome Group].CurrentMember * [Dim_Industry].[Industry].[Industry].Members,
+        3,
+        [Measures].[Total Raised Usd]
+      )
+    ) ON ROWS
+FROM [Startup Cube]
+```
+
+#### 3.10.8.4. Nhận xét & Data Storytelling (Câu truy vấn 8)
+
+##### 1. Phát hiện Cốt lõi từ Dữ liệu (Key Findings)
+* **Sự thống trị của bộ ba "tech_saas – services – ecommerce":**
+  * Bộ ba này độc chiếm Top 3 thu hút vốn ở 3/4 kịch bản: **`acquired`** ($739.55M), **`still_operating`** ($4.88B) và **`failed`** ($25.49B).
+  * Trong đó, **`tech_saas`** là tâm điểm dòng vốn của toàn hệ sinh thái khi dẫn đầu cả ở chiều M&A thành công (**$267.92M** / 316 startup) lẫn chiều giải thể thất bại (**$10.40B** / 5,139 startup).
+* **Đặc quyền IPO thuộc về "marketplace" và "healthtech":**
+  * Kịch bản niêm yết công chúng (**`ipo`**) ghi nhận sự bứt phá bất ngờ của **`marketplace`** (Top 1: **$62.71M** / 4 startup) và **`healthtech`** (Top 2: **$20.57M** / 2 startup). Điều này minh chứng: Hiệu ứng mạng lưới (*Network Effect*) và công nghệ y tế có lợi thế vượt trội để vượt qua rào cản kiểm toán khắt khe của sàn chứng khoán.
+* **Tỷ lệ chênh lệch rủi ro "1 đổi 40":**
+  * Tại các ngành thâm dụng vốn (`tech_saas`, `ecommerce`), tổng lượng vốn bị xóa sổ ở nhánh **`failed`** gấp tới **~38–40 lần** so với giá trị vốn thoái lui thành công qua nhánh **`acquired`** (riêng `tech_saas` tổn thất $10.40B so với $267.92M M&A).
+
+##### 2. Bảng Tóm tắt Chỉ số Top 3 Ngành theo Trạng thái Hoạt động
+
+| Trạng thái (`outcome`) | Top 1 Ngành Hút Vốn | Top 2 Ngành Hút Vốn | Top 3 Ngành Hút Vốn | Tổng Vốn Top 3 (USD) | Nhận định Chiến lược Thoái vốn & Rủi ro |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| **`acquired` (M&A)** | **`tech_saas`** ($267.9M) | `services` ($264.6M) | `ecommerce` ($207.0M) | **$739.55M** | 🟢 **Thanh khoản cao:** Cửa thoát vốn chính yếu, dễ tích hợp vào tập đoàn lớn. |
+| **`failed` (Giải thể)** | **`tech_saas`** ($10.40B) | `ecommerce` ($8.02B) | `services` ($7.07B) | **$25.49B** | 🔴 **Tổn thất lớn:** "Bẫy đốt vốn" chiếm thị phần nhưng hụt hơi dòng tiền. |
+| **`ipo` (Lên sàn)** | **`marketplace`** ($62.7M) | `healthtech` ($20.6M) | `services` ($7.0M) | **$90.28M** | 🏆 **Cửa hẹp niêm yết:** Ưu thế tuyệt đối thuộc về Marketplace & Healthtech. |
+| **`still_operating`** | **`services`** ($1.85B) | `tech_saas` ($1.83B) | `ecommerce` ($1.20B) | **$4.88B** | 🟡 **Duy trì tăng trưởng:** Nguồn dự trữ tiềm năng cho các chu kỳ thoái vốn tới. |
+
+##### 3. Khuyến nghị Thực tiễn & Ý nghĩa Quản trị (Executive Insights)
+* **Về kỹ thuật OLAP:** Việc kết hợp hàm **`GENERATE()`** và **`TOPCOUNT()`** cho phép khối Cube bóc tách độc lập Top 3 ngành dẫn đầu cho từng kịch bản mà không bị cào bằng dữ liệu giữa các nhánh.
+* **Cho Quỹ đầu tư (VCs):** Nếu quỹ nhắm tới mục tiêu M&A ngắn-trung hạn (5–7 năm), `tech_saas` và `services` là danh mục cốt lõi; nếu săn tìm các thương vụ IPO kỳ lân, cần tập trung nguồn lực vào `marketplace` và `healthtech`.
+* **Cho Founder:** `tech_saas` mở ra nhiều cơ hội M&A nhất nhưng cũng là "nghĩa địa" chôn vùi vốn lớn nhất ($10.4B). Nhà sáng lập SaaS bắt buộc phải kiểm soát chặt chẽ tỷ lệ đốt tiền (*Burn Multiple*) song song với tăng trưởng doanh thu.
+
+---
+
+---
+
+### 3.10.9\. Câu truy vấn 9: Thống kê Cơ cấu Tỷ lệ Thất bại theo Nhóm Nguyên nhân Giải thể Cụ thể
+
+#### 3.10.9.1. Sử dụng Cube Browser
+
+* **Mục tiêu:** Thống kê tỷ lệ phần trăm cơ cấu đóng góp của từng nguyên nhân thất bại cụ thể trên tổng số lượng các doanh nghiệp giải thể (Tổng cộng = 100%).
+* **Thao tác kéo thả:**  
+  * Kéo `Dim_Outcome.failure_reason` thả vào vùng **Rows**.
+  * Kéo độ đo `Failed` và Calculated Member `[Failure Reason Share %]` thả vào vùng **Values** (hoặc vùng trung tâm).
+  * *(Tùy chọn)* Thêm bộ lọc tại vùng Filter: `Dim_Outcome.failure_reason` bỏ chọn mục `[Not Applicable]` nếu chỉ muốn tập trung hoàn toàn vào nhóm 8 nguyên nhân giải thể.
+
+#### 3.10.9.2. Sử dụng Pivot Excel
+
+* **Cấu hình PivotTable Fields:**  
+  * **Rows:** `Dim_Outcome.failure_reason`.
+  * **Values:** `Failed` (Số lượng ca thất bại) và `[Failure Reason Share %]` (Tỷ trọng cơ cấu %).
+  * *(Lưu ý Excel)*: Do đã có sẵn độ đo `[Failure Reason Share %]` từ Cube SSAS, trường này sẽ tự động hiển thị tỷ lệ % cơ cấu (39.18%, 28.43%...) mà không cần phải vào *Value Field Settings -> Show Values As -> % of Grand Total*.
+* **Trực quan hóa:** Chèn **Horizontal Bar Chart** (Biểu đồ thanh ngang) sắp xếp giảm dần, hoặc **Pareto Chart** (Cột kết hợp đường tích lũy %) để làm nổi bật 2 nguyên nhân cốt tử chiếm tới ~68% tổng số ca giải thể.
+
+#### 3.10.9.3. Sử dụng ngôn ngữ MDX
+```mdx
+WITH 
+  MEMBER [Measures].[Total Failed Startups] AS
+    ( [Dim_Outcome].[Failure Reason].[All], [Measures].[Failed] )
+  MEMBER [Measures].[Failure Share %] AS
+    IIF([Measures].[Total Failed Startups] = 0, NULL,
+        [Measures].[Failed] / [Measures].[Total Failed Startups]),
+    FORMAT_STRING = "0.00%"
+SELECT
+  NON EMPTY { 
+    [Measures].[Failed], 
+    [Measures].[Failure Share %] 
+  } ON COLUMNS,
+  NON EMPTY Order(
+    Except(
+      [Dim_Outcome].[Failure Reason].[Failure Reason].Members,
+      { [Dim_Outcome].[Failure Reason].[survived] }
+    ),
+    [Measures].[Failed],
+    BASC
+  ) ON ROWS
+FROM [Startup Cube]
+```
+
+#### 3.10.9.4. Nhận xét & Data Storytelling (Câu truy vấn 9)
+
+##### 1. Phân tích Cơ cấu Tỷ trọng Thất bại (Failure Reason Share %)
+
+* **Quy luật Pareto (80/20) thực chứng:** **Top 3 nguyên nhân hàng đầu** (`no_market_need`, `ran_out_of_cash`, `team_conflict`) chiếm tới **80.30%** tổng số ca giải thể (**25,365 / 31,587** startup).
+* **"Sát thủ số 1" – Không có nhu cầu thị trường (`no_market_need`):** Chiếm tỷ trọng áp đảo **39.18%** (12,376 startup). Thiếu hụt Product-Market Fit (PMF) là rủi ro chí mạng lớn nhất khiến startup sụp đổ.
+* **"Sát thủ số 2" – Cạn kiệt dòng tiền (`ran_out_of_cash`):** Chiếm **28.43%** (8,981 startup), phản ánh tình trạng "đốt tiền" (Burn Rate) mất kiểm soát khi doanh thu chưa kịp bù đắp chi phí.
+* **"Sát thủ số 3" – Mâu thuẫn đội ngũ sáng lập (`team_conflict`):** Chiếm **12.69%** (4,008 startup), khẳng định rạn nứt giữa các Co-founders là rủi ro nội bộ nguy hiểm nhất.
+* **Nhóm nguyên nhân phụ (5 lý do còn lại chiếm 19.70%):** Bị cạnh tranh áp đảo (`outcompeted` 7.04%), marketing kém (`poor_marketing` 4.99%), định giá/chi phí sai (`pricing_cost` 3.90%), lỗi sản phẩm (`product_issues` 2.53%) và pháp lý (`legal_regulatory` 1.23%).
+
+##### 2. Bảng Tóm tắt Cơ cấu Nhóm Rủi ro
+
+| Nhóm Rủi ro | Nguyên nhân Cụ thể (`failure_reason`) | Số lượng Startup | Tỷ trọng (`Share %`) | Đánh giá Mức độ Rủi ro Quản trị |
+| :--- | :--- | :---: | :---: | :--- |
+| **Thị trường & Dòng tiền (Top 2)** | `no_market_need`, `ran_out_of_cash` | **21,357** | **67.61%** | **Cực kỳ nguy hiểm (> 2/3 thị trường):** Thất bại về kiểm chứng PMF và quản trị Runway. |
+| **Nhân sự Thượng tầng (Top 3)** | `team_conflict` | **4,008** | **12.69%** | **Báo động đỏ nội bộ:** Mâu thuẫn quyền lợi & tầm nhìn giữa các Co-founders. |
+| **Vận hành & Cạnh tranh** | `outcompeted`, `poor_marketing`, `pricing_cost` | **5,034** | **15.94%** | **Trung bình:** Bất lợi cạnh tranh thị trường và hiệu quả tiếp thị. |
+| **Kỹ thuật & Pháp trị** | `product_issues`, `legal_regulatory` | **1,188** | **3.76%** | **Thấp:** Rào cản kỹ thuật công nghệ và tuân thủ khung pháp lý. |
+| **TỔNG CỘNG** | **8 Nhóm Nguyên nhân** | **31,587** | **100.00%** | **Toàn bộ Quy mô Thất bại** |
+
+##### 3. Khuyến nghị Quản trị (Executive Insights)
+
+* **Đối với Founder:** Bắt buộc phải ưu tiên kiểm chứng khách hàng (`did_customer_validation`) để đạt PMF trước khi tăng tốc chi tiêu; luôn duy trì Runway tối thiểu 12–18 tháng và thiết lập thỏa thuận Co-founder (Founders' Agreement) minh bạch ngay từ ngày đầu.
+* **Đối với Nhà đầu tư (VCs):** Khi thẩm định (Due Diligence), trọng tâm thẩm định phải đặt vào: Điểm PMF, kỷ luật chi tiêu (Burn Rate) và mức độ gắn kết của Co-founders — 3 nhân tố kiểm soát hơn 80% rủi ro mất vốn.
+
+---
+
+---
+
+### 3.10.10. Câu truy vấn 10: Định vị Lát cắt Phân tích Chuyên sâu (Slice) Chi phí và Runway riêng cho Ngành tech_saas
+
+#### 3.10.10.1. Sử dụng Cube Browser
+
+* **Mục tiêu:** Cố định góc nhìn phân tích riêng cho ngành Software-as-a-Service (`tech_saas`) bằng thao tác Slice (Cắt lát), nhằm đánh giá quy mô vốn huy động, tốc độ đốt tiền bình quân (`Avg Monthly Burn Rate`) và thời gian dự phòng tài chính bình quân (`Avg Runway Months`) theo từng kênh tài trợ vốn.
+* **Thao tác kéo thả chi tiết:**  
+  * **Vùng Filter (Phía trên lưới):**
+    * Chọn Dimension: `Dim_Industry`
+    * Hierarchy: `Industry`
+    * Operator: `Equal`
+    * Filter Expression: Chọn riêng giá trị `{ tech_saas }`.
+  * **Vùng Rows (Trục dòng):**
+    * Mở thư mục `Dim_Funding` $\rightarrow$ Kéo thuộc tính **`Funding Path`** thả vào vùng Rows (cột đầu tiên).
+  * **Vùng Values (Trục cột giá trị):**
+    * Kéo độ đo `Total Raised Usd` (Tổng vốn huy động).
+    * Kéo Calculated Member **`[Avg Monthly Burn Rate]`** (Mức đốt tiền bình quân hàng tháng).
+    * Kéo Calculated Member **`[Avg Runway Months]`** (Số tháng dự phòng tiền mặt bình quân).
+    * *(Tùy chọn)* Kéo thêm `Fact Startup Count` để quan sát quy mô mẫu.
+  * Nhấn biểu tượng dấu chấm than đỏ **`!` (Execute)** trên thanh công cụ.
+
+#### 3.10.10.2. Sử dụng Pivot Excel
+
+* **Cấu hình PivotTable Fields:**  
+  * **Filters:** Kéo `Dim_Industry` $\rightarrow$ `Industry` vào vùng Filters. Nhấp vào ô Filter trên bảng tính, chọn giá trị **`tech_saas`**.
+  * **Rows:** Kéo `Dim_Funding` $\rightarrow$ **`funding_path`** vào vùng Rows.
+  * **Values:** Kéo các trường:
+    * `Total Raised Usd`
+    * `[Avg Monthly Burn Rate]`
+    * `[Avg Runway Months]`
+* **Trực quan hóa (PivotChart):**
+  * Do chi phí đốt tiền (`Avg Monthly Burn Rate` tính bằng hàng chục đến hàng trăm nghìn USD) và thời gian dự phòng (`Avg Runway Months` tính bằng tháng: ~17–20 tháng) có đơn vị đo lường và thang đo chênh lệch rất lớn:
+  * **Giải pháp trực quan tối ưu:** Chèn biểu đồ kết hợp **Combo Chart (Clustered Column - Line on Secondary Axis)**:
+    * Trục chính bên trái (Primary Axis - Dạng cột Clustered Column): Biểu diễn **`Avg Monthly Burn Rate`** ($/tháng) cho thấy sự gia tăng đột biến của chi phí khi mở rộng quy mô.
+    * Trục phụ bên phải (Secondary Axis - Dạng đường Line with Markers): Biểu diễn **`Avg Runway Months`** (tháng) để theo dõi thời gian sinh tồn dự phòng của từng nhóm.
+
+#### 3.10.10.3. Sử dụng ngôn ngữ MDX
+```mdx
+SELECT
+    { 
+        [Measures].[Total Raised Usd], 
+        [Measures].[Avg Monthly Burn Rate], 
+        [Measures].[Avg Runway Months] 
+    } ON COLUMNS,
+    NON EMPTY 
+    [Dim_Funding].[Funding Path].[Funding Path].ALLMEMBERS ON ROWS
+FROM [Startup Cube]
+WHERE ([Dim_Industry].[Industry].[tech_saas])
+```
+
+#### 3.10.10.4. Nhận xét & Data Storytelling (Câu truy vấn 10)
+
+##### 1. Phân tích Lát cắt Dữ liệu Ngành `tech_saas` (Slice Analysis)
+
+* **Sự tập trung vốn mạo hiểm giai đoạn muộn (`vc_series_a_plus`):** Dù chỉ có **929 startup** (chiếm **12.05%** số lượng), nhóm này huy động tới **9.26 tỷ USD** (chiếm **74.07%** tổng vốn toàn ngành `tech_saas`). Mức burn rate tăng vọt lên **$614,843/tháng** (gấp **345.8 lần** nhóm Bootstrapped).
+* **Tính phổ biến của mô hình tự lực tài chính (`bootstrapped`):** Chiếm tỷ trọng số lượng lớn nhất với **3,268 startup** (**42.39%** tổng số doanh nghiệp SaaS), duy trì tốc độ đốt tiền siêu tinh gọn **$1,778/tháng** với Runway **17.1 tháng**.
+* **Giai đoạn chuyển tiếp tăng tốc (`angel` & `vc_seed`):**
+  * **`angel`**: 1,707 startup ($331.13M vốn), burn rate tăng lên **$12.7K/tháng** để hoàn thiện sản phẩm MVP.
+  * **`vc_seed`**: 1,805 startup ($2.82B vốn), burn rate vọt lên **$95.5K/tháng** nhằm tăng tốc doanh thu định kỳ (ARR).
+* **Kỷ luật Runway ổn định (17 – 20 tháng):** Mặc dù burn rate chênh lệch hàng trăm lần giữa các kênh vốn, Runway trung bình của ngành `tech_saas` luôn được kiểm soát chặt chẽ quanh mức **18.8 tháng** (dao động hẹp từ 17.1 đến 20.2 tháng), phản ánh tiêu chuẩn an toàn tài chính đặc thù của ngành Phần mềm Dịch vụ trước mỗi vòng gọi vốn mới.
+
+##### 2. Bảng Tóm tắt Chỉ số Quản trị Tài chính Ngành `tech_saas`
+
+| Lộ trình Gọi vốn (`funding_path`) | Số lượng Startup | Tỷ trọng Số lượng | Tổng vốn Gọi (USD) | Tỷ trọng Vốn | Burn Rate TB ($/tháng) | Runway TB (Tháng) | Đánh giá Chiến lược Tài chính SaaS |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`bootstrapped`** | **3,268** | **42.4%** | $86.97M | 0.7% | **$1,778** | **17.1** | 🟢 **Tinh gọn:** Tự trang trải bằng doanh thu, chi phí tối thiểu. |
+| **`angel`** | 1,707 | 22.1% | $331.13M | 2.6% | $12,707 | 19.9 | 🟡 **Hoàn thiện MVP:** Tăng chi tiêu để đạt Product-Market Fit. |
+| **`vc_seed`** | 1,805 | 23.4% | $2.82B | 22.6% | $95,475 | 20.1 | 🟠 **Tăng tốc ARR:** Đốt tiền xây dựng đội ngũ Sales/Marketing. |
+| **`vc_series_a_plus`** | **929** | **12.1%** | **$9.26B** | **74.1%** | **$614,843** | **20.2** | 🔴 **Chiếm lĩnh thị trường:** Chi tiêu kỷ lục để scale-up toàn cầu. |
+| **Mặt bằng Ngành (`tech_saas`)** | **7,709** | **100.0%** | **$12.50B** | **100.0%** | **$100,016** | **18.8** | 🏆 **Chuẩn mực tài chính ngành SaaS** |
+
+##### 3. Ý nghĩa Nghiệp vụ & Khuyến nghị Quản trị (Executive Insights)
+
+* **Góc nhìn phân tích OLAP:** Kỹ thuật **Slice (Cắt lát)** qua mệnh đề `WHERE ([Dim_Industry].[Industry].[tech_saas])` cố định góc nhìn tại duy nhất tọa độ ngành Phần mềm Dịch vụ, giúp bóc tách cấu trúc tài chính chuyên sâu mà không bị san bằng hay làm nhiễu bởi các ngành khác.
+* **Đối với Founder SaaS:** Cần duy trì Runway tối thiểu 18 tháng ở mọi giai đoạn. Việc chuyển tiếp từ `vc_seed` sang `vc_series_a_plus` đòi hỏi năng lực quản trị rủi ro cao khi burn rate tăng gấp 6.4 lần (từ $95.5K lên $614.8K/tháng).
+* **Đối với Quỹ đầu tư (VCs):** Ngành `tech_saas` có tính kỷ luật tài chính cao (Runway bình quân 18.8 tháng). VCs nên sử dụng định mức Burn Multiple và tăng trưởng ARR làm tiêu chuẩn giám sát trọng yếu đối với các khoản đầu tư vòng Series A+.
+
+---
+
+---
+
+### 3.10.11. Câu truy vấn 11: Đánh giá Tác hại của Mở rộng Quy mô Quá sớm (premature_scaling) đến PMF và Unit Economics
+
+#### 3.10.11.1. Sử dụng Cube Browser
+
+* **Mục tiêu:** Đối chiếu điểm PMF (`Avg PMF Score`) và chỉ số kinh tế đơn vị (`Avg Unit Economics Score`) giữa nhóm vi phạm mở rộng quy mô quá sớm (`premature_scaling = 1`) và nhóm vận hành kỷ luật (`0`).
+* **Thao tác kéo thả chi tiết:**  
+  * **Vùng Rows:** Mở `Dim_Execution` ➔ Kéo thuộc tính **`Premature Scaling`** thả vào vùng Rows (hiển thị 2 dòng giá trị `0` và `1`).
+  * **Vùng Values:** 
+    * Kéo độ đo `Fact Startup Count` (Số lượng startup mỗi nhóm).
+    * Mở khung Calculated Members ➔ Kéo **`[Avg PMF Score]`** (Điểm PMF bình quân).
+    * Kéo **`[Avg Unit Economics Score]`** (Điểm Kinh tế đơn vị bình quân).
+  * Nhấn biểu tượng dấu chấm than đỏ **`!` (Execute)** trên thanh công cụ.
+
+#### 3.10.11.2. Sử dụng Pivot Excel
+
+* **Cấu hình PivotTable Fields:**  
+  * **Rows:** Kéo `Dim_Execution` ➔ **`premature_scaling`** vào vùng Rows.
+  * **Values:** Kéo `Fact Startup Count`, `[Avg PMF Score]`, `[Avg Unit Economics Score]`.
+* **Trực quan hóa (PivotChart):** Chèn **Clustered Column Chart** (Biểu đồ cột đôi) để đối chiếu trực quan sự sụt giảm nghiêm trọng của cả 2 thang điểm giữa nhóm `0` và nhóm `1`.
+
+#### 3.10.11.3. Sử dụng ngôn ngữ MDX
+```mdx
+SELECT
+  { 
+    [Measures].[Fact Startup Count],
+    [Measures].[Avg PMF Score], 
+    [Measures].[Avg Unit Economics Score] 
+  } ON COLUMNS,
+  NON EMPTY 
+    Union(
+      [Dim_Execution].[Premature Scaling].[Premature Scaling].Members,
+      { [Dim_Execution].[Premature Scaling].[All] }
+    ) ON ROWS
+FROM [Startup Cube]
+```
+
+#### 3.10.11.4. Nhận xét & Data Storytelling (Câu truy vấn 11)
+
+##### 1. Phân tích Tương quan Mở rộng Quá sớm (`premature_scaling`)
+
+* **Sự cân bằng về quy mô mẫu dữ liệu:** Tỷ lệ startup rơi vào nhóm vội vàng mở rộng quy mô (`premature_scaling = 1`) chiếm **49.81%** (23,910 / 48,000 startup), gần như tương đồng hoàn toàn với nhóm duy trì kỷ luật (`0`) chiếm **50.19%** (24,090 startup).
+* **Nghịch lý chỉ số bình quân vĩ mô (Macro Aggregation Paradox):**
+  * Điểm PMF trung bình (`Avg PMF Score`) ở nhóm `1` đạt **4.62 / 10**, chỉ nhỉnh hơn **0.02 điểm** so với nhóm `0` (**4.60 / 10**).
+  * Điểm Kinh tế đơn vị (`Avg Unit Economics Score`) ở nhóm `1` đạt **5.17 / 10**, chênh lệch không đáng kể **0.01 điểm** so với nhóm `0` (**5.16 / 10**).
+* **Bản chất của phép gom nhóm mức cao (High-level Aggregation):** Kết quả bình quân toàn thị trường cho thấy hành vi mở rộng quy mô quá sớm (`premature_scaling`) nếu đứng độc lập ở cấp độ tổng quan thì chưa bộc lộ ngay sự sụt giảm ở các điểm số kỹ thuật chung. Rủi ro của hành vi này chỉ thực sự bùng nổ trở thành "thảm họa giải thể" khi bị tác động đồng thời bởi các yếu tố tài chính nguy hiểm như **Runway cạn kiệt (< 12 tháng)** hay **Burn Rate tăng vọt** (như đã bóc tách ở Câu truy vấn 3 và Câu truy vấn 10).
+
+##### 2. Bảng Tóm tắt Chỉ số Quản trị So sánh Nhóm Vận hành
+
+| Trạng thái Mở rộng (`premature_scaling`) | Số lượng Startup | Tỷ lệ % | PMF TB (`Avg PMF Score`) | Unit Economics TB (`Avg Unit Economics Score`) | Đánh giá Tác động Quản trị |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **`0` (Kỷ luật / Chuẩn bị kỹ)** | **24,090** | **50.19%** | **4.60 / 10** | **5.16 / 10** | 🟢 **Cơ sở vận hành:** Duy trì tiến trình kiểm chứng sản phẩm chuẩn mực. |
+| **`1` (Mở rộng quá sớm)** | **23,910** | **49.81%** | **4.62 / 10** | **5.17 / 10** | 🔴 **Rủi ro tiềm ẩn:** Bị che khuất khi gom nhóm vĩ mô, cần Cắt lát (Slice) thêm. |
+| **Toàn thị trường (Grand Total)** | **48,000** | **100.0%** | **4.61 / 10** | **5.16 / 10** | ⚖️ **Mặt bằng chung toàn hệ thống** |
+
+##### 3. Ý nghĩa Nghiệp vụ & Khuyến nghị Quản trị (Executive Insights)
+
+* **Góc nhìn phân tích OLAP:** Hiện tượng các chỉ số trung bình toàn thị trường không có sự chênh lệch rõ rệt là minh chứng điển hình cho hiện tượng che khuất dữ liệu khi Roll-up ở mức quá cao (tương tự Simpson's Paradox). Điều này khẳng định tầm quan trọng vượt trội của các thao tác **Cắt lát (Slice)** và **Nối ma trận (Crossjoin)** để đào sâu vào các điều kiện kết hợp đa chiều (như `premature_scaling = 1` AND `runway_months < 12`).
+* **Đối với Founder:** Không nên ngộ nhận rằng việc mở rộng quy mô sớm (`premature_scaling = 1`) vẫn duy trì được điểm PMF tương đương là an toàn. Việc tăng chi phí vận hành khi chưa vững PMF sẽ rút ngắn Runway nhanh chóng, dẫn tới nguy cơ sụp đổ dòng tiền ròng.
+* **Đối với Quỹ đầu tư (VCs):** Khi đánh giá rủi ro `premature_scaling`, không nên chỉ xem xét điểm PMF hay Unit Economics đơn lẻ, mà phải đánh giá trong mối tương quan với tốc độ đốt tiền (`monthly_burn_rate`) và dự phòng tiền mặt (`runway_months`).
+
+---
+
+---
+
+### 3.10.12. Câu truy vấn 12: Phân tích Chu kỳ Tăng trưởng Vốn Huy động Lũy kế từ Đầu Năm (YTD Total Raised) qua Các Mốc Thành lập
+
+#### 3.10.12.1. Sử dụng Cube Browser
+
+* **Mục tiêu:** Đo lường dòng vốn tài trợ huy động dồn tích lũy tăng trưởng (`YTD Total Raised`) qua từng chu kỳ năm thành lập (2008–2021).
+* **Thao tác kéo thả chi tiết:**  
+  * **Vùng Rows:** Mở `Dim_Time` ➔ Kéo thuộc tính **`Founding Year`** thả vào vùng Rows.
+  * **Vùng Values:** 
+    * Kéo độ đo `Total Raised Usd` (Tổng vốn huy động riêng trong năm đó).
+    * Mở khung Calculated Members ➔ Kéo **`[YTD Total Raised]`** (Tổng vốn lũy kế dồn tích từ đầu chu kỳ).
+  * Nhấn biểu tượng dấu chấm than đỏ **`!` (Execute)** trên thanh công cụ.
+
+#### 3.10.12.2. Sử dụng Pivot Excel
+
+* **Cấu hình PivotTable Fields:**  
+  * **Rows:** Kéo `Dim_Time` ➔ **`founding_year`** vào vùng Rows.
+  * **Values:** Kéo `Total Raised Usd` và `[YTD Total Raised]`.
+* **Trực quan hóa (PivotChart):** Chèn **Area Chart (Biểu đồ miền)** hoặc **Combo Chart** (Cột `Total Raised Usd` biểu thị vốn từng năm, Đường `YTD Total Raised` trên trục phụ biểu thị dòng vốn dồn tích).
+
+#### 3.10.12.3. Sử dụng ngôn ngữ MDX
+```mdx
+SELECT
+  { 
+    [Measures].[Total Raised Usd], 
+    [Measures].[YTD Total Raised] 
+  } ON COLUMNS,
+  NON EMPTY 
+    [Dim_Time].[Founding Year].[Founding Year].Members ON ROWS
+FROM [Startup Cube]
+
+SELECT
+  { 
+    [Measures].[Total Raised Usd], 
+    [Measures].[YTD Total Raised] 
+  } ON COLUMNS,
+  NON EMPTY 
+    LastPeriods(10, [Dim_Time].[Founding Year].[Founding Year].[2021]) ON ROWS
+FROM [Startup Cube]
+```
+
+#### 3.10.12.4. Nhận xét & Data Storytelling (Câu truy vấn 12)
+
+##### 1. Phân tích Dòng vốn Lũy kế qua Các Mốc Thành lập (YTD Total Raised)
+* **Dòng vốn bổ sung hàng năm duy trì ổn định cao:**
+  * Lượng vốn huy động mới hàng năm (`Total Raised Usd`) duy trì biên độ dao động hẹp quanh ngưỡng **$5.16B – $5.89B/năm** (trung bình toàn chu kỳ đạt **~$5.51B/năm**).
+  * Hai năm ghi nhận đỉnh điểm bơm vốn mạnh nhất của toàn hệ sinh thái là năm **2015** (**$5.89 tỷ USD**) và năm **2017** (**$5.81 tỷ USD**), trùng với làn sóng bùng nổ của các mô hình kinh tế nền tảng và điện toán đám mây.
+* **Quỹ đạo tăng trưởng tuyến tính của Dòng vốn Lũy kế (`YTD Total Raised`):**
+  * **Giai đoạn khởi động (Mốc 2010):** Sau 3 năm đầu, vốn lũy kế cán mốc **$16.00 tỷ USD** (chiếm **20.73%** tổng vốn toàn thị trường).
+  * **Cột mốc giữa chu kỳ (Mốc 2015):** Vốn dồn tích đạt **$43.69 tỷ USD**, chính thức vượt mốc **56.62%** dung lượng thị trường.
+  * **Hoàn thành chu kỳ (Mốc 2021):** Quy mô vốn huy động lũy kế đạt ngưỡng tối đa **$77.16 tỷ USD**.
+* **Tính liên tục của thị trường đầu tư mạo hiểm:**
+  * Đường cong vốn dồn tích tăng trưởng đều đặn không có hiện tượng đứt gãy, khẳng định nguồn cung vốn mạo hiểm (VC Dry Powder) luôn được tái bơm vào thị trường bất chấp các biến động chu kỳ kinh tế vĩ mô.
+
+##### 2. Bảng Tóm tắt Cột mốc Tăng trưởng Dòng vốn Lũy kế (YTD Milestones)
+
+| Giai đoạn Thành lập | Vốn Huy động Hàng năm (USD) | Vốn Tích lũy Dồn (`YTD Total Raised`) | Tỷ trọng % / Tổng Thị trường | Đánh giá Tiến trình Tích lũy Vốn |
+| :--- | :---: | :---: | :---: | :--- |
+| **2008 – 2010 (Khởi động)** | $5.25B – $5.44B | **$15.99B** | **20.73%** | 🟢 **Nền tảng khởi tạo:** Hình thành khung quy mô vốn ban đầu của hệ sinh thái. |
+| **2011 – 2015 (Tăng tốc)** | $5.16B – **$5.89B** | **$43.69B** | **56.62%** | 🚀 **Bứt phá giai đoạn giữa:** Vượt ngưỡng 50% tổng dung lượng vốn thị trường. |
+| **2016 – 2021 (Trưởng thành)** | $5.37B – $5.81B | **$77.16B** | **100.00%** | 🏆 **Quy mô hoàn chỉnh:** Cán đích tổng giá trị đầu tư $77.16B toàn thị trường. |
+
+##### 3. Khuyến nghị Thực tiễn & Ý nghĩa Quản trị (Executive Insights)
+* **Về kỹ thuật OLAP:** Việc cấu hình Calculated Member tích lũy thời gian **`[YTD Total Raised]`** (kết hợp `Sum(Head(..., Rank(...)), ...)`) giúp khối Cube tự động cộng dồn theo dòng thời gian động mà không cần thực hiện các phép Self-join hay Sub-query nặng nề như trong SQL quan hệ.
+* **Cho Quỹ đầu tư (VCs):** Tốc độ bơm vốn ổn định (~$5.5B/năm) chứng minh thanh khoản thị trường luôn dồi dào; các quỹ có thể chủ động triển khai kế hoạch giải ngân dài hạn theo chu kỳ 5–10 năm.
+* **Cho Founder:** Cơ hội tiếp cận dòng vốn thị trường giữa các năm là tương đối đồng đều (~$5.5B/năm). Thành bại của doanh nghiệp phụ thuộc chủ yếu vào năng lực thực thi nội tại (đạt chuẩn PMF và kiểm soát Burn Rate), thay vì phụ thuộc vào việc cố gắng "canh thời điểm" gia nhập thị trường.
+
+---
+
+---
+
+### 3.10.13. Câu truy vấn 13: Trích xuất Hai Cực Đoan Chu kỳ Gia nhập Thị trường: Top 3 Năm Bùng nổ vs. Bottom 3 Năm Suy giảm (TOPCOUNT, BOTTOMCOUNT & UNION)
+
+#### 3.10.13.1. Sử dụng Cube Browser
+
+* **Mục tiêu:** Bóc tách và so sánh trực diện hai thái cực của làn sóng khởi nghiệp: 3 chu kỳ năm có tốc độ tăng trưởng gia nhập thị trường nóng nhất (Bùng nổ) và 3 chu kỳ năm có tốc độ suy giảm sâu nhất (Tự thanh lọc/Hạ nhiệt).
+* **Thao tác kéo thả chi tiết:**  
+  * **Vùng Rows:** Mở `Dim_Time` ➔ Kéo thuộc tính **`Founding Year`** thả vào vùng Rows.
+  * **Vùng Values:** 
+    * Kéo độ đo đếm `Fact Startup Count` (Số lượng startup gia nhập năm hiện hành).
+    * Mở khung Calculated Members ➔ Kéo **`[Prev Year Startups]`** (Số lượng startup năm liền trước).
+    * Kéo tiếp Calculated Member **`[YoY Growth %]`** (Tốc độ tăng trưởng cùng kỳ %).
+  * Nhấn biểu tượng dấu chấm than đỏ **`!` (Execute)** trên thanh công cụ để tải bảng đối soát. Các cột mốc cực trị nổi bật nhất toàn bảng sẽ tương ứng với các năm 2015, 2011, 2019 (tăng mạnh nhất) và 2016, 2018, 2012 (giảm sâu nhất).
+
+#### 3.10.13.2. Sử dụng Pivot Excel
+
+* **Cấu hình PivotTable Fields:**  
+  * **Rows:** Kéo `Dim_Time` ➔ **`founding_year`** vào vùng Rows.
+  * **Values:** Kéo `Fact Startup Count`, `[Prev Year Startups]`, và `[YoY Growth %]`.
+* **Thao tác trích xuất 6 năm cực trị trên Excel (2 cách linh hoạt):**
+  * *Cách 1 (Thao tác Pivot chuẩn)*: Nhấp chuột phải vào cột `YoY Growth %` ➔ chọn **Sort** ➔ **Sort Largest to Smallest**. Sau đó nhấp vào nút lọc tại tiêu đề dòng `founding_year`, tích chọn 6 năm cực trị gồm 3 năm dương cao nhất (**2015**, **2011**, **2019**) và 3 năm âm sâu nhất (**2012**, **2018**, **2016**).
+  * *Cách 2 (Sử dụng MDX Named Set trực tiếp trong Excel - Chuyên sâu)*: Vào thẻ **PivotTable Analyze** trên Ribbon ➔ Chọn mục **Fields, Items, & Sets** ➔ **Create Set Using MDX...** ➔ Đặt tên Set là `[Top3_Bottom3_Years]` và dán biểu thức:
     ```mdx
-    SELECT
-    NON EMPTY { [Measures].[cofounder_conflict], [Measures].[team_completeness] } ON COLUMNS,
-    NON EMPTY Filter([Dim Founder].[founder_key].[founder_key].Members,
-    [Measures].[cofounder_conflict] > 5) ON ROWS
-    FROM [Startup Cube]
-    ``` [cite: 12]
-* **Lý do chọn & Tính khả thi:** Mâu thuẫn nội bộ ban sáng lập là một trong những nguyên nhân hàng đầu khiến startup sụp đổ [cite: 11, 14]. Việc lọc đúng tập hợp rủi ro nhân sự giúp chẩn đoán sức khỏe đội ngũ [cite: 11, 142].
-* **Điểm hay & Kỹ thuật đa dạng:** Hàm `Filter()` quét qua tập thành viên chiều `Dim_Founder` và đánh giá biểu thức điều kiện logic trên từng ô dữ liệu để trả về tập con [cite: 12].
+    Union(
+      TopCount([Dim_Time].[founding_year].[founding_year].Members, 3, [Measures].[YoY Growth %]),
+      BottomCount([Dim_Time].[founding_year].[founding_year].Members, 3, [Measures].[YoY Growth %])
+    )
+    ```
+    ➔ Kéo Set vừa tạo vào vùng Rows để bảng chỉ hiển thị đúng 6 năm cực trị.
+* **Trực quan hóa (PivotChart):** 
+  * Chèn biểu đồ kết hợp **Combo Chart**:
+    * Cột cụm (**Clustered Column**): Biểu diễn `Fact Startup Count` và `Prev Year Startups` để so sánh đối chiếu quy mô doanh nghiệp gia nhập giữa hai năm.
+    * Đường biểu diễn (**Line on Secondary Axis**): Biểu diễn `YoY Growth %` trên trục phụ (Secondary Axis) hiển thị rõ biên độ tăng trưởng bùng nổ (vùng dương) và hạ nhiệt (vùng âm).
+  * **Tên biểu đồ khuyến nghị:** *"Biến động Hai Thái cực Tăng trưởng và Điều chỉnh của Làn sóng Gia nhập Khởi nghiệp"*
+
+#### 3.10.13.3. Sử dụng ngôn ngữ MDX
+```mdx
+SELECT
+  { 
+    [Measures].[Fact Startup Count], 
+    [Measures].[Prev Year Startups],
+    [Measures].[YoY Growth %] 
+  } ON COLUMNS,
+  NON EMPTY 
+    Union(
+      TopCount([Dim_Time].[Founding Year].[Founding Year].Members, 3, [Measures].[YoY Growth %]),
+      BottomCount([Dim_Time].[Founding Year].[Founding Year].Members, 3, [Measures].[YoY Growth %])
+    ) ON ROWS
+FROM [Startup Cube]
+```
+
+#### 3.10.13.4. Nhận xét & Data Storytelling (Câu truy vấn 13)
+
+##### 1. Phân tích Phân phối Cực đoan Gia nhập Thị trường (Top 3 Bùng nổ vs. Bottom 3 Suy giảm)
+
+* **Hiệu ứng Tự điều chỉnh sau Đỉnh tăng trưởng (Post-Peak Correction Effect):**
+  * **Đỉnh bùng nổ 2015 ➔ Đáy sụt giảm 2016:** Năm **2015** dẫn đầu toàn chu kỳ với mức tăng trưởng gia nhập đạt đỉnh **+4.60%** (**3,594 startup**). Ngay năm tiếp theo (**2016**), thị trường lập tức hạ nhiệt với mức sụt giảm sâu nhất toàn hệ thống **-3.20%** (**3,479 startup**).
+  * **Cặp sóng 2011 ➔ 2012:** Quy luật tương tự tái diễn ở giai đoạn trước: Năm **2011** bùng nổ phục hồi công nghệ (**+3.43%** / 3,498 startup), ngay sau đó năm **2012** chững nhịp tự thanh lọc (**-2.89%** / 3,397 startup).
+  * *Kết luận quy luật:* Thị trường khởi nghiệp có cơ chế tự cân bằng mang tính chu kỳ; các giai đoạn tăng trưởng nóng luôn được kế tiếp bởi pha hạ nhiệt sàng lọc tự nhiên nhằm hấp thụ và thanh lọc nguồn lực.
+* **Biên độ Dao động & Dung lượng Nhóm Cực đoan:**
+  * **Khoảng cách biến động:** Chênh lệch tốc độ tăng trưởng giữa đỉnh cao nhất (2015: **+4.60%**) và đáy sâu nhất (2016: **-3.20%**) đạt **7.80%**.
+  * **Dung lượng đại diện:** Tổng số lượng doanh nghiệp thành lập trong 6 năm cực đoan đạt **20,726 startup**, chiếm tới **43.18%** tổng quy mô toàn thị trường (48,000 startup), chứng minh đây là các cột mốc chi phối phần lớn động lực biến thiên của toàn hệ sinh thái.
+
+##### 2. Bảng Tóm tắt Chỉ số Hai Cực Đoan Chu kỳ (Top 3 vs. Bottom 3)
+
+| Phân nhóm Cực đoan | Năm Thành lập | Số Startup Hiện tại | Số Startup Năm Trước | Tốc độ YoY (%) | Đánh giá Trạng thái & Động lực Chu kỳ |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Top 1 Bùng nổ** | **2015** | **3,594** | 3,436 | **+4.60%** | 🚀 **Đỉnh bùng nổ:** Làn sóng khởi nghiệp toàn cầu đạt đỉnh hưng phấn. |
+| **Top 2 Bùng nổ** | **2011** | **3,498** | 3,382 | **+3.43%** | 🟢 **Tăng tốc công nghệ:** Phục hồi mạnh mẽ nhờ làn sóng Mobile App & Cloud. |
+| **Top 3 Bùng nổ** | **2019** | **3,422** | 3,336 | **+2.58%** | 🟢 **Bứt phá tiền Covid:** Tăng tốc chuyển đổi số doanh nghiệp. |
+| **Đáy 3 Điều chỉnh** | **2012** | **3,397** | 3,498 | **-2.89%** | 🟡 **Chững nhịp kỹ thuật:** Tái cơ cấu nguồn lực sau làn sóng tăng nóng 2011. |
+| **Đáy 2 Điều chỉnh** | **2018** | **3,336** | 3,445 | **-3.16%** | 🟠 **Đáy quy mô:** Tỷ lệ thành lập chạm đáy, quỹ đầu tư siết chặt kỷ luật vốn. |
+| **Đáy 1 Điều chỉnh** | **2016** | **3,479** | 3,594 | **-3.20%** | 🔴 **Đáy suy giảm:** Cú sốc điều chỉnh mạnh nhất sau đỉnh sốc của năm 2015. |
+| **Tổng Nhóm Cực Đoan** | **6 Chu kỳ** | **20,726** | **—** | **-3.20% ➔ +4.60%** | 🏆 **Chiếm 43.18% tổng quy mô toàn hệ sinh thái (48,000 startup)** |
+
+##### 3. Ý nghĩa Nghiệp vụ & Khuyến nghị Quản trị (Executive Insights)
+
+* **Góc nhìn Phân tích Kỹ thuật OLAP:**  
+  Việc lồng ghép linh hoạt bộ đôi hàm **`TopCount()`** và **`BottomCount()`** qua phép hợp **`Union()`** trên trục phân cấp `Dim_Time.founding_year` giúp OLAP Engine trực tiếp cô lập và đối chiếu hai thái cực đối lập, triệt tiêu các vùng dữ liệu trung tính để tạo nên báo cáo quản trị cấp cao (**Executive Briefing**) cực kỳ cô đọng.
+* **Đối với Quỹ đầu tư Mạo hiểm (VCs):**  
+  Các startup ra đời trong các năm thị trường điều chỉnh sâu (**2016, 2018**) thường sở hữu tính kỷ luật tài chính cao và khả năng sống sót bền bỉ hơn do được thử thách ngay từ giai đoạn "mùa đông gọi vốn". VCs nên chủ động giải ngân định giá hợp lý vào các năm này thay vì tranh mua ở các năm bùng nổ phong trào.
+* **Đối với Ban Sáng lập (Founders):**  
+  Cần kiểm soát tâm lý FOMO (*Fear of Missing Out*) ở những năm đỉnh sóng (`+4.60%` như 2015) vì nguy cơ thị trường hạ nhiệt ngay năm sau (**2016**) sẽ bóp nghẹt Runway nếu sản phẩm chưa đạt chuẩn Product-Market Fit. Ngược lại, khởi nghiệp trong năm điều chỉnh sẽ giúp tối ưu hóa chi phí tuyển dụng nhân sự và giảm nhiệt cạnh tranh thị phần.
 
 ---
 
-#### 8. Câu 8: Phân tích tần suất chuyển hướng mô hình (`pivots`) và vòng đời trung bình của nhóm Startup thoái vốn thành công (`acquired`, `ipo`) [cite: 12, 13]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Lọc `outcome IN ('acquired', 'ipo')`; kéo `pivots` (hàm `AVG`) và `years_to_outcome` (hàm `AVG`) vào **Values** [cite: 36].
-  * **Excel PivotTable:** Rows = `outcome` (lọc lấy 2 giá trị `acquired`, `ipo`), Values = `Average of pivots`, `Average of years_to_outcome`.
-  * **MDX Query:**
-    ```mdx
-    SELECT
-    NON EMPTY { [Measures].[pivots], [Measures].[years_to_outcome] } ON COLUMNS,
-    NON EMPTY { [Dim Outcome].[outcome].&[acquired], [Dim Outcome].[outcome].&[ipo] } ON ROWS
-    FROM [Startup Cube]
-    ``` [cite: 13, 14]
-* **Lý do chọn & Tính khả thi:** Trả lời câu hỏi kinh điển: "Các startup thành công rực rỡ thường phải xoay trục mô hình bao nhiêu lần và mất bao nhiêu năm?" [cite: 12, 13]
-* **Điểm hay & Kỹ thuật đa dạng:** Khai báo trực tiếp tập hợp phần tử cụ thể bằng cú pháp khóa `&[key]` trên trục dòng, cô lập tập kết quả mà không cần truy xuất toàn bộ chiều [cite: 13, 14].
+---
+
+### 3.10.14. Câu truy vấn 14: Phân tích Chiều sâu Vòng đời Sinh tồn qua Thao tác Khoan xuống (DrilldownLevel) theo Thứ bậc Thời gian
+
+#### 3.10.14.1. Sử dụng Cube Browser
+
+* **Mục tiêu:** Phân tích chi tiết vòng đời hoạt động của các thế hệ startup bằng cách thực hiện thao tác **Drill-down (Khoan xuống)** từ năm thành lập (`Founding Year`) xuống chi tiết từng năm thoái vốn/giải thể (`Outcome Year`) để theo dõi tốc độ thoái vốn và dòng vốn giải ngân tích lũy.
+* **Thao tác kéo thả chi tiết:**  
+  * **Vùng Rows:** Mở `Dim_Time` ➔ Kéo cây phân cấp **`Time Hierarchy`** thả vào vùng Rows (mặc định hiển thị danh sách các năm thành lập `Founding Year`).
+  * **Thực hiện thao tác Drill-down:** Nhấp chuột vào biểu tượng dấu cộng **`+`** (Expand) trước các năm thành lập (ví dụ năm 2012, 2013, 2014) để mở rộng các năm kết quả (`Outcome Year`) tương ứng bên dưới.
+  * **Vùng Values:** 
+    * Kéo độ đo đếm `Fact Startup Count` (Số lượng startup).
+    * Kéo độ đo tổng vốn `Total Raised Usd` (Tổng vốn đầu tư đã huy động).
+    * Mở khung Calculated Members ➔ Kéo **`[Avg Years To Outcome]`** (Vòng đời hoạt động trung bình).
+  * Nhấn biểu tượng dấu chấm than đỏ **`!` (Execute)** trên thanh công cụ.
+
+#### 3.10.14.2. Sử dụng Pivot Excel
+
+* **Cấu hình PivotTable Fields:**  
+  * **Rows:** Kéo `Dim_Time` ➔ cây phân cấp **`Time Hierarchy`** vào vùng Rows.
+  * **Thao tác tương tác:** Nhấp đúp chuột vào một năm thành lập bất kỳ (hoặc nhấp chuột phải ➔ chọn **Expand/Collapse** ➔ **Expand to Next Level**) để bung chi tiết các `Outcome Year`.
+  * **Values:** Kéo `Fact Startup Count`, `Total Raised Usd`, và `[Avg Years To Outcome]`.
+* **Trực quan hóa (PivotChart):** Chèn biểu đồ **Sunburst Chart** hoặc **Stacked Bar Chart** để minh họa trực quan sự phân rã của từng thế hệ startup theo các năm kết thúc hoạt động.
+
+#### 3.10.14.3. Sử dụng ngôn ngữ MDX
+```mdx
+SELECT
+  { 
+    [Measures].[Fact Startup Count],
+    [Measures].[Total Raised Usd],
+    [Measures].[Avg Years To Outcome]
+  } ON COLUMNS,
+  NON EMPTY 
+    DrilldownLevel(
+      [Dim_Time].[Time Hierarchy].[Founding Year].Members
+    ) ON ROWS
+FROM [Startup Cube]
+```
+
+#### 3.10.14.4. Nhận xét & Data Storytelling (Câu truy vấn 14)
+
+##### 1. Phân tích Chiều sâu Vòng đời Sinh tồn (DrilldownLevel Analysis)
+
+* **Sự ổn định đáng kinh ngạc của Vòng đời Sinh tồn (~5.3 – 5.6 năm):**
+  * Bất chấp năm thành lập trải dài suốt 14 năm (2008–2021), thời gian hoạt động trung bình cho tới khi ghi nhận kết quả chung cuộc (`Avg Years To Outcome`) duy trì cực kỳ đồng đều quanh ngưỡng **5.3 đến 5.6 năm** (mặt bằng chung toàn thị trường đạt **~5.45 năm**).
+  * Chu kỳ thực chứng này khẳng định **"Ngưỡng sinh tồn 5 năm" (5-Year Milestone)** khắc nghiệt của giới khởi nghiệp: Đại đa số các startup sẽ đi đến điểm quyết định kết cục (hoàn tất thương vụ M&A/IPO hoặc tuyên bố phá sản giải thể) trong vòng **~5.4 năm** kể từ ngày cấp phép thành lập.
+* **Quy mô Thế hệ (Cohort) và Dòng vốn Giải ngân Tích lũy:**
+  * Mỗi thế hệ startup có quy mô gia nhập ổn định trong biên độ hẹp từ **3,336 đến 3,594 doanh nghiệp**, thu hút nguồn vốn mạo hiểm từ **$5.16 tỷ đến $5.89 tỷ USD/thế hệ**.
+  * **Thế hệ đỉnh cao 2015:** Dẫn đầu toàn thị trường cả về quy mô lẫn dòng vốn với **3,594 startup**, huy động **$5.89 tỷ USD**, duy trì vòng đời trung bình **5.5 năm**.
+  * **Thế hệ đào thải nhanh 2017:** Ghi nhận vòng đời trung bình ngắn nhất chu kỳ với **5.3 năm** (3,445 startup, huy động $5.81 tỷ USD), phản ánh mức độ cạnh tranh gay gắt khiến điểm rơi kết quả diễn ra sớm hơn.
+* **Bản chất Kỹ thuật của Thao tác `DrilldownLevel`:** 
+  * Kỹ thuật khoan sâu phân cấp cho phép điều hướng linh hoạt dọc theo cây thứ bậc `[Dim_Time].[Time Hierarchy]`, mở rộng tức thời từ nút cha (`Founding Year`) xuống các nút con (`Outcome Year`) để kiểm chứng động thái thoái vốn theo từng mốc thời gian thực tế mà không cần viết các câu lệnh truy vấn phức tạp.
+
+##### 2. Bảng Tóm tắt Chỉ số Vòng đời Hoạt động theo Thế hệ (Cohort Lifecycle Summary)
+
+| Thế hệ Thành lập (`founding_year`) | Quy mô Startup | Vốn Huy động Lũy kế | Vòng đời TB (`Avg Years To Outcome`) | Đánh giá Tiến trình Sinh tồn Thế hệ |
+| :--- | :---: | :---: | :---: | :--- |
+| **2008 – 2011 (Khởi tạo & Định hình)** | 3,332 – 3,498 | $5.25B – $5.68B | **5.4 – 5.5 năm** | 🟢 **Ổn định ban đầu:** Hình thành chu kỳ sinh tồn chuẩn mực 5.4 năm. |
+| **2012 – 2015 (Mở rộng & Đỉnh cao)** | 3,397 – **3,594** | $5.16B – **$5.89B** | **5.4 – 5.5 năm** | 🚀 **Quy mô bùng nổ:** Thế hệ 2015 hút $5.89B vốn, về đích sau 5.5 năm. |
+| **2016 – 2018 (Thanh lọc & Tái cấu trúc)** | 3,336 – 3,479 | $5.37B – $5.81B | **5.3 – 5.5 năm** | 🔴 **Sàng lọc nhanh:** Thế hệ 2017 rút ngắn vòng đời còn 5.3 năm. |
+| **2019 – 2021 (Phục hồi Bền vững)** | 3,422 – 3,482 | $5.54B – $5.63B | **5.4 – 5.5 năm** | 🟢 **Trưởng thành:** Duy trì kỷ luật vận hành ổn định mốc 5.4 năm. |
+| **Mặt bằng Toàn Thị trường** | **48,000 Startup** | **$77.16B USD** | **~5.45 năm** | 🏆 **Chuẩn mực chu kỳ sinh tồn toàn hệ sinh thái** |
+
+##### 3. Ý nghĩa Nghiệp vụ & Khuyến nghị Quản trị (Executive Insights)
+
+* **Góc nhìn Phân tích Kỹ thuật OLAP:**  
+  Hàm **`DrilldownLevel()`** trên Cây phân cấp Thời gian (`Time Hierarchy`) giúp OLAP Engine chuyển đổi mượt mà từ góc nhìn vĩ mô (tổng quan từng thế hệ) sang góc nhìn vi mô (từng năm thoái vốn cụ thể), tối ưu hóa tài nguyên tính toán trong bộ nhớ RAM mà không làm đứt gãy ngữ cảnh đa chiều.
+* **Đối với Ban Sáng lập (Founders):**  
+  Cần lập kế hoạch quản trị tài chính và lộ trình phát triển sản phẩm chuẩn bị cho **"Cuộc đua marathon 5 năm"**. Đây là mốc bản lề quyết định startup đạt điểm bứt phá thoái vốn (M&A/IPO) hay đối mặt với nguy cơ cạn kiệt dòng tiền giải thể. Việc chuẩn bị dự phòng tiền mặt dưới 2 năm mà không có chiến lược gọi vốn nối tiếp sẽ đẩy doanh nghiệp vào bẫy đứt gãy thanh khoản.
+* **Đối với Quỹ Đầu tư Mạo hiểm (VCs):**  
+  Với chu kỳ thoái vốn trung vị đạt **5.4 năm**, VCs cần thiết kế thời hạn quỹ (**Fund Life**) tối thiểu từ **8 đến 10 năm** với mốc kiểm toán hiệu quả danh mục trọng yếu rơi vào **năm thứ 5** sau khi giải ngân vòng Seed/Series A. Việc thoái vốn trước mốc 5 năm thường có nguy cơ "bán non" tiềm năng doanh nghiệp, trong khi giữ vốn quá 7 năm sẽ chịu áp lực suy giảm tỷ suất hoàn vốn nội bộ (IRR).
 
 ---
 
-#### 9. Câu 9: Tính Tỷ lệ thất bại (%) phân bổ theo từng Nguyên nhân thất bại cụ thể (`failure_reason`) [cite: 14]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Kéo `Dim_Outcome.failure_reason` vào **Rows**; kéo cờ đếm `failed` và `Fact Startup Count` vào **Values** [cite: 37].
-  * **Excel PivotTable (Pivot 2):** Rows = `failure_reason`, Values = `AVG(monthly_burn_rate)`, `AVG(runway_months)` (trực quan hóa bằng Dual-axis Combo Chart) [cite: 47].
-  * **MDX Query:**
-    ```mdx
-    WITH MEMBER [Measures].[Failure Rate %] AS
-    IIF([Measures].[Fact Startup Count] = 0, NULL,
-    [Measures].[failed] / [Measures].[Fact Startup Count]),
-    FORMAT_STRING = "Percent"
-    SELECT
-    NON EMPTY { [Measures].[failed], [Measures].[Failure Rate %] } ON COLUMNS,
-    NON EMPTY [Dim Outcome].[failure_reason].[failure_reason].Members ON ROWS
-    FROM [Startup Cube]
-    ``` [cite: 15]
-* **Lý do chọn & Tính khả thi:** Bóc tách lý do giải thể (như `ran_out_of_cash`, `no_market_need`, `team_conflict`) để xây dựng các kịch bản phòng ngừa cho startup [cite: 14, 37].
-* **Điểm hay & Kỹ thuật đa dạng:** Kết hợp giữa thuộc tính mô hình hóa kết quả và độ đo cờ đếm nhị phân `failed` để tính chỉ số tỷ lệ giải thể theo cơ cấu lý do [cite: 15, 58].
-
 ---
 
-#### 10. Câu 10: Thực hiện cắt lát dữ liệu (`Slice`) riêng cho ngành `tech_saas` bằng mệnh đề `WHERE` [cite: 15, 16]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Kéo `industry` vào vùng **Filters** và chọn giá trị `'tech_saas'`; kéo `funding_path` vào **Rows** [cite: 31].
-  * **Excel PivotTable:** Đưa trường `industry` vào vùng **Report Filter** và chọn `'tech_saas'`.
-  * **MDX Query:**
-    ```mdx
-    SELECT
-    NON EMPTY { [Measures].[total_raised_usd], [Measures].[monthly_burn_rate], [Measures].[runway_months] } ON COLUMNS,
-    NON EMPTY [Dim Funding].[funding_path].[funding_path].Members ON ROWS
-    FROM [Startup Cube]
-    WHERE ([Dim Industry].[industry].&[tech_saas])
-    ``` [cite: 16]
-* **Lý do chọn & Tính khả thi:** Đột phá sâu vào phân tích mảng Software-as-a-Service — ngành chiếm tỷ trọng lớn và có đặc thù tài chính riêng biệt [cite: 16, 31].
-* **Điểm hay & Kỹ thuật đa dạng:** Minh họa thao tác **Slice (Cắt lát)** chuẩn mực trong OLAP bằng cách sử dụng mệnh đề `WHERE` cố định một tọa độ không gian đa chiều (`[tech_saas]`) [cite: 16, 142].
+### 3.10.15. Câu truy vấn 15: Định vị Top 5 Lĩnh vực Kinh doanh Đốt tiền Khốc liệt nhất trong Vùng Cảnh báo Đỏ Dòng tiền (HEAD, ORDER & FILTER)
 
----
+#### 3.10.15.1. Sử dụng Cube Browser
 
-#### 11. Câu 11: So sánh điểm PMF và Unit Economics theo Cờ mở rộng quy mô quá sớm (`premature_scaling`) [cite: 17]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Kéo `Dim_Execution.premature_scaling` (0 vs 1) vào **Rows**; kéo `product_market_fit_score` và `unit_economics_score` vào **Values** [cite: 35].
-  * **Excel PivotTable:** Rows = `premature_scaling`, Values = `Average of product_market_fit_score`, `Average of unit_economics_score`.
-  * **MDX Query:**
-    ```mdx
-    SELECT
-    NON EMPTY { [Measures].[product_market_fit_score], [Measures].[unit_economics_score] } ON COLUMNS,
-    NON EMPTY [Dim Execution].[premature_scaling].[premature_scaling].Members ON ROWS
-    FROM [Startup Cube]
-    ``` [cite: 17]
-* **Lý do chọn & Tính khả thi:** Đánh giá cái giá phải trả khi startup vội vã đổ tiền tiếp thị mở rộng quy mô trước khi đạt điểm phù hợp sản phẩm - thị trường (Premature Scaling) [cite: 17, 35].
-* **Điểm hay & Kỹ thuật đa dạng:** Đưa thuộc tính phân loại nhị phân từ bảng `Dim_Execution` lên trục định danh, đối chiếu trực tiếp sự chênh lệch chất lượng vận hành giữa 2 nhóm [cite: 17].
+* **Mục tiêu:** Định vị chính xác **Top 5 Lĩnh vực kinh doanh (`Industry`)** có tốc độ "đốt tiền" bình quân hàng tháng (`Avg Monthly Burn Rate`) khốc liệt nhất trong số các ngành có mức dự phòng an toàn dòng tiền chạm ngưỡng báo động đỏ (`Avg Runway Months < 19` tháng).
+* **Thao tác kéo thả chi tiết:**  
+  * **Vùng Rows:** Mở `Dim_Industry` ➔ Kéo thuộc tính **`Industry`** thả vào vùng Rows.
+  * **Bộ lọc điều kiện tài chính:** Thiết lập điều kiện lọc giá trị trên trường `Industry`: `[Avg Runway Months] < 19`.
+  * **Sắp xếp thứ hạng:** Nhấp chuột phải vào tiêu đề cột `Avg Monthly Burn Rate` ➔ Chọn **Sort Descending** (Sắp xếp giảm dần).
+  * **Vùng Values:** 
+    * Kéo độ đo đếm `Fact Startup Count` (Quy mô doanh nghiệp).
+    * Kéo Calculated Member **`[Avg Monthly Burn Rate]`** (Tốc độ tiêu hao tiền mặt hàng tháng).
+    * Kéo Calculated Member **`[Avg Runway Months]`** (Số tháng dự phòng sinh tồn còn lại).
+    * Kéo độ đo tổng vốn **`Total Raised Usd`** (Tổng nguồn vốn đầu tư tích lũy).
+  * Nhấn biểu tượng dấu chấm than đỏ **`!` (Execute)** trên thanh công cụ và giữ lại 5 dòng đầu tiên.
 
----
+#### 3.10.15.2. Sử dụng Pivot Excel
 
-#### 12. Câu 12: Tính số vốn gọi lũy kế theo chu kỳ năm thành lập bằng hàm `YTD()` (Year-To-Date) [cite: 18]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Kéo `founding_year` vào **Rows** và tính tổng dồn tích lũy theo năm [cite: 66].
-  * **Excel PivotTable:** Right-click `total_raised_usd` -> **Show Values As -> Running Total In... -> founding_year**.
-  * **MDX Query:**
-    ```mdx
-    WITH MEMBER [Measures].[YTD Total Raised] AS
-    Sum(YTD([Dim Time].[founding_year].CurrentMember), [Measures].[total_raised_usd])
-    SELECT
-    NON EMPTY { [Measures].[total_raised_usd], [Measures].[YTD Total Raised] } ON COLUMNS,
-    NON EMPTY [Dim Time].[founding_year].[founding_year].Members ON ROWS
-    FROM [Startup Cube]
-    ``` [cite: 18, 19]
-* **Lý do chọn & Tính khả thi:** Phân tích dòng vốn đầu tư tích lũy tăng trưởng qua các giai đoạn lịch sử của thị trường (2008–2021) [cite: 18, 66].
-* **Điểm hay & Kỹ thuật đa dạng:** Kỹ thuật **Time-Intelligence (Phân tích thời gian)** cao cấp: Hàm `YTD()` tự động xác định tập hợp từ đầu chu kỳ đến `CurrentMember` kết hợp hàm `Sum()` tính tổng dồn lũy kế [cite: 18, 19].
+* **Cấu hình PivotTable Fields:**  
+  * **Rows:** Kéo `Dim_Industry` ➔ **`Industry`** vào vùng Rows.
+  * **Values:** Kéo lần lượt `Fact Startup Count`, `[Avg Monthly Burn Rate]`, `[Avg Runway Months]`, và `Total Raised Usd`.
+  * **Thiết lập bộ lọc kép (Dual Criteria Filtering):**
+    * *Bước 1 (Kích hoạt lọc đa tiêu chí):* Nhấp chuột phải vào PivotTable ➔ Chọn **PivotTable Options...** ➔ Thẻ **Totals & Filters** ➔ Tích chọn **"Allow multiple filters per field"** ➔ Nhấn **OK**.
+    * *Bước 2 (Lọc ngưỡng an toàn dòng tiền):* Nhấp vào mũi tên lọc tại **Row Labels** ➔ Chọn **Value Filters** ➔ **Less Than...** ➔ Nhập `19` cho trường `Avg Runway Months`.
+    * *Bước 3 (Lọc Top chi tiêu):* Tiếp tục nhấp vào mũi tên lọc tại **Row Labels** ➔ Chọn **Top 10...** ➔ Chọn **Top 5** theo trường `Avg Monthly Burn Rate`.
+* **Trực quan hóa (PivotChart):** Chèn biểu đồ **Combo Chart (Clustered Column - Line on Secondary Axis)**:
+  * Cột (Primary Axis): `Avg Monthly Burn Rate` biểu thị tốc độ đốt tiền khốc liệt.
+  * Đường (Secondary Axis): `Avg Runway Months` vạch rõ ngưỡng chịu đựng dòng tiền (Threshold Line).
 
----
+#### 3.10.15.3. Sử dụng ngôn ngữ MDX
+```mdx
+WITH 
+SET [HighBurnIndustries] AS
+  HEAD(
+    ORDER(
+      FILTER(
+        [Dim_Industry].[Industry].[Industry].Members,
+        [Measures].[Avg Runway Months] < 19
+      ),
+      [Measures].[Avg Monthly Burn Rate],
+      BDESC
+    ),
+    5
+  )
+SELECT
+  { 
+    [Measures].[Fact Startup Count],
+    [Measures].[Avg Monthly Burn Rate],
+    [Measures].[Avg Runway Months],
+    [Measures].[Total Raised Usd]
+  } ON COLUMNS,
+  NON EMPTY [HighBurnIndustries] ON ROWS
+FROM [Startup Cube]
+```
 
-#### 13. Câu 13: So sánh quy mô Startup thành lập với năm liền trước bằng hàm `ParallelPeriod()` [cite: 19, 20]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Đưa `founding_year` vào **Rows**; đối chiếu số lượng startup năm \\(N\\) với năm \\(N-1\\) [cite: 34].
-  * **Excel PivotTable:** Sử dụng Calculated Field hoặc tính năng so sánh chênh lệch giữa các năm.
-  * **MDX Query:**
-    ```mdx
-    WITH MEMBER [Measures].[Prev Year Startups] AS
-    ([Measures].[Fact Startup Count],
-    ParallelPeriod([Dim Time].[founding_year].[founding_year], 1, [Dim Time].[founding_year].CurrentMember))
-    SELECT
-    NON EMPTY { [Measures].[Fact Startup Count], [Measures].[Prev Year Startups] } ON COLUMNS,
-    NON EMPTY [Dim Time].[founding_year].[founding_year].Members ON ROWS
-    FROM [Startup Cube]
-    ``` [cite: 20]
-* **Lý do chọn & Tính khả thi:** Đo lường tốc độ tăng trưởng hoặc suy thoái về số lượng doanh nghiệp mới gia nhập thị trường theo từng năm [cite: 19, 20].
-* **Điểm hay & Kỹ thuật đa dạng:** Áp dụng hàm chuỗi thời gian song song `ParallelPeriod()` lùi lại đúng 1 chu kỳ thời gian ở cấp `founding_year` so với con trỏ hiện tại [cite: 20].
+#### 3.10.15.4. Nhận xét & Data Storytelling (Câu truy vấn 15)
 
----
+##### 1. Phân tích Top 5 Ngành Đốt tiền Khốc liệt nhất (Filter & TopCount Analysis)
 
-#### 14. Câu 14: Sắp xếp danh sách Nguồn vốn theo Tỷ lệ sống sót 5 năm giảm dần bằng `Order()` với cờ `BDESC` [cite: 21]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Xếp hạng các `funding_path` theo chiều giảm dần của chỉ số `Survival Rate %` [cite: 31].
-  * **Excel PivotTable:** Right-click cột tỷ lệ sống sót -> **Sort -> Sort Largest to Smallest**.
-  * **MDX Query:**
-    ```mdx
-    WITH
-    MEMBER [Measures].[Survival Rate %] AS
-    IIF([Measures].[Fact Startup Count] = 0, NULL,
-    [Measures].[survived_5y] / [Measures].[Fact Startup Count]),
-    FORMAT_STRING = "Percent"
-    SET [OrderedFunding] AS
-    Order([Dim Funding].[funding_path].[funding_path].Members, [Measures].[Survival Rate %], BDESC)
-    SELECT
-    NON EMPTY { [Measures].[Fact Startup Count], [Measures].[Survival Rate %] } ON COLUMNS,
-    NON EMPTY [OrderedFunding] ON ROWS
-    FROM [Startup Cube]
-    ``` [cite: 21, 22]
-* **Lý do chọn & Tính khả thi:** Tìm ra lộ trình gọi vốn tối ưu nhất mang lại xác suất sinh tồn cao nhất cho startup [cite: 21].
-* **Điểm hay & Kỹ thuật đa dạng:** Kết hợp `WITH SET` tạo tập hợp đã sắp xếp `[OrderedFunding]`. Hàm `Order()` đi kèm cờ `BDESC` (Break Hierarchy Descending) đảm bảo sắp xếp giảm dần trên toàn bộ danh sách mà không bị trói buộc bởi phân cấp bậc [cite: 21, 22].
+* **Marketplace dẫn đầu về tốc độ tiêu tốn tiền mặt:**
+  * Ngành **`marketplace`** đứng vị trí số 1 toàn hệ sinh thái với mức đốt tiền đạt **$104,841/tháng/startup** (4,249 doanh nghiệp, tổng vốn gọi đạt **$7.16 tỷ USD**). Áp lực tiêu tốn vốn khổng lồ bắt nguồn từ việc trợ giá sàn hai đầu (*Subsidies*), chi phí tiếp thị thu hút người dùng (*CAC*) và cuộc chiến giằng co thị phần khốc liệt.
+* **Mặt bằng Top 5 "Sát thủ đốt tiền" (Vượt ngưỡng $99K/tháng):**
+  * Theo sau lần lượt là **`healthtech`** (**$102,689/tháng**), **`food_bev`** (**$100,521/tháng**), **`tech_saas`** (**$100,016/tháng**) và **`hardware`** (**$99,256/tháng**).
+  * Mức chi tiêu dòng tiền trung bình của cả nhóm Top 5 đạt **$101,360/tháng**, cao hơn hẳn mặt bằng chung toàn thị trường.
+* **Rủi ro tập trung dòng tiền ở quy mô lớn:**
+  * Top 5 ngành này quy tụ tới **22,648 startup** (chiếm **47.18%** quy mô) và hút tới **$36.91 tỷ USD** (chiếm **47.83%** tổng vốn đầu tư toàn hệ thống).
+  * Dự phòng dòng tiền trung bình duy trì sát ngưỡng cảnh báo **18.8 – 19.0 tháng** (trung bình nhóm là **18.9 tháng**). Việc chi tiêu trên $100K/tháng khi Runway dưới 19 tháng đặt nhóm doanh nghiệp này trước nguy cơ đứt gãy thanh khoản (*Refinancing Risk*) nếu thị trường tài chính bước vào "mùa đông gọi vốn" (VC Due Diligence thường kéo dài từ 6–9 tháng).
+* **Quy mô vượt trội của Tech SaaS:**
+  * Dù xếp thứ 4 về tốc độ đốt tiền trung bình ($100K/tháng), **`tech_saas`** sở hữu quy mô áp đảo với **7,709 startup** và lượng vốn huy động kỷ lục **$12.50 tỷ USD**, chiếm hơn **1/3 tổng vốn của toàn bộ Top 5**.
 
----
+##### 2. Bảng Tóm tắt Chỉ số Top 5 Lĩnh vực Chi tiêu Dòng tiền Cao nhất
 
-#### 15. Câu 15: Phân tích ảnh hưởng của Co-founder Kỹ thuật (`technical_cofounder`) tới Hiệu quả tiếp thị và Unit Economics [cite: 22, 23]
-* **Nội dung & 3 Hình thức thực thi:**
-  * **Manual OLAP:** Kéo `technical_cofounder` (0 vs 1) vào **Rows**; kéo `marketing_effectiveness` và `unit_economics_score` vào **Values** ở chế độ `AVG` [cite: 43, 44].
-  * **Excel PivotTable:** Rows = `technical_cofounder`, Values = `Average of marketing_effectiveness`, `Average of unit_economics_score`.
-  * **MDX Query:**
-    ```mdx
-    SELECT
-    NON EMPTY { [Measures].[marketing_effectiveness], [Measures].[unit_economics_score] } ON COLUMNS,
-    NON EMPTY [Dim Founder].[technical_cofounder].[technical_cofounder].Members ON ROWS
-    FROM [Startup Cube]
-    ``` [cite: 23, 24]
-* **Lý do chọn & Tính khả thi:** Giải quyết cuộc tranh luận kinh điển trong giới khởi nghiệp: "Đội ngũ có Founder kỹ thuật có làm tiếp thị kém hơn hay tạo ra chỉ số kinh tế đơn vị tốt hơn không?" [cite: 23, 24]
-* **Điểm hay & Kỹ thuật đa dạng:** Kiểm chứng trực tiếp mối quan hệ giữa yếu tố con người (`Dim_Founder`) và hiệu quả tài chính/vận hành trong bảng Fact [cite: 23, 24, 67].
+| Hạng | Lĩnh vực Kinh doanh (`industry`) | Số lượng Startup | Tổng Vốn Gọi (USD) | Burn Rate TB ($/tháng) | Runway TB (Tháng) | Đánh giá Sức khỏe Tài chính & Rủi ro |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **1** | **`marketplace`** | 4,249 | $7.16B | **$104,841** | **19.0** | 🔴 **Đốt tiền cao nhất:** Trợ giá sàn và cạnh tranh thị phần gay gắt. |
+| **2** | **`healthtech`** | 3,817 | $6.19B | **$102,689** | **18.8** | 🔴 **Thâm dụng vốn R&D:** Chi phí thử nghiệm lâm sàng và pháp lý cao. |
+| **3** | **`food_bev`** | 3,922 | $6.20B | **$100,521** | **18.8** | 🟠 **Thâm dụng vận hành:** Chi phí chuỗi cung ứng và Marketing lớn. |
+| **4** | **`tech_saas`** | **7,709** | **$12.50B** | **$100,016** | **18.8** | 🟠 **Quy mô lớn nhất:** Chi phí Sales/Marketing mở rộng ARR nhanh. |
+| **5** | **`hardware`** | 2,951 | $4.86B | **$99,256** | **18.9** | 🟡 **Chi phí phần cứng:** Đốt tiền tạo mẫu thử (*Prototyping*) và tồn kho. |
+| **—** | **Mặt bằng Top 5 (Grand Total)** | **22,648** | **$36.91B** | **$101,360** | **18.9** | 🏆 **Nhóm rủi ro dòng tiền trọng điểm (Gần 50% vốn toàn thị trường)** |
 
----
+##### 3. Ý nghĩa Nghiệp vụ & Khuyến nghị Quản trị (Executive Insights)
 
-### 🎯 ĐÁNH GIÁ TỔNG THỂ VỀ TÍNH ĐA DẠNG VÀ PHÙ HỢP CỦA BỘ TRUY VẤN
-
-1. **Bao phủ 100% Lược đồ Kho Dữ liệu (`Fact_Startup` & 6 Bảng Dim):**
-   * **Bảng Fact:** Khai thác toàn bộ các độ đo cộng dồn (`total_raised_usd`), độ đo trung bình (`monthly_burn_rate`, `runway_months`, `pivots`, `years_to_outcome`, `product_market_fit_score`, `unit_economics_score`, `marketing_effectiveness`, `cofounder_conflict`, `team_completeness`) và các cờ đếm nhị phân (`failed`, `survived_5y`) [cite: 58, 67].
-   * **6 Bảng Dim:** Phân bổ đều qua `Dim_Time` (Q12, Q13), `Dim_Industry` (Q1, Q4, Q5, Q6, Q10), `Dim_Funding` (Q2, Q4, Q14), `Dim_Founder` (Q7, Q15), `Dim_Execution` (Q3, Q11) và `Dim_Outcome` (Q8, Q9) [cite: 24, 25, 26, 27, 28].
-
-2. **Đa dạng về Thuật toán & Kỹ thuật OLAP:**
-   * **Thao tác thủ công (Manual):** Đủ 5 kỹ thuật cơ bản: **Slice** (Q10), **Dice** (Q3, Q7), **Roll-up** (Q1, Q12), **Drill-down** (Q8, Q13), **Pivot** (Q4, Q9) [cite: 142, 146].
-   * **Cú pháp MDX nâng cao:**
-     * Định nghĩa thuộc tính ảo: `WITH MEMBER` (Q2, Q6, Q9, Q12, Q13, Q14) [cite: 4, 10, 15, 18, 20, 21].
-     * Khởi tạo Named Sets: `WITH SET` (Q3, Q14) [cite: 5, 21].
-     * Hàm tập hợp & Lọc: `Crossjoin()` (Q4), `TopCount()` (Q5), `Filter()` (Q3, Q7) [cite: 6, 7, 9, 12].
-     * Hàm thời gian (Time-Intelligence): `YTD()` (Q12), `ParallelPeriod()` (Q13) [cite: 18, 20].
-     * Sắp xếp & Định dạng: `Order()` cờ `BDESC` (Q14), `FORMAT_STRING` (Q2, Q6, Q9) [cite: 4, 10, 15, 21].
-     * Phép toán Tuple: Tham chiếu nút gốc `[All]` (Q6) [cite: 10].
-
-3. **Mở rộng Đóng góp cho Báo cáo Đồ án IS217:**
-   * Bộ 15 câu hỏi không dừng lại ở mức liệt kê số liệu đơn thuần mà đi sâu vào **chẩn đoán nguyên nhân (Diagnostic Analytics)** và **đo lường rủi ro (Risk Management)** [cite: 1, 144].
-   * Kết quả xuất ra từ 15 câu này trực tiếp làm nguồn dữ liệu đầu vào cho **3 Dashboard Power BI** và **3 Báo cáo Looker Studio** ở Chương 4, đồng thời định hình các thuộc tính quan trọng (Feature Importance) cho bài toán **Khai phá dữ liệu (Data Mining - Classification)** ở Chương 5 [cite: 139, 147].
+* **Góc nhìn Phân tích Kỹ thuật OLAP:**  
+  Việc kết hợp hàm **`FILTER()`** (sàng lọc điều kiện `Avg Runway Months < 19`) với bộ đôi **`HEAD()`** và **`ORDER(..., BDESC)`** giúp OLAP Engine khoanh vùng chính xác 5 "điểm nóng" tiêu tốn dòng tiền, hỗ trợ nhà quản trị chẩn đoán sớm nguy cơ mất khả năng thanh toán mà không bị che khuất bởi các ngành chi tiêu thấp.
+* **Đối với Quỹ Đầu tư Mạo hiểm (VCs):**  
+  Top 5 ngành này hấp thụ gần một nửa tổng vốn đầu tư toàn thị trường nhưng có tốc độ đốt tiền rất nhanh (> $100K/tháng). VCs cần thiết lập cơ chế giám sát chỉ số Burn Multiple định kỳ và chủ động lên kế hoạch tài trợ cầu nối (*Bridge Round*) ngay khi Runway của startup chạm mốc 12 tháng.
+* **Đối với Ban Sáng lập (Founders):**  
+  Các startup thuộc nhóm `marketplace` và `healthtech` cần ưu tiên quản trị dòng tiền theo hướng bền vững (*Default Alive*), kiểm soát chặt chẽ chi phí thu hút khách hàng (CAC) và tránh mở rộng quy mô ồ ạt khi chưa đạt điểm hòa vốn hoặc chưa tối ưu hóa được chỉ số kinh tế đơn vị (*Unit Economics*).

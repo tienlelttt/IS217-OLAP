@@ -41,188 +41,56 @@ Sử dụng **Lược đồ Hình sao (Star Schema)** thuần túy với trung t
 ---
 
 ### B. 15 Câu truy vấn Thao tác Thủ công trên SSAS (Manual OLAP)
-1. **Manual Q1 (Slice & Roll-up):** Xem tổng vốn gọi được (`total_raised_usd`) và burn rate trung bình theo ngành nghề (`Dim_Industry`).
-2. **Manual Q2 (Dice & Slice):** Lọc tỷ lệ sống sót 5 năm nhóm Startup gọi vốn `vc_seed` thuộc ngành `tech_saas`.
-3. **Manual Q3 (Drill-down & Pivot):** Phân tích điểm PMF trung bình từ cấp `founding_year` khoan sâu xuống chi tiết `outcome`.
-4. **Manual Q4 (Slice & Dice):** Tìm ngành có mức độ mâu thuẫn đồng sáng lập (`cofounder_conflict`) cao nhất ở nhóm bị thất bại (`failed = 1`).
-5. **Manual Q5 (Roll-up & Pivot):** Xoay ma trận số lượng Startup theo `founding_year` x `outcome`.
-6. **Manual Q6 (Slice & Drill-down):** Vốn huy động trung bình theo số lần thoái vốn của Founder (`founder_prior_exits`) qua từng ngành.
-7. **Manual Q7 (Dice & Slice):** Tỷ lệ mở rộng quá sớm (`premature_scaling = 1`) theo hình thức gọi vốn ở nhóm có điểm PMF < 5.0.
-8. **Manual Q8 (Slice & Roll-up):** Tính số lần chuyển hướng mô hình (`pivots`) và số năm hoạt động trung bình (`years_to_outcome`) của các Startup đạt kết quả `acquired` hoặc `ipo`.
-9. **Manual Q9 (Slice & Pivot):** Phân bổ nguyên nhân thất bại hàng đầu (`failure_reason`) xoay theo từng Ngành nghề.
-10. **Manual Q10 (Dice):** Tương quan giữa `n_cofounders` và `team_completeness` ở nhóm có `technical_cofounder = 1`.
-11. **Manual Q11 (Slice & Drill-down):** Vốn huy động và tỷ lệ sống sót theo nhóm độ tuổi của Lead Founder (`age_of_founder`).
-12. **Manual Q12 (Dice):** Phân tích `runway_months` và `monthly_burn_rate` của nhóm `did_customer_validation = 1` vs `0`.
-13. **Manual Q13 (Slice & Pivot):** Ma trận Dung lượng thị trường (`market_size_score`) x Trạng thái kết quả (`outcome`).
-14. **Manual Q14 (Dice & Drill-down):** Nhóm rủi ro tài chính cao (`monthly_burn_rate > $50,000` + `runway_months < 12`) theo hình thức gọi vốn.
-15. **Manual Q15 (Roll-up & Slice):** So sánh `marketing_effectiveness` và `unit_economics_score` trung bình giữa nhóm startup có Co-founder kỹ thuật (`technical_cofounder = 1`) và nhóm không có (`0`).
 
----
+| Mã | Kịch bản nghiệp vụ chuẩn | Tham chiếu |
+|---|---|---|
+| Q1 | Phân tích Quy mô Gọi vốn và Tốc độ Đốt tiền (Burn Rate) theo Lĩnh vực Kinh doanh | Bản thảo SSAS, Mục 3.10.1.1 |
+| Q2 | Đo lường Tỷ lệ Sinh tồn Vượt mốc 5 năm theo Lộ trình Gọi vốn | Bản thảo SSAS, Mục 3.10.2.1 |
+| Q3 | Bóc tách Rủi ro Dòng tiền và Tốc độ Đốt tiền của Nhóm Mở rộng Quy mô Sớm (premature_scaling = 1) theo Kênh Huy động Vốn (WITH SET & SLICE) | Bản thảo SSAS, Mục 3.10.3.1 |
+| Q4 | Phân tích Ma trận Tích Cartesian giữa Lĩnh vực Hoạt động và Cấu trúc Nguồn vốn | Bản thảo SSAS, Mục 3.10.4.1 |
+| Q5 | Xếp hạng Top 3 Lĩnh vực Kinh doanh Thu hút Dòng vốn Đầu tư Lớn nhất Thị trường | Bản thảo SSAS, Mục 3.10.5.1 |
+| Q6 | Xác định Thị phần Huy động Vốn (%) của Từng Ngành so với Tổng Quy mô Thị trường | Bản thảo SSAS, Mục 3.10.6.1 |
+| Q7 | Chẩn đoán Rủi ro Mâu thuẫn Ban Sáng lập (cofounder\_conflict &gt; 5.0) và Độ Hoàn thiện Đội ngũ | Bản thảo SSAS, Mục 3.10.7.1 |
+| Q8 | Trích xuất Top 3 Lĩnh vực Kinh doanh Hút vốn Lớn nhất theo Từng Kịch bản Kết quả Hoạt động (GENERATE & TOPCOUNT) | Bản thảo SSAS, Mục 3.10.8.1 |
+| Q9 | Thống kê Cơ cấu Tỷ lệ Thất bại theo Nhóm Nguyên nhân Giải thể Cụ thể | Bản thảo SSAS, Mục 3.10.9.1 |
+| Q10 | Định vị Lát cắt Phân tích Chuyên sâu (Slice) Chi phí và Runway riêng cho Ngành tech_saas | Bản thảo SSAS, Mục 3.10.10.1 |
+| Q11 | Đánh giá Tác hại của Mở rộng Quy mô Quá sớm (premature_scaling) đến PMF và Unit Economics | Bản thảo SSAS, Mục 3.10.11.1 |
+| Q12 | Phân tích Chu kỳ Tăng trưởng Vốn Huy động Lũy kế từ Đầu Năm (YTD Total Raised) qua Các Mốc Thành lập | Bản thảo SSAS, Mục 3.10.12.1 |
+| Q13 | Trích xuất Hai Cực Đoan Chu kỳ Gia nhập Thị trường: Top 3 Năm Bùng nổ vs. Bottom 3 Năm Suy giảm (TOPCOUNT, BOTTOMCOUNT & UNION) | Bản thảo SSAS, Mục 3.10.13.1 |
+| Q14 | Phân tích Chiều sâu Vòng đời Sinh tồn qua Thao tác Khoan xuống (DrilldownLevel) theo Thứ bậc Thời gian | Bản thảo SSAS, Mục 3.10.14.1 |
+| Q15 | Định vị Top 5 Lĩnh vực Kinh doanh Đốt tiền Khốc liệt nhất trong Vùng Cảnh báo Đỏ Dòng tiền (HEAD, ORDER & FILTER) | Bản thảo SSAS, Mục 3.10.15.1 |
 
 ### C. 15 Câu truy vấn Ngôn ngữ MDX Nâng cao
 
-#### MDX 1: Thống kê tổng vốn gọi và Burn Rate trung bình theo ngành (Tối ưu với `NON EMPTY`)
-```mdx
-SELECT 
-  NON EMPTY {[Measures].[total_raised_usd], [Measures].[monthly_burn_rate]} ON COLUMNS,
-  NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
-FROM [Startup Cube]
-```
+| Mã | Kịch bản nghiệp vụ chuẩn | Mã MDX / Tham chiếu |
+|---|---|---|
+| Q1 | Phân tích Quy mô Gọi vốn và Tốc độ Đốt tiền (Burn Rate) theo Lĩnh vực Kinh doanh | `MDXQuery1.mdx` / Mục 3.10.1.3 |
+| Q2 | Đo lường Tỷ lệ Sinh tồn Vượt mốc 5 năm theo Lộ trình Gọi vốn | `MDXQuery2.mdx` / Mục 3.10.2.3 |
+| Q3 | Bóc tách Rủi ro Dòng tiền và Tốc độ Đốt tiền của Nhóm Mở rộng Quy mô Sớm (premature_scaling = 1) theo Kênh Huy động Vốn (WITH SET & SLICE) | `MDXQuery3.mdx` / Mục 3.10.3.3 |
+| Q4 | Phân tích Ma trận Tích Cartesian giữa Lĩnh vực Hoạt động và Cấu trúc Nguồn vốn | `MDXQuery4.mdx` / Mục 3.10.4.3 |
+| Q5 | Xếp hạng Top 3 Lĩnh vực Kinh doanh Thu hút Dòng vốn Đầu tư Lớn nhất Thị trường | `MDXQuery5.mdx` / Mục 3.10.5.3 |
+| Q6 | Xác định Thị phần Huy động Vốn (%) của Từng Ngành so với Tổng Quy mô Thị trường | `MDXQuery6.mdx` / Mục 3.10.6.3 |
+| Q7 | Chẩn đoán Rủi ro Mâu thuẫn Ban Sáng lập (cofounder\_conflict &gt; 5.0) và Độ Hoàn thiện Đội ngũ | `MDXQuery7.mdx` / Mục 3.10.7.3 |
+| Q8 | Trích xuất Top 3 Lĩnh vực Kinh doanh Hút vốn Lớn nhất theo Từng Kịch bản Kết quả Hoạt động (GENERATE & TOPCOUNT) | `MDXQuery8.mdx` / Mục 3.10.8.3 |
+| Q9 | Thống kê Cơ cấu Tỷ lệ Thất bại theo Nhóm Nguyên nhân Giải thể Cụ thể | `MDXQuery9.mdx` / Mục 3.10.9.3 |
+| Q10 | Định vị Lát cắt Phân tích Chuyên sâu (Slice) Chi phí và Runway riêng cho Ngành tech_saas | `MDXQuery10.mdx` / Mục 3.10.10.3 |
+| Q11 | Đánh giá Tác hại của Mở rộng Quy mô Quá sớm (premature_scaling) đến PMF và Unit Economics | `MDXQuery11.mdx` / Mục 3.10.11.3 |
+| Q12 | Phân tích Chu kỳ Tăng trưởng Vốn Huy động Lũy kế từ Đầu Năm (YTD Total Raised) qua Các Mốc Thành lập | `MDXQuery12.mdx` / Mục 3.10.12.3 |
+| Q13 | Trích xuất Hai Cực Đoan Chu kỳ Gia nhập Thị trường: Top 3 Năm Bùng nổ vs. Bottom 3 Năm Suy giảm (TOPCOUNT, BOTTOMCOUNT & UNION) | `MDXQuery13.mdx` / Mục 3.10.13.3 |
+| Q14 | Phân tích Chiều sâu Vòng đời Sinh tồn qua Thao tác Khoan xuống (DrilldownLevel) theo Thứ bậc Thời gian | `MDXQuery14.mdx` / Mục 3.10.14.3 |
+| Q15 | Định vị Top 5 Lĩnh vực Kinh doanh Đốt tiền Khốc liệt nhất trong Vùng Cảnh báo Đỏ Dòng tiền (HEAD, ORDER & FILTER) | `MDXQuery15.mdx` / Mục 3.10.15.3 |
 
-#### MDX 2: Calculated Member tính Tỷ lệ sống sót 5 năm (%)
-```mdx
-WITH MEMBER [Measures].[Survival Rate 5Y %] AS
-  IIF([Measures].[Fact Startup Count] = 0, NULL,
-      [Measures].[survived_5y] / [Measures].[Fact Startup Count]), 
-  FORMAT_STRING = "Percent"
-SELECT 
-  NON EMPTY {[Measures].[Fact Startup Count], [Measures].[survived_5y], [Measures].[Survival Rate 5Y %]} ON COLUMNS,
-  NON EMPTY [Dim Funding].[funding_path].[funding_path].Members ON ROWS
-FROM [Startup Cube]
-```
+### D. 5 Câu truy vấn Excel PivotTable kết nối SSAS
 
-#### MDX 3: Tận dụng Named Set `[High Risk Startups]` (Runway < 12 tháng)
-```mdx
-WITH SET [High Risk Startups] AS
-  Filter([Dim Execution].[execution_key].[execution_key].Members, [Measures].[runway_months] < 12)
-SELECT
-  NON EMPTY {[Measures].[monthly_burn_rate], [Measures].[runway_months]} ON COLUMNS,
-  NON EMPTY [High Risk Startups] ON ROWS
-FROM [Startup Cube]
-```
+5 ví dụ Excel đầu tiên của cùng bộ nghiệp vụ Q1–Q5; hướng dẫn đầy đủ cho Q1–Q15 nằm trong Mục 3.10 của bản thảo SSAS.
 
-#### MDX 4: Phép nhân ma trận `Crossjoin` giữa Ngành nghề và Nguồn vốn
-```mdx
-SELECT
-  NON EMPTY [Dim Funding].[funding_path].[funding_path].Members ON COLUMNS,
-  NON EMPTY Crossjoin([Dim Industry].[industry].[industry].Members, 
-                      {[Measures].[total_raised_usd]}) ON ROWS
-FROM [Startup Cube]
-```
-
-#### MDX 5: Lấy Top 3 ngành nghề thu hút vốn lớn nhất (`TopCount`)
-```mdx
-SELECT
-  NON EMPTY {[Measures].[total_raised_usd]} ON COLUMNS,
-  NON EMPTY TopCount([Dim Industry].[industry].[industry].Members, 3, [Measures].[total_raised_usd]) ON ROWS
-FROM [Startup Cube]
-```
-
-#### MDX 6: Calculated Member tính Tỷ lệ % vốn đóng góp so với toàn thị trường
-```mdx
-WITH 
-MEMBER [Measures].[Total Market Capital] AS
-  ([Dim Industry].[industry].[All], [Measures].[total_raised_usd])
-MEMBER [Measures].[Capital Share %] AS
-  IIF([Measures].[Total Market Capital] = 0, NULL,
-      [Measures].[total_raised_usd] / [Measures].[Total Market Capital]), 
-  FORMAT_STRING = "Percent"
-SELECT
-  NON EMPTY {[Measures].[total_raised_usd], [Measures].[Capital Share %]} ON COLUMNS,
-  NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
-FROM [Startup Cube]
-```
-
-#### MDX 7: Lọc các trường hợp mâu thuẫn cofounder cao (`cofounder_conflict > 5`)
-```mdx
-SELECT
-  NON EMPTY {[Measures].[cofounder_conflict], [Measures].[team_completeness]} ON COLUMNS,
-  NON EMPTY Filter([Dim Founder].[founder_key].[founder_key].Members, 
-                    [Measures].[cofounder_conflict] > 5) ON ROWS
-FROM [Startup Cube]
-```
-
-#### MDX 8: Phân tích tần suất Pivots và vòng đời của nhóm Startup thoái vốn thành công
-```mdx
-SELECT
-  NON EMPTY {[Measures].[pivots], [Measures].[years_to_outcome]} ON COLUMNS,
-  NON EMPTY {[Dim Outcome].[outcome].&[acquired], [Dim Outcome].[outcome].&[ipo]} ON ROWS
-FROM [Startup Cube]
-```
-
-#### MDX 9: Tính Tỷ lệ thất bại (%) theo Nguyên nhân thất bại cụ thể
-```mdx
-WITH MEMBER [Measures].[Failure Rate %] AS
-  IIF([Measures].[Fact Startup Count] = 0, NULL,
-      [Measures].[failed] / [Measures].[Fact Startup Count]), 
-  FORMAT_STRING = "Percent"
-SELECT
-  NON EMPTY {[Measures].[failed], [Measures].[Failure Rate %]} ON COLUMNS,
-  NON EMPTY [Dim Outcome].[failure_reason].[failure_reason].Members ON ROWS
-FROM [Startup Cube]
-```
-
-#### MDX 10: Cắt lát dữ liệu (`Slice`) chỉ cho ngành `tech_saas` bằng mệnh đề `WHERE`
-```mdx
-SELECT
-  NON EMPTY {[Measures].[total_raised_usd], [Measures].[monthly_burn_rate], [Measures].[runway_months]} ON COLUMNS,
-  NON EMPTY [Dim Funding].[funding_path].[funding_path].Members ON ROWS
-FROM [Startup Cube]
-WHERE ([Dim Industry].[industry].&[tech_saas])
-```
-
-#### MDX 11: So sánh điểm PMF giữa các nhóm `premature_scaling`
-```mdx
-SELECT
-  NON EMPTY {[Measures].[product_market_fit_score], [Measures].[unit_economics_score]} ON COLUMNS,
-  NON EMPTY [Dim Execution].[premature_scaling].[premature_scaling].Members ON ROWS
-FROM [Startup Cube]
-```
-
-#### MDX 12: Tính vốn gọi lũy kế theo năm thành lập bằng `YTD()`
-```mdx
-WITH MEMBER [Measures].[YTD Total Raised] AS
-  Sum(YTD([Dim Time].[founding_year].CurrentMember), [Measures].[total_raised_usd])
-SELECT
-  NON EMPTY {[Measures].[total_raised_usd], [Measures].[YTD Total Raised]} ON COLUMNS,
-  NON EMPTY [Dim Time].[founding_year].[founding_year].Members ON ROWS
-FROM [Startup Cube]
-```
-
-#### MDX 13: So sánh số lượng Startup thành lập với năm trước bằng `ParallelPeriod()`
-```mdx
-WITH MEMBER [Measures].[Prev Year Startups] AS
-  ([Measures].[Fact Startup Count], 
-   ParallelPeriod([Dim Time].[founding_year].[founding_year], 1, [Dim Time].[founding_year].CurrentMember))
-SELECT
-  NON EMPTY {[Measures].[Fact Startup Count], [Measures].[Prev Year Startups]} ON COLUMNS,
-  NON EMPTY [Dim Time].[founding_year].[founding_year].Members ON ROWS
-FROM [Startup Cube]
-```
-
-#### MDX 14: Sắp xếp danh sách Nguồn vốn theo tỷ lệ sống sót giảm dần (`Order`)
-```mdx
-WITH 
-MEMBER [Measures].[Survival Rate %] AS
-  IIF([Measures].[Fact Startup Count] = 0, NULL, 
-      [Measures].[survived_5y] / [Measures].[Fact Startup Count]), 
-  FORMAT_STRING = "Percent"
-SET [OrderedFunding] AS
-  Order([Dim Funding].[funding_path].[funding_path].Members, [Measures].[Survival Rate %], BDESC)
-SELECT
-  NON EMPTY {[Measures].[Fact Startup Count], [Measures].[Survival Rate %]} ON COLUMNS,
-  NON EMPTY [OrderedFunding] ON ROWS
-FROM [Startup Cube]
-```
-
-#### MDX 15: Phân tích ảnh hưởng của `technical_cofounder` đến hiệu quả tiếp thị và Unit Economics
-```mdx
-SELECT
-  NON EMPTY {[Measures].[marketing_effectiveness], [Measures].[unit_economics_score]} ON COLUMNS,
-  NON EMPTY [Dim Founder].[technical_cofounder].[technical_cofounder].Members ON ROWS
-FROM [Startup Cube]
-```
-
----
-
-### D. 5 Câu truy vấn Excel Pivot Table kết nối SSAS
-1. **Excel Pivot 1:** Ma trận `Dim_Industry` x `Dim_Funding` phân tích `Survival Rate 5Y %` (Dùng Stacked Column Pivot Chart).
-2. **Excel Pivot 2:** Chẩn đoán `monthly_burn_rate` & `runway_months` theo `failure_reason` (Dùng Dual-axis Combo Chart).
-3. **Excel Pivot 3:** Tác động của `founder_prior_exits` và `technical_cofounder` lên `total_raised_usd` và điểm `product_market_fit_score`.
-4. **Excel Pivot 4:** Ma trận rủi ro vận hành `did_customer_validation` x `premature_scaling` (Dùng Conditional Formatting Heatmap).
-5. **Excel Pivot 5:** Xu hướng kết quả Startup `founding_year` x `outcome` giai đoạn 2008–2021 (Dùng 100% Stacked Area Chart).
-
----
+| Mã | Kịch bản nghiệp vụ chuẩn | Tham chiếu |
+|---|---|---|
+| Q1 | Phân tích Quy mô Gọi vốn và Tốc độ Đốt tiền (Burn Rate) theo Lĩnh vực Kinh doanh | Bản thảo SSAS, Mục 3.10.1.2 |
+| Q2 | Đo lường Tỷ lệ Sinh tồn Vượt mốc 5 năm theo Lộ trình Gọi vốn | Bản thảo SSAS, Mục 3.10.2.2 |
+| Q3 | Bóc tách Rủi ro Dòng tiền và Tốc độ Đốt tiền của Nhóm Mở rộng Quy mô Sớm (premature_scaling = 1) theo Kênh Huy động Vốn (WITH SET & SLICE) | Bản thảo SSAS, Mục 3.10.3.2 |
+| Q4 | Phân tích Ma trận Tích Cartesian giữa Lĩnh vực Hoạt động và Cấu trúc Nguồn vốn | Bản thảo SSAS, Mục 3.10.4.2 |
+| Q5 | Xếp hạng Top 3 Lĩnh vực Kinh doanh Thu hút Dòng vốn Đầu tư Lớn nhất Thị trường | Bản thảo SSAS, Mục 3.10.5.2 |
 
 ## 3. BÁO BIỂU VÀ TRỰC QUAN HÓA (REPORTING)
 

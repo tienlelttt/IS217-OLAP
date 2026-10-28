@@ -264,19 +264,21 @@ Bảng ma trận dưới đây chứng minh Lược đồ Hình sao đề xuất
 
 | STT Yêu cầu | Tên Yêu cầu / Câu hỏi Truy vấn / Báo cáo | Cột Fact / Measure sử dụng | Cột Dimension sử dụng | Ghi chú Kỹ thuật / Công thức |
 | :--- | :--- | :--- | :--- | :--- |
-| **Manual Q1 / MDX 1** | Tổng vốn gọi & Burn rate trung bình theo Ngành | `total_raised_usd`, `monthly_burn_rate` | `Dim_Industry.industry` | Phép toán `SUM`, `AVG`, từ khóa `NON EMPTY` [cite: 16, 17]. |
-| **Manual Q2 / MDX 2** | Tỷ lệ sống sót 5 năm theo Nguồn vốn | `survived_5y`, `Fact Startup Count` | `Dim_Funding.funding_path`, `Dim_Industry.industry` | Calculated Member: `Survival Rate 5Y %` [cite: 16, 17]. |
-| **Manual Q3** | PMF trung bình theo Năm thành lập x Outcome | `product_market_fit_score` | `Dim_Time.founding_year`, `Dim_Outcome.outcome` | Thao tác Drill-down từ Năm xuống Outcome [cite: 16]. |
-| **Manual Q4 / MDX 7** | Mâu thuẫn cofounder ở nhóm bị thất bại | `cofounder_conflict`, `team_completeness` | `Dim_Outcome.outcome`, `Dim_Founder.founder_key` | Mệnh đề `Filter(cofounder_conflict > 5)` [cite: 16, 20]. |
-| **Manual Q5** | Xu hướng số lượng Startup theo Năm | `failed`, `Fact Startup Count` | `Dim_Time.founding_year`, `Dim_Outcome.outcome` | Thao tác Roll-up và Pivot theo mốc năm [cite: 16, 20]. |
-| **MDX 8 / MDX 15** | Tác động của Technical Cofounder tới Tiếp thị & Unit Economics | `marketing_effectiveness`, `unit_economics_score` | `Dim_Founder.technical_cofounder` | So sánh hiệu quả giữa nhóm có và không có Co-founder kỹ thuật [cite: 16, 25]. |
-| **Manual Q7 / MDX 11** | Premature Scaling theo Nguồn vốn | `product_market_fit_score`, `unit_economics_score` | `Dim_Execution.premature_scaling`, `Dim_Funding.funding_path` | Cắt lát dữ liệu `product_market_fit_score < 5.0` [cite: 16, 22]. |
-| **Manual Q8 / MDX 8** | Pivots & Vòng đời trung bình ở nhóm thành công | `pivots`, `years_to_outcome` | `Dim_Outcome.outcome` | Lọc nhóm `outcome IN ('acquired', 'ipo')` [cite: 16]. |
-| **Manual Q9 / MDX 9** | Nguyên nhân thất bại hàng đầu theo Ngành | `failed`, `Fact Startup Count` | `Dim_Outcome.failure_reason`, `Dim_Industry.industry` | Calculated Member: `Failure Rate %` [cite: 16, 21]. |
-| **Manual Q10** | Tương quan Co-founders & Team Completeness | `n_cofounders`, `team_completeness` | `Dim_Founder.technical_cofounder` | Lọc nhóm `technical_cofounder = 1` [cite: 16]. |
-| **Manual Q14 / MDX 3** | Nhóm rủi ro tài chính cao (Named Set) | `monthly_burn_rate`, `runway_months` | `Dim_Execution.execution_key`, `Dim_Funding.funding_path` | Định nghĩa Named Set `[High Risk Startups]` (`runway_months < 12`) [cite: 16, 18]. |
-| **MDX 4, 5, 6, 12, 13** | Các kỹ thuật MDX Nâng cao | `total_raised_usd`, `Fact Startup Count` | `Dim_Industry`, `Dim_Funding`, `Dim_Time` | Các hàm `Crossjoin`, `TopCount`, `YTD()`, `ParallelPeriod()` [cite: 18, 19, 23]. |
-| **Excel Pivots 1-5** | Báo cáo Ma trận Excel Pivot Table | Tất cả các Measures | Tất cả 6 Bảng Chiều | Kết nối cổng MSOLAP, Slicers, Pivot Charts [cite: 25]. |
+| **Q1 / MDX 1** | Tổng vốn gọi và Burn Rate bình quân theo ngành | `Total Raised Usd`, `Avg Monthly Burn Rate` | `Dim_Industry.Industry` | `NON EMPTY`; dùng Calculated Member để lấy số bình quân. |
+| **Q2 / MDX 2** | Tỷ lệ sống sót 5 năm theo nguồn vốn | `Fact Startup Count`, `Survived 5y`, `Survival Rate 5Y %` | `Dim_Funding.Funding Path` | Calculated Member tỷ lệ sống sót. |
+| **Q3 / MDX 3** | Rủi ro dòng tiền của nhóm mở rộng quy mô sớm theo nguồn vốn | `Fact Startup Count`, `Avg Monthly Burn Rate`, `Avg Runway Months` | `Dim_Execution.Premature Scaling`, `Dim_Funding.Funding Path` | Named Set và Slice tại `premature_scaling = 1`. |
+| **Q4 / MDX 4** | Ma trận ngành nghề × nguồn vốn | `Total Raised Usd` | `Dim_Industry.Industry`, `Dim_Funding.Funding Path` | `Crossjoin`. |
+| **Q5 / MDX 5** | Top 3 ngành thu hút vốn lớn nhất | `Total Raised Usd` | `Dim_Industry.Industry` | `TopCount(..., 3, ...)`. |
+| **Q6 / MDX 6** | Thị phần vốn của từng ngành | `Total Raised Usd`, `Capital Share %` | `Dim_Industry.Industry` | Tuple cấp `[All]`, Calculated Member. |
+| **Q7 / MDX 7** | Startup có xung đột đồng sáng lập trên 5.0 | `Cofounder Conflict`, `Team Completeness` | `Dim_Founder.Founder Key` | `Filter`; giới hạn kết quả theo truy vấn chuẩn. |
+| **Q8 / MDX 8** | Top 3 ngành theo từng nhóm kết quả hoạt động | `Fact Startup Count`, `Total Raised Usd` | `Dim_Outcome.Outcome Group`, `Dim_Industry.Industry` | `Generate` + `TopCount`. |
+| **Q9 / MDX 9** | Tỷ trọng thất bại theo nguyên nhân | `Failed`, `Failure Reason Share %` | `Dim_Outcome.Failure Reason` | Tính tỷ trọng trong tổng số startup thất bại. |
+| **Q10 / MDX 10** | Phân tích vốn, Burn Rate và Runway của `tech_saas` theo nguồn vốn | `Total Raised Usd`, `Avg Monthly Burn Rate`, `Avg Runway Months` | `Dim_Industry.Industry`, `Dim_Funding.Funding Path` | Slice tại `tech_saas`. |
+| **Q11 / MDX 11** | So sánh PMF và Unit Economics theo Premature Scaling | `Fact Startup Count`, `Avg PMF Score`, `Avg Unit Economics Score` | `Dim_Execution.Premature Scaling` | So sánh hai nhóm 0/1. |
+| **Q12 / MDX 12** | Vốn gọi lũy kế YTD theo năm thành lập | `Total Raised Usd`, `YTD Total Raised` | `Dim_Time.Founding Year` | `YTD()` và `Sum()`. |
+| **Q13 / MDX 13** | Ba năm tăng trưởng cao nhất và ba năm suy giảm nhất | `Fact Startup Count`, `Prev Year Startups`, `YoY Growth %` | `Dim_Time.Founding Year` | `TopCount`, `BottomCount`, `Union`. |
+| **Q14 / MDX 14** | Khoan xuống vòng đời theo phân cấp thời gian | `Fact Startup Count`, `Total Raised Usd`, `Avg Years To Outcome` | `Dim_Time.Time Hierarchy` | `DrilldownLevel`. |
+| **Q15 / MDX 15** | Top 5 ngành đốt tiền cao trong vùng Runway dưới 19 tháng | `Fact Startup Count`, `Avg Monthly Burn Rate`, `Avg Runway Months`, `Total Raised Usd` | `Dim_Industry.Industry` | `Filter`, `Order(..., BDESC)`, `Head(..., 5)`. |
 | **Power BI Dash 1** | Executive Overview & Survival Rate | `survived_5y`, `total_raised_usd`, `years_to_outcome` | `Dim_Time`, `Dim_Industry`, `Dim_Outcome` | Biểu đồ Column, Donut, Treemap [cite: 26]. |
 | **Power BI Dash 2** | Financial Health & Burn Rate | `monthly_burn_rate`, `runway_months`, `total_raised_usd`, `unit_economics_score` | `Dim_Funding`, `Dim_Industry`, `Dim_Outcome` | Biểu đồ Scatter Plot, Matrix, Bar chart [cite: 26]. |
 | **Power BI Dash 3** | Execution Risk Diagnostics | `product_market_fit_score`, `cofounder_conflict`, `failed` | `Dim_Execution`, `Dim_Outcome`, `Dim_Founder` | Biểu đồ Matrix Heatmap, Pareto Chart [cite: 26]. |

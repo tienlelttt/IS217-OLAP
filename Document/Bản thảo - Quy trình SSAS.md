@@ -185,625 +185,59 @@ Nhấp đúp vào từng Bảng Chiều trong thư mục **Dimensions** để k�
 
 ## 3.6\. PHÂN TÍCH BẰNG ANALYSIS SERVICES (MANUAL OLAP) – 15 CÂU TRUY VẤN
 
-Thao tác Manual OLAP được thực hiện trực tiếp trên giao diện **Cube Browser** của SSAS (hoặc SSMS / Visual Studio). Dưới đây là bảng tổng hợp ma trận và hướng dẫn kéo/thả chi tiết cho 15 câu truy vấn nghiệp vụ.
-
-### 📊 BẢNG TỔNG HỢP MA TRẬN 15 CÂU TRUY VẤN MANUAL OLAP
-
-| STT     | Kịch bản Phân tích Nghiệp vụ                    | Thao tác OLAP               | Bảng Fact / Measures Sử dụng                 | Bảng Dim / Attribute Sử dụng                         |
-| ------- | ----------------------------------------------- | --------------------------- | -------------------------------------------- | ---------------------------------------------------- |
-| **Q1**  | Thống kê Vốn gọi &amp; Burn rate theo Ngành         | Roll-up &amp; Projection        | `total_raised_usd`, `monthly_burn_rate`      | `Dim_Industry.industry`                              |
-| **Q2**  | Tỷ lệ sống sót 5 năm theo Nguồn vốn             | Slice &amp; Calculated Member   | `survived_5y`, `Fact Startup Count`          | `Dim_Funding.funding_path`                           |
-| **Q3**  | Báo động Rủi ro Tài chính (Runway &lt; 12m)        | Dice &amp; Filter               | `monthly_burn_rate`, `runway_months`         | `Dim_Execution.execution_key`, `Dim_Funding`         |
-| **Q4**  | Ma trận Tích Cartesian Ngành nghề x Nguồn vốn   | Pivot &amp; Crossjoin           | `total_raised_usd`                           | `Dim_Industry.industry` x `Dim_Funding.funding_path` |
-| **Q5**  | Top 3 Ngành thu hút vốn đầu tư lớn nhất         | Top-N Filter                | `total_raised_usd`                           | `Dim_Industry.industry`                              |
-| **Q6**  | Thị phần đóng góp vốn (%) toàn thị trường       | Roll-up &amp; Tuple Comparison  | `total_raised_usd`                           | `Dim_Industry.industry`                              |
-| **Q7**  | Rủi ro Mâu thuẫn Co-founder (&gt; 5.0)             | Dice &amp; Filter               | `cofounder_conflict`, `team_completeness`    | `Dim_Founder.founder_key`                            |
-| **Q8**  | Pivots &amp; Vòng đời nhóm Exit thành công          | Sub-set Filter              | `pivots`, `years_to_outcome`                 | `Dim_Outcome.outcome` (`acquired`, `ipo`)            |
-| **Q9**  | Cơ cấu Tỷ lệ Thất bại theo Nguyên nhân          | Roll-up &amp; Dice              | `failed`, `Fact Startup Count`               | `Dim_Outcome.failure_reason`                         |
-| **Q10** | Lát cắt phân tích riêng cho ngành `tech_saas`   | Slice                       | `total_raised_usd`, `burn_rate`, `runway`    | `Dim_Industry.industry` (`tech_saas`)                |
-| **Q11** | Tác hại của Mở rộng quy mô quá sớm              | Binary Attribute Comparison | `product_market_fit_score`, `unit_economics` | `Dim_Execution.premature_scaling`                    |
-| **Q12** | Vốn gọi dồn tích lũy theo năm (`YTD`)           | Time-Intelligence           | `total_raised_usd`                           | `Dim_Time.founding_year`                             |
-| **Q13** | So sánh số Startup thành lập với năm liền trước | Parallel Period Comparison  | `Fact Startup Count`                         | `Dim_Time.founding_year`                             |
-| **Q14** | Xếp hạng Nguồn vốn theo Tỷ lệ sống sót          | Order &amp; Rank                | `survived_5y`, `Fact Startup Count`          | `Dim_Funding.funding_path`                           |
-| **Q15** | Tác động của Co-founder Kỹ thuật                | Binary Comparison           | `marketing_effectiveness`, `unit_economics`  | `Dim_Founder.technical_cofounder`                    |
-
----
-
-### HƯỚNG DẪN THAO TÁC KÉO THẢ CHI TIẾT CHO 15 CÂU MANUAL OLAP
-
-#### 3.6.1\. Câu 1: Thống kê Vốn gọi &amp; Burn rate theo Ngành nghề
-
-* **Mục tiêu:** Thống kê tổng số vốn huy động lũy kế (`total_raised_usd`) và mức đốt tiền hàng tháng bình quân (`monthly_burn_rate`) theo từng ngành.
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Kéo thuộc tính `Dim_Industry.industry` thả vào vùng **Rows**.
-  2. Kéo độ đo `total_raised_usd` (SUM) và `monthly_burn_rate` (AVG) thả vào vùng **Values**.
-
-#### 3.6.2\. Câu 2: Đo lường Tỷ lệ sống sót 5 năm theo Nguồn vốn
-
-* **Mục tiêu:** Tính tỷ lệ % doanh nghiệp duy trì hoạt động vượt mốc 5 năm phân bổ theo từng lộ trình gọi vốn.
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Kéo thuộc tính `Dim_Funding.funding_path` thả vào vùng **Rows**.
-  2. Kéo độ đo đếm `survived_5y` và `Fact Startup Count` (hoặc Calculated Member `[Survival Rate 5Y %]`) thả vào vùng **Values**.
-
-#### 3.6.3\. Câu 3: Báo động Rủi ro Tài chính (Runway &lt; 12 tháng)
-
-* **Mục tiêu:** Trích xuất danh sách và chi phí đốt tiền của nhóm startup có thời gian duy trì còn lại dưới 12 tháng.
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Kéo thuộc tính `runway_months` vào vùng **Filters**, chọn tiêu chí lọc `&lt; 12`.
-  2. Kéo `Dim_Funding.funding_path` thả vào vùng **Rows**.
-  3. Kéo độ đo `monthly_burn_rate` và `runway_months` vào vùng **Values**.
-
-#### 3.6.4\. Câu 4: Ma trận Tích Cartesian giữa Ngành nghề và Nguồn vốn
-
-* **Mục tiêu:** Lập ma trận chéo hai chiều phân tích quy mô vốn huy động giữa Ngành nghề và Kênh tài trợ.
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Kéo `Dim_Industry.industry` đặt vào vùng **Rows**.
-  2. Kéo `Dim_Funding.funding_path` đặt vào vùng **Columns**.
-  3. Kéo độ đo `total_raised_usd` thả vào vùng **Values**.
-
-#### 3.6.5\. Câu 5: Lọc Top 3 Ngành thu hút vốn đầu tư lớn nhất
-
-* **Mục tiêu:** Xếp hạng và cắt lấy đúng 3 ngành chiếm tổng số vốn tài trợ cao nhất.
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Kéo `Dim_Industry.industry` thả vào vùng **Rows**.
-  2. Nhấp chuột phải vào cột `industry` ➔ Chọn **Filter** ➔ Chọn **Top 10...** ➔ Chỉnh thông số thành **Top 3** theo độ đo `total_raised_usd`.
-  3. Kéo độ đo `total_raised_usd` thả vào vùng **Values**.
-
-#### 3.6.6\. Câu 6: Tính Thị phần Vốn đóng góp (%) của từng ngành so với Toàn thị trường
-
-* **Mục tiêu:** Đo lường tỷ trọng vốn (%) của từng lĩnh vực so với giá trị tổng toàn bộ thị trường.
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Kéo `Dim_Industry.industry` vào vùng **Rows**.
-  2. Kéo độ đo `total_raised_usd` và Calculated Member `[Capital Share %]` thả vào vùng **Values**.
-
-#### 3.6.7\. Câu 7: Chẩn đoán Rủi ro Mâu thuẫn Co-founder (&gt; 5.0)
-
-* **Mục tiêu:** Lọc nhóm startup chịu điểm mâu thuẫn ban sáng lập vượt ngưỡng 5.0 và xem điểm hoàn thiện đội ngũ.
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Đưa độ đo `cofounder_conflict` vào vùng **Filters**, đặt điều kiện `&gt; 5.0`.
-  2. Kéo `Dim_Founder.founder_key` (hoặc `age_of_founder`) thả vào vùng **Rows**.
-  3. Kéo độ đo `cofounder_conflict` và `team_completeness` vào vùng **Values**.
-
-#### 3.6.8\. Câu 8: Phân tích Pivots &amp; Vòng đời ở nhóm Exit thành công (`acquired`, `ipo`)
-
-* **Mục tiêu:** Đo lường số lần chuyển hướng mô hình và tuổi đời trung bình của nhóm thoái vốn thành công.
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Kéo `Dim_Outcome.outcome` vào vùng **Filters**, chọn tích `acquired` và `ipo`.
-  2. Kéo `Dim_Outcome.outcome` thả vào vùng **Rows**.
-  3. Kéo hai độ đo `pivots` (AVG) và `years_to_outcome` (AVG) thả vào vùng **Values**.
-
-#### 3.6.9\. Câu 9: Thống kê Cơ cấu Tỷ lệ Thất bại theo Nguyên nhân Giải thể
-
-* **Mục tiêu:** Thống kê tỷ lệ phần trăm phân bổ số lượng startup thất bại theo từng lý do cụ thể.
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Kéo `Dim_Outcome.failure_reason` thả vào vùng **Rows**.
-  2. Kéo độ đo `failed` và Calculated Member `[Failure Rate %]` thả vào vùng **Values**.
-
-#### 3.6.10\. Câu 10: Cắt lát dữ liệu riêng cho ngành `tech_saas`
-
-* **Mục tiêu:** Cô lập dữ liệu riêng cho ngành Software-as-a-Service để phân tích bức tranh tài chính theo nguồn vốn.
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Kéo `Dim_Industry.industry` vào vùng **Filters**, chọn giá trị `'tech_saas'`.
-  2. Kéo `Dim_Funding.funding_path` thả vào vùng **Rows**.
-  3. Kéo các độ đo `total_raised_usd`, `monthly_burn_rate`, `runway_months` thả vào vùng **Values**.
-
-#### 3.6.11\. Câu 11: So sánh PMF và Unit Economics theo Cờ mở rộng quá sớm
-
-* **Mục tiêu:** Đối chiếu điểm PMF và chỉ số kinh tế đơn vị giữa nhóm vi phạm Premature Scaling (1) và nhóm không vi phạm (0).
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Kéo thuộc tính `Dim_Execution.premature_scaling` thả vào vùng **Rows**.
-  2. Kéo độ đo `product_market_fit_score` (AVG) và `unit_economics_score` (AVG) thả vào vùng **Values**.
-
-#### 3.6.12\. Câu 12: Phân tích Vốn gọi dồn tích lũy theo năm thành lập (`YTD`)
-
-* **Mục tiêu:** Đo lường tổng số vốn dồn tích lũy tăng trưởng qua các chu kỳ năm thành lập.
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Kéo `Dim_Time.founding_year` thả vào vùng **Rows**.
-  2. Kéo độ đo `total_raised_usd` và Calculated Member `[YTD Total Raised]` thả vào vùng **Values**.
-
-#### 3.6.13\. Câu 13: So sánh quy mô Startup thành lập với năm liền trước
-
-* **Mục tiêu:** Tương quan số lượng doanh nghiệp gia nhập thị trường giữa năm hiện tại và năm $N-1$.
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Kéo `Dim_Time.founding_year` thả vào vùng **Rows**.
-  2. Kéo độ đo đếm `Fact Startup Count` và Calculated Member `[Prev Year Startups]` thả vào vùng **Values**.
-
-#### 3.6.14\. Câu 14: Xếp hạng Nguồn vốn theo Tỷ lệ sống sót 5 năm giảm dần
-
-* **Mục tiêu:** Sắp xếp danh sách kênh gọi vốn theo xác suất giữ chân doanh nghiệp sống sót từ cao xuống thấp.
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Kéo `Dim_Funding.funding_path` thả vào vùng **Rows**.
-  2. Bấm chuột phải vào cột `funding_path` ➔ Chọn **Sort** ➔ **Sort Descending** theo độ đo `[Survival Rate 5Y %]`.
-  3. Kéo `[Survival Rate 5Y %]` thả vào vùng **Values**.
-
-#### 3.6.15\. Câu 15: Tác động của Co-founder Kỹ thuật đến Hiệu quả Tiếp thị &amp; Unit Economics
-
-* **Mục tiêu:** Đánh giá sự chênh lệch chỉ số vận hành dựa trên sự hiện diện của Founder chuyên môn kỹ thuật.
-* **Thao tác kéo thả trên SSAS Browser:**  
-  1. Kéo `Dim_Founder.technical_cofounder` thả vào vùng **Rows**.
-  2. Kéo độ đo `marketing_effectiveness` (AVG) và `unit_economics_score` (AVG) thả vào vùng **Values**.
-
----
-
-## 3.7\. PHÂN TÍCH BẰNG NGÔN NGỮ MDX NÂNG CAO (15 CÂU TRUY VẤN)
-
-### 📊 BẢNG TỔNG HỢP ÁNH XẠ KĨ THUẬT 15 CÂU TRUY VẤN MDX
-
-| STT        | Tên câu truy vấn MDX Nâng cao            | Kỹ thuật / Hàm MDX Trọng tâm            | Bảng Fact / Measures                         | Bảng Dim / Attributes                 |
-| ---------- | ---------------------------------------- | --------------------------------------- | -------------------------------------------- | ------------------------------------- |
-| **MDX 1**  | Vốn gọi &amp; Burn rate theo Ngành           | `NON EMPTY`, `.Members`                 | `total_raised_usd`, `monthly_burn_rate`      | `Dim_Industry.industry`               |
-| **MDX 2**  | Tỷ lệ sống sót 5 năm theo Nguồn vốn      | `WITH MEMBER`, `IIF()`, `FORMAT_STRING` | `survived_5y`, `Fact Startup Count`          | `Dim_Funding.funding_path`            |
-| **MDX 3**  | Nhóm rủi ro tài chính cao (Named Set)    | `WITH SET`, `Filter()`                  | `monthly_burn_rate`, `runway_months`         | `Dim_Execution.execution_key`         |
-| **MDX 4**  | Ma trận Tích Cartesian Ngành x Nguồn vốn | `Crossjoin()` 2 chiều                   | `total_raised_usd`                           | `Dim_Industry`, `Dim_Funding`         |
-| **MDX 5**  | Top 3 Ngành thu hút vốn lớn nhất         | `TopCount()`                            | `total_raised_usd`                           | `Dim_Industry.industry`               |
-| **MDX 6**  | Thị phần vốn (%) so với Toàn thị trường  | Tuple `([Dim].[All], [Measure])`        | `total_raised_usd`                           | `Dim_Industry.industry`               |
-| **MDX 7**  | Lọc mâu thuẫn Co-founder &gt; 5.0           | `Filter()` theo điều kiện logic         | `cofounder_conflict`, `team_completeness`    | `Dim_Founder.founder_key`             |
-| **MDX 8**  | Pivots &amp; Vòng đời nhóm Exit thành công   | Set Literal `{ &amp;[acquired], &amp;[ipo] }`   | `pivots`, `years_to_outcome`                 | `Dim_Outcome.outcome`                 |
-| **MDX 9**  | Tỷ lệ % Thất bại theo Nguyên nhân        | `WITH MEMBER`, `IIF()`                  | `failed`, `Fact Startup Count`               | `Dim_Outcome.failure_reason`          |
-| **MDX 10** | Cắt lát dữ liệu ngành `tech_saas`        | Mệnh đề `WHERE` (Slice)                 | `total_raised_usd`, `burn_rate`, `runway`    | `Dim_Industry.industry` (`tech_saas`) |
-| **MDX 11** | So sánh PMF theo Premature Scaling       | Trục `ROWS` nhị phân                    | `product_market_fit_score`, `unit_economics` | `Dim_Execution.premature_scaling`     |
-| **MDX 12** | Vốn gọi lũy kế theo năm thành lập        | `YTD()`, `CurrentMember`, `Sum()`       | `total_raised_usd`                           | `Dim_Time.founding_year`              |
-| **MDX 13** | So sánh số Startup với năm trước         | `ParallelPeriod()`                      | `Fact Startup Count`                         | `Dim_Time.founding_year`              |
-| **MDX 14** | Xếp hạng Nguồn vốn theo Tỷ lệ sống sót   | `Order()`, `BDESC`, `WITH SET`          | `survived_5y`, `Fact Startup Count`          | `Dim_Funding.funding_path`            |
-| **MDX 15** | Tác động Co-founder Kỹ thuật             | Trục `ROWS` nhị phân                    | `marketing_effectiveness`, `unit_economics`  | `Dim_Founder.technical_cofounder`     |
-
----
-
-### MÃ LỆNH MDX VÀ DIỄN GIẢI CÚ PHÁP CHI TIẾT 15 CÂU
-
-#### 3.7.1. MDX 1: Thống kê Vốn gọi và Burn Rate trung bình theo Ngành
-
-* **Mục tiêu nghiệp vụ:** Thống kê tổng vốn huy động lũy kế và tốc độ đốt tiền bình quân mỗi tháng phân bổ theo từng ngành nghề kinh doanh.
-* **Đoạn mã truy vấn MDX:**
-
-```mdx
--- Sử dụng Calculated Member [Avg Monthly Burn Rate] để hiển thị mức đốt tiền bình quân:
-SELECT
-  NON EMPTY { [Measures].[total_raised_usd], [Measures].[Avg Monthly Burn Rate] } ON COLUMNS,
-  NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
-FROM [Startup Cube]
-
--- (Hoặc truy vấn cùng Measure vật lý [monthly_burn_rate] khi cần đối chiếu tổng ngân sách):
--- SELECT NON EMPTY { [Measures].[total_raised_usd], [Measures].[monthly_burn_rate] } ON COLUMNS,
---        NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS FROM [Startup Cube]
-```
-
-* **Diễn giải cú pháp:** Mệnh đề `NON EMPTY` loại bỏ triệt tiêu hoàn toàn các ô dữ liệu rỗng (null/empty cells). Độ đo `[Avg Monthly Burn Rate]` là Calculated Member được định nghĩa trong Cube (`monthly_burn_rate / Fact Startup Count`) để tính toán giá trị trung bình chính xác ở mọi cấp tổng hợp.
-
----
-
-#### 3.7.2\. MDX 2: Calculated Member tính Tỷ lệ sống sót 5 năm (%) theo Nguồn vốn
-
-* **Mục tiêu nghiệp vụ:** Khởi tạo độ đo động tính tỷ lệ phần trăm doanh nghiệp duy trì hoạt động trên 5 năm theo từng hình thức gọi vốn.
-* **Đoạn mã truy vấn MDX:**
-
-```
-WITH MEMBER [Measures].[Survival Rate 5Y %] AS
-IIF([Measures].[Fact Startup Count] = 0, NULL,
-[Measures].[survived_5y] / [Measures].[Fact Startup Count]),
-FORMAT_STRING = "Percent"
-SELECT
-NON EMPTY { [Measures].[Fact Startup Count], [Measures].[survived_5y], [Measures].[Survival Rate 5Y %] } ON COLUMNS,
-NON EMPTY [Dim Funding].[funding_path].[funding_path].Members ON ROWS
-FROM [Startup Cube]
-
-```
-
-* **Diễn giải cú pháp:** Từ khóa `WITH MEMBER` khởi tạo độ đo ảo trong RAM. Hàm `IIF()` bẫy lỗi chia cho 0 và `FORMAT_STRING = "Percent"` định dạng trực tiếp kết quả hiển thị dạng %.
-
----
-
-#### 3.7.3\. MDX 3: Tận dụng Named Set `[High Risk Startups]` quản trị rủi ro Runway &lt; 12 tháng
-
-* **Mục tiêu nghiệp vụ:** Trích xuất nhóm startup trong vùng rủi ro tài chính cạn kiệt (Runway &lt; 12 tháng) để theo dõi tốc độ đốt tiền.
-* **Đoạn mã truy vấn MDX:**
-
-```
-WITH SET [High Risk Startups] AS
-Filter([Dim Execution].[execution_key].[execution_key].Members, [Measures].[runway_months] &lt; 12)
-SELECT
-NON EMPTY { [Measures].[monthly_burn_rate], [Measures].[runway_months] } ON COLUMNS,
-NON EMPTY [High Risk Startups] ON ROWS
-FROM [Startup Cube]
-
-```
-
-* **Diễn giải cú pháp:** Cú pháp `WITH SET` tạo một bí danh tập hợp thỏa mãn điều kiện logic của hàm `Filter()`, hỗ trợ tái sử dụng linh hoạt trong toàn dự án.
-
----
-
-#### 3.7.4\. MDX 4: Phép nhân Ma trận `Crossjoin` giữa Ngành nghề và Nguồn vốn
-
-* **Mục tiêu nghiệp vụ:** Lập ma trận kết hợp hai chiều giữa danh mục Ngành nghề và Nguồn vốn gọi được.
-* **Đoạn mã truy vấn MDX:**
-
-```
-SELECT
-NON EMPTY [Dim Funding].[funding_path].[funding_path].Members ON COLUMNS,
-NON EMPTY Crossjoin([Dim Industry].[industry].[industry].Members,
-{ [Measures].[total_raised_usd] }) ON ROWS
-FROM [Startup Cube]
-
-```
-
-* **Diễn giải cú pháp:** Hàm `Crossjoin()` thực hiện phép nhân tích Cartesian không gian hai chiều, thể hiện sức mạnh xử lý đa chiều của OLAP so với SQL JOIN truyền thống.
-
----
-
-#### 3.7.5\. MDX 5: Trích xuất Top 3 Ngành nghề thu hút vốn đầu tư lớn nhất (`TopCount`)
-
-* **Mục tiêu nghiệp vụ:** Lọc danh sách 3 ngành có quy mô huy động vốn ròng lũy kế cao nhất thị trường.
-* **Đoạn mã truy vấn MDX:**
-
-```
-SELECT
-NON EMPTY { [Measures].[total_raised_usd] } ON COLUMNS,
-NON EMPTY TopCount([Dim Industry].[industry].[industry].Members, 3, [Measures].[total_raised_usd]) ON ROWS
-FROM [Startup Cube]
-
-```
-
-* **Diễn giải cú pháp:** Hàm `TopCount()` tự động sắp xếp danh sách giảm dần theo tiêu chí độ đo và cắt lấy đúng 3 phần tử đầu tiên.
-
----
-
-#### 3.7.6\. MDX 6: Tính Tỷ lệ phần trăm Vốn đóng góp (%) so với Tổng Toàn thị trường
-
-* **Mục tiêu nghiệp vụ:** Xác định tỷ trọng thị phần huy động vốn (%) của từng ngành so với quy mô tổng của toàn thị trường (`[All]`).
-* **Đoạn mã truy vấn MDX:**
-
-```
-WITH
-MEMBER [Measures].[Total Market Capital] AS
-([Dim Industry].[industry].[All], [Measures].[total_raised_usd])
-MEMBER [Measures].[Capital Share %] AS
-IIF([Measures].[Total Market Capital] = 0, NULL,
-[Measures].[total_raised_usd] / [Measures].[Total Market Capital]),
-FORMAT_STRING = "Percent"
-SELECT
-NON EMPTY { [Measures].[total_raised_usd], [Measures].[Capital Share %] } ON COLUMNS,
-NON EMPTY [Dim Industry].[industry].[industry].Members ON ROWS
-FROM [Startup Cube]
-
-```
-
-* **Diễn giải cú pháp:** Khái niệm **Tuple** `([Dim Industry].[industry].[All], [Measures].[total_raised_usd])` truy cập ngược lên gốc tổng `[All]` của phân cấp chiều để làm mẫu số tính phần trăm.
-
----
-
-#### 3.7.7\. MDX 7: Lọc tập các trường hợp mâu thuẫn Co-founder nghiêm trọng (`cofounder_conflict &gt; 5.0`)
-
-* **Mục tiêu nghiệp vụ:** Trích xuất các startup có điểm xung đột ban sáng lập vượt ngưỡng 5.0 và đối chiếu với điểm số hoàn thiện đội ngũ.
-* **Đoạn mã truy vấn MDX:**
-
-```
-SELECT
-NON EMPTY { [Measures].[cofounder_conflict], [Measures].[team_completeness] } ON COLUMNS,
-NON EMPTY Filter([Dim Founder].[founder_key].[founder_key].Members,
-[Measures].[cofounder_conflict] &gt; 5) ON ROWS
-FROM [Startup Cube]
-
-```
-
-* **Diễn giải cú pháp:** Hàm `Filter()` quét qua tập thành viên chiều `Dim_Founder` và đánh giá biểu thức so sánh điều kiện trên từng ô dữ liệu.
-
----
-
-#### 3.7.8\. MDX 8: Phân tích Pivots và Vòng đời của nhóm Startup Exit Thành công (`acquired`, `ipo`)
-
-* **Mục tiêu nghiệp vụ:** Thống kê số lần chuyển hướng mô hình và tuổi đời trung bình của các doanh nghiệp thoái vốn M&amp;A hoặc lên sàn chứng khoán.
-* **Đoạn mã truy vấn MDX:**
-
-```
-SELECT
-NON EMPTY { [Measures].[pivots], [Measures].[years_to_outcome] } ON COLUMNS,
-NON EMPTY { [Dim Outcome].[outcome].&amp;[acquired], [Dim Outcome].[outcome].&amp;[ipo] } ON ROWS
-FROM [Startup Cube]
-
-```
-
-* **Diễn giải cú pháp:** Cú pháp khóa `&amp;[key]` định vị trực tiếp hai phần tử cụ thể trên trục dòng, cô lập tập kết quả nhanh chóng.
-
----
-
-#### 3.7.9\. MDX 9: Tính Tỷ lệ thất bại (%) theo Nguyên nhân Giải thể Cụ thể
-
-* **Mục tiêu nghiệp vụ:** Thống kê tỷ lệ phần trăm đóng góp của từng nguyên nhân thất bại trên tổng quy mô các doanh nghiệp giải thể.
-* **Đoạn mã truy vấn MDX:**
-
-```
-WITH MEMBER [Measures].[Failure Rate %] AS
-IIF([Measures].[Fact Startup Count] = 0, NULL,
-[Measures].[failed] / [Measures].[Fact Startup Count]),
-FORMAT_STRING = "Percent"
-SELECT
-NON EMPTY { [Measures].[failed], [Measures].[Failure Rate %] } ON COLUMNS,
-NON EMPTY [Dim Outcome].[failure_reason].[failure_reason].Members ON ROWS
-FROM [Startup Cube]
-
-```
-
-* **Diễn giải cú pháp:** Kết hợp Calculated Member tính tỷ lệ phần trăm với việc gom nhóm theo các giá trị của `Dim_Outcome.failure_reason`.
-
----
-
-#### 3.7.10\. MDX 10: Thực hiện Cắt lát Dữ liệu (`Slice`) riêng cho ngành `tech_saas` bằng mệnh đề `WHERE`
-
-* **Mục tiêu nghiệp vụ:** Cố định góc nhìn phân tích riêng cho ngành Software-as-a-Service để đánh giá quy mô vốn, tốc độ đốt tiền và Runway.
-* **Đoạn mã truy vấn MDX:**
-
-```
-SELECT
-NON EMPTY { [Measures].[total_raised_usd], [Measures].[monthly_burn_rate], [Measures].[runway_months] } ON COLUMNS,
-NON EMPTY [Dim Funding].[funding_path].[funding_path].Members ON ROWS
-FROM [Startup Cube]
-WHERE ([Dim Industry].[industry].&amp;[tech_saas])
-
-```
-
-* **Diễn giải cú pháp:** Mệnh đề `WHERE` thực hiện thao tác **Slice (Cắt lát)** tọa độ đa chiều cố định tại phần tử `[tech_saas]`.
-
----
-
-#### 3.7.11\. MDX 11: So sánh điểm PMF và Unit Economics theo Cờ Mở rộng Quy mô Quá sớm
-
-* **Mục tiêu nghiệp vụ:** Khảo sát tác hại của việc mở rộng quy mô khi chưa đạt Product-Market Fit (`premature_scaling`) đối với sức khỏe kinh tế đơn vị.
-* **Đoạn mã truy vấn MDX:**
-
-```
-SELECT
-NON EMPTY { [Measures].[product_market_fit_score], [Measures].[unit_economics_score] } ON COLUMNS,
-NON EMPTY [Dim Execution].[premature_scaling].[premature_scaling].Members ON ROWS
-FROM [Startup Cube]
-
-```
-
-* **Diễn giải cú pháp:** Chiếu 2 giá trị nhị phân `0` và `1` của thuộc tính `premature_scaling` lên trục dòng để so sánh chênh lệch độ đo.
-
----
-
-#### 3.7.12\. MDX 12: Tính Vốn gọi lũy kế từ Đầu năm theo Mốc thành lập bằng `YTD()`
-
-* **Mục tiêu nghiệp vụ:** Phân tích quy mô dòng vốn tài trợ cộng dồn dồn tích lũy tăng trưởng qua các giai đoạn năm thành lập (2008–2021).
-* **Đoạn mã truy vấn MDX:**
-
-```
-WITH MEMBER [Measures].[YTD Total Raised] AS
-Sum(YTD([Dim Time].[founding_year].CurrentMember), [Measures].[total_raised_usd])
-SELECT
-NON EMPTY { [Measures].[total_raised_usd], [Measures].[YTD Total Raised] } ON COLUMNS,
-NON EMPTY [Dim Time].[founding_year].[founding_year].Members ON ROWS
-FROM [Startup Cube]
-
-```
-
-* **Diễn giải cú pháp:** Hàm `YTD()` tự động xác định tập hợp từ năm đầu tiên đến `CurrentMember`, kết hợp hàm `Sum()` để tính tổng tích lũy dồn.
-
----
-
-#### 3.7.13\. MDX 13: So sánh Số lượng Startup thành lập với Năm liền trước bằng `ParallelPeriod()`
-
-* **Mục tiêu nghiệp vụ:** Đo lường mức độ gia nhập thị trường của startup năm nay so với quy mô của năm $N-1$.
-* **Đoạn mã truy vấn MDX:**
-
-```
-WITH MEMBER [Measures].[Prev Year Startups] AS
-([Measures].[Fact Startup Count],
-ParallelPeriod([Dim Time].[founding_year].[founding_year], 1, [Dim Time].[founding_year].CurrentMember))
-SELECT
-NON EMPTY { [Measures].[Fact Startup Count], [Measures].[Prev Year Startups] } ON COLUMNS,
-NON EMPTY [Dim Time].[founding_year].[founding_year].Members ON ROWS
-FROM [Startup Cube]
-
-```
-
-* **Diễn giải cú pháp:** Hàm `ParallelPeriod()` lùi lại đúng 1 chu kỳ thời gian ở cấp `founding_year` so với con trỏ hiện tại để lấy giá trị đối ứng.
-
----
-
-#### 3.7.14\. MDX 14: Sắp xếp Nguồn vốn theo Tỷ lệ sống sót 5 năm giảm dần (`Order` &amp; `BDESC`)
-
-* **Mục tiêu nghiệp vụ:** Lập danh sách xếp hạng các kênh gọi vốn mang lại xác suất sinh tồn cao nhất cho doanh nghiệp.
-* **Đoạn mã truy vấn MDX:**
-
-```
-WITH
-MEMBER [Measures].[Survival Rate %] AS
-IIF([Measures].[Fact Startup Count] = 0, NULL,
-[Measures].[survived_5y] / [Measures].[Fact Startup Count]),
-FORMAT_STRING = "Percent"
-SET [OrderedFunding] AS
-Order([Dim Funding].[funding_path].[funding_path].Members, [Measures].[Survival Rate %], BDESC)
-SELECT
-NON EMPTY { [Measures].[Fact Startup Count], [Measures].[Survival Rate %] } ON COLUMNS,
-NON EMPTY [OrderedFunding] ON ROWS
-FROM [Startup Cube]
-
-```
-
-* **Diễn giải cú pháp:** Hàm `Order()` đi kèm cờ `BDESC` (Break Hierarchy Descending) thực hiện sắp xếp giảm dần trên toàn bộ tập hợp không phụ thuộc phân cấp.
-
----
-
-#### 3.7.15\. MDX 15: Phân tích Tác động của Co-founder Kỹ thuật đến Tiếp thị &amp; Unit Economics
-
-* **Mục tiêu nghiệp vụ:** Đối chiếu sự chênh lệch chỉ số hiệu quả tiếp thị và kinh tế đơn vị theo sự có mặt của Co-founder kỹ thuật.
-* **Đoạn mã truy vấn MDX:**
-
-```
-SELECT
-NON EMPTY { [Measures].[marketing_effectiveness], [Measures].[unit_economics_score] } ON COLUMNS,
-NON EMPTY [Dim Founder].[technical_cofounder].[technical_cofounder].Members ON ROWS
-FROM [Startup Cube]
-
-```
-
-* **Diễn giải cú pháp:** So sánh trực tiếp chất lượng vận hành giữa nhóm `technical_cofounder = 1` và nhóm `0`.
-
----
-
-## 3.8\. PHÂN TÍCH BẰNG PIVOT TABLE TRONG EXCEL KẾT NỐI SSAS CUBE (5 CÂU TRUY VẤN)
-
-Bên cạnh giao diện Cube Browser và câu lệnh MDX, công cụ **Microsoft Excel** kết nối với SSAS Cube qua cổng MSOLAP mang lại môi trường phân tích trực quan, linh hoạt cho nhà quản trị và người dùng cuối.
-
-### 🔌 HƯỚNG DẪN THIẾT LẬP KẾT NỐI EXCEL VỚI SSAS CUBE
-
-1. Mở Microsoft Excel ➔ Vào tab **Data** ➔ Chọn **Get Data** ➔ **From Database** ➔ **From SQL Server Analysis Services Database (MSOLAP)**.
-2. Tại ô **Server name**, nhập `localhost` (hoặc tên Server SSAS). Select **Use Windows Authentication** ➔ Nhấn **Next**.
-3. **Select Database and Cube:** Chọn CSDL **`StartupSurvival_SSAS`** ➔ Chọn Cube **`Startup Cube`** ➔ Nhấn **Next** ➔ Nhấn **Finish**.
-4. Chọn định dạng hiển thị là **PivotTable Report** trên Worksheet mới.
-
----
-
-### DETAILED 5 PIVOT TABLE ANALYSIS SCENARIOS
-
-#### 3.8.1\. Excel Pivot 1: Ma trận Ngành nghề x Nguồn vốn phân tích Tỷ lệ sống sót 5 năm (`Survival Rate 5Y %`)
-
-* **Mục tiêu nghiệp vụ:** Đánh giá ma trận tỷ lệ sống sót (%) giữa các ngành kinh doanh và kênh huy động vốn, trực quan hóa bằng biểu đồ cột chồng (Stacked Column Pivot Chart).
-* **Thiết lập trường trong PivotTable Fields:**  
-  * **Rows:** `Dim_Industry.industry`.
-  * **Columns:** `Dim_Funding.funding_path`.
-  * **Values:** Calculated Member `[Survival Rate 5Y %]` (định dạng `Percentage`).
-  * **Filters / Slicers:** Chèn Slicers cho `founding_year`.
-* **Trực quan hóa:** Chèn **Stacked Column Pivot Chart** thể hiện sự đóng góp tỷ lệ sống sót của các hình thức vốn trong từng ngành.
-
-#### 3.8.2\. Excel Pivot 2: Chẩn đoán Burn Rate &amp; Runway theo Nguyên nhân Thất bại
-
-* **Mục tiêu nghiệp vụ:** Phân tích mức độ chi tiêu hàng tháng (`monthly_burn_rate`) và số tháng tiền mặt còn lại (`runway_months`) phân rã theo từng lý do giải thể (`failure_reason`).
-* **Thiết lập trường trong PivotTable Fields:**  
-  * **Rows:** `Dim_Outcome.failure_reason`.
-  * **Values:** `Average of monthly_burn_rate`, `Average of runway_months`.
-  * **Filters / Slicers:** Slicer cho `Dim_Industry.industry`.
-* **Trực quan hóa:** Chèn **Dual-axis Combo Chart** (Biểu đồ cột cho Burn rate trên trục tung chính, đường line cho Runway trên trục tung phụ).
-
-#### 3.8.3\. Excel Pivot 3: Tác động của Kinh nghiệm Founder &amp; Co-founder Kỹ thuật đến Số vốn Gọi và PMF Score
-
-* **Mục tiêu nghiệp vụ:** Khảo sát mối tương quan giữa lịch sử thoái vốn của Founder (`founder_prior_exits`) và sự hiện diện của kỹ thuật viên đối với tổng lượng vốn tài trợ và điểm PMF.
-* **Thiết lập trường trong PivotTable Fields:**  
-  * **Rows:** `Dim_Founder.founder_prior_exits`.
-  * **Columns:** `Dim_Founder.technical_cofounder` (0 vs 1).
-  * **Values:** `Sum of total_raised_usd`, `Average of product_market_fit_score`.
-* **Trực quan hóa:** Sử dụng **Clustered Column Chart** để so sánh đối ứng lượng vốn thu hút được.
-
-#### 3.8.4\. Excel Pivot 4: Ma trận Rủi ro Vận hành Validation Khách hàng x Premature Scaling
-
-* **Mục tiêu nghiệp vụ:** Xây dựng ma trận rủi ro kiểm chứng khách hàng (`did_customer_validation`) kết hợp vi phạm mở rộng quá sớm (`premature_scaling`), theo dõi điểm sức khỏe kinh tế đơn vị.
-* **Thiết lập trường trong PivotTable Fields:**  
-  * **Rows:** `Dim_Execution.did_customer_validation` (0 vs 1).
-  * **Columns:** `Dim_Execution.premature_scaling` (0 vs 1).
-  * **Values:** `Average of unit_economics_score`, `Fact Startup Count`.
-* **Trực quan hóa:** Áp dụng **Conditional Formatting Color Scales (Heatmap)** đánh dấu ô có điểm Unit Economics nguy hiểm (màu đỏ) và an toàn (màu xanh).
-
-#### 3.8.5\. Excel Pivot 5: Xu hướng Kết quả Startup qua các Mốc Năm Thành lập (2008–2021)
-
-* **Mục tiêu nghiệp vụ:** Theo dõi diễn biến phân bổ trạng thái chung cuộc (`outcome`: `failed`, `still_operating`, `acquired`, `ipo`) theo mốc năm thành lập của doanh nghiệp.
-* **Thiết lập trường trong PivotTable Fields:**  
-  * **Rows:** `Dim_Time.founding_year`.
-  * **Columns:** `Dim_Outcome.outcome`.
-  * **Values:** `Fact Startup Count` (Show Values As: `% of Row Total`).
-* **Trực quan hóa:** Chèn **100% Stacked Area Chart** thể hiện sự chuyển dịch tỷ trọng cơ thành công / thất bại của các lứa startup theo thời gian.
-
----
-## 3.1\. TẠO PROJECT SSAS MỚI (StartupSurvival\_SSAS)
-
-Để khởi tạo dự án phân tích dữ liệu đa chiều (Online Analytical Processing - OLAP) phục vụ nghiên cứu khả năng sinh tồn của doanh nghiệp khởi nghiệp, quy trình thiết lập được thực hiện trên môi trường **Microsoft Visual Studio 2022** kết hợp Extension **Microsoft Analysis Services Projects**:
-
-1. **Thao tác khởi tạo dự án:**  
-  * Mở Visual Studio 2022 ➔ Chọn **Create a new project**.
-  * Tại ô tìm kiếm Template, nhập từ khóa `Analysis Services` và chọn mẫu dự án **Analysis Services Multidimensional &amp; Data Mining Project**.
-  * Đặt tên dự án (Project Name): **`StartupSurvival_SSAS`**.
-  * Chọn đường dẫn lưu trữ dự án (Location) và đặt tên Solution: `StartupSurvival_OLAP_Solution`.
-  * Bấm **Create** để hệ thống khởi tạo cấu trúc thư mục làm việc.
-2. **Cấu trúc quản trị dự án trong Solution Explorer:**  
-  * **Data Sources:** Nơi quản lý các chuỗi kết nối (Connection Strings) đến Cơ sở dữ liệu Kho dữ liệu đích.
-  * **Data Source Views (DSV):** Khung nhìn trừu tượng hóa mô hình dữ liệu (Star Schema) rút trích từ Kho dữ liệu.
-  * **Cubes:** Đối tượng khối đa chiều chứa các nhóm độ đo (Measure Groups) và kết nối không gian.
-  * **Dimensions:** Các trục chiều không gian phân tích phục vụ thao tác cắt lát, đào sâu dữ liệu.
-
----
-
-## 3.2\. TẠO DATA SOURCE (StartupSurvival\_DW)
-
-Thao tác cấu hình kết nối từ dự án SSAS đến CSDL Kho dữ liệu SQL Server:
-
-1. Nhấp chuột phải vào thư mục **Data Sources** trong Solution Explorer ➔ Chọn **New Data Source...** ➔ Mở cửa sổ **Data Source Wizard**.
-2. Tại màn hình **Select how to define the connection**, chọn **Create a data source based on an existing or new connection** ➔ Bấm **New...**
-3. Trong cửa sổ **Connection Manager**:  
-  * **Provider:** Chọn `Native OLE DB\Microsoft OLE DB Provider for SQL Server` (hoặc `MSOLEDBSQL`).
-  * **Server name:** Nhập `localhost` (hoặc tên SQL Server Instance local).
-  * **Authentication:** Chọn `Use Windows Authentication`.
-  * **Connect to a database:** Chọn cơ sở dữ liệu Kho dữ liệu đã ETL hoàn chỉnh **`StartupSurvival_DW`**.
-  * Bấm **Test Connection** để xác nhận thông tin kết nối thành công ➔ Nhấn **OK**.
-4. **Cấu hình Impersonation Information (Ủy quyền bảo mật):**  
-  * Tích chọn **Use the service account** để SSAS Engine tự động sử dụng quyền dịch vụ mặc định khi truy vấn đọc dữ liệu từ CSDL Kho dữ liệu.
-5. Bấm **Finish** và đặt tên cho Data Source là **`StartupSurvival_DW`**.
-
----
-
-## 3.3\. TẠO KHUNG DATA SOURCE VIEW (StartupSurvival\_DSV)
-
-Khung nhìn Data Source View (DSV) đóng vai trò định hình mô hình dữ liệu quan hệ trước khi đưa vào cấu trúc đa chiều:
-
-1. Nhấp chuột phải vào thư mục **Data Source Views** ➔ Chọn **New Data Source View...** ➔ Nhấn **Next**.
-2. **Select Data Source:** Chọn Nguồn dữ liệu `StartupSurvival_DW` vừa khởi tạo ➔ Nhấn **Next**.
-3. **Select Tables and Views:**  
-  * Tại bảng *Available objects*, chọn bảng sự kiện trung tâm **`Fact_Startup`** ➔ Bấm nút **`&gt;`** để đưa vào danh sách *Included objects*.
-  * Tiếp tục chọn 6 bảng chiều vệ tinh: **`Dim_Time`**, **`Dim_Industry`**, **`Dim_Funding`**, **`Dim_Founder`**, **`Dim_Execution`**, và **`Dim_Outcome`**.
-  * Bấm nút **Add Related Tables** để SSAS Engine tự động quét và nhận diện mối quan hệ Khóa ngoại (Foreign Keys) đã được thiết lập trong SQL Server.
-4. Đặt tên DSV là **`StartupSurvival_DSV`** ➔ Nhấn **Finish**.
-5. Giao diện thiết kế hiển thị trực quan sơ đồ **Star Schema thuần túy** với 1-Hop Join kết nối giữa `Fact_Startup` và 6 Bảng Chiều.
-
----
-
-## 3.4\. TẠO CÁC DIMENSION
-
-Tiến hành thiết lập 6 Dimension từ các bảng chiều trong DSV:
-
-1. Nhấp chuột phải vào thư mục **Dimensions** ➔ Chọn **New Dimension...** ➔ Mở **Dimension Wizard**.
-2. Tại mục **Select Creation Method**, chọn **Use an existing table** ➔ Nhấn **Next**.
-3. Lần lượt khởi tạo 6 Dimension tương ứng với 6 Bảng Chiều:  
-  * **`Dim_Time`:** Chọn Key Column là `time_key`, thêm các thuộc tính `founding_year`, `outcome_year`.
-  * **`Dim_Industry`:** Chọn Key Column là `industry_key`, thêm thuộc tính `industry`.
-  * **`Dim_Funding`:** Chọn Key Column là `funding_key`, thêm thuộc tính `funding_path`.
-  * **`Dim_Founder`:** Chọn Key Column là `founder_key`, thêm các thuộc tính `founder_prior_exits`, `prior_failures`, `domain_experience_years`, `technical_cofounder`, `age_of_founder`.
-  * **`Dim_Execution`:** Chọn Key Column là `execution_key`, thêm các thuộc tính `did_customer_validation`, `premature_scaling`.
-  * **`Dim_Outcome`:** Chọn Key Column là `outcome_key`, thêm các thuộc tính `outcome`, `failure_reason`.
-4. Đảm bảo thuộc tính **`NameColumn`** hoặc **`AttributeHierarchyEnabled`** được cấu hình hiển thị nhãn văn bản thân thiện với người dùng thay vì mã ID số thô.
-
----
-
-## 3.5\. TẠO CUBE (Startup Cube)
-
-### 3.5.1\. Tạo Cube và Dimension
-
-1. Nhấp chuột phải vào thư mục **Cubes** trong Solution Explorer ➔ Chọn **New Cube...** ➔ Mở **Cube Wizard**.
-2. Chọn **Use existing tables** ➔ Nhấn **Next**.
-3. **Select Measure Group Tables:** Tích chọn bảng sự kiện **`Fact_Startup`** làm Bảng chứa Nhóm Độ đo (Measure Group Table).
-4. **Select Existing Dimensions:** Tích chọn đầy đủ 6 Dimension đã khởi tạo ở Bước 3.4.
-5. Đặt tên Cube là **`Startup Cube`** ➔ Nhấn **Finish**.
-
-### 3.5.2. Xác định các độ đo (Measure)
-
-Tại giao diện Cube Designer, thiết lập các hàm tổng hợp (Aggregate Functions) cho danh sách các độ đo:
-
-* **Lưu ý thiết kế kiến trúc (Architectural Rationale):** Trong SSAS Multidimensional, các Measure vật lý lưu trữ ở tầng Fact không có tùy chọn hàm `Average` đơn thuần (chỉ hỗ trợ `Sum`, `Count`, `Min`, `Max`, `DistinctCount`, và `AverageOfChildren`). Do các chỉ số trung bình mang tính chất phi cộng dồn (*semi-additive*), việc giữ nguyên hàm tổng hợp vật lý **`SUM`** cho các measure và tính toán giá trị Trung bình thông qua **Thành viên tính toán (Calculated Members)** (chia cho `[Measures].[Fact Startup Count]`) hoặc hàm `AVG()` của MDX là **chuẩn thiết kế kiến trúc khuyến nghị (Best Practice)** của Microsoft. Điều này đảm bảo tính đúng đắn toán học ở mọi cấp độ Roll-up / Drill-down của Hierarchy.
-* **Cấu hình độ đo trong Fact_Startup:**
-  * **`total_raised_usd`:** Hàm **`SUM`** (Đo lường tổng quy mô vốn tài trợ).
-  * **`monthly_burn_rate`:** Hàm **`SUM`** (Tổng mức chi tiêu hàng tháng; giá trị bình quân được tính qua Calculated Member `[Avg Monthly Burn Rate]`).
-  * **`runway_months`:** Hàm **`SUM`** (Tổng số tháng dự phòng; giá trị bình quân tính qua Calculated Member `[Avg Runway Months]`).
-  * **`n_cofounders`:** Hàm **`SUM`** (Tổng số Co-founder; bình quân tính qua Calculated Member).
-  * **`pivots`:** Hàm **`SUM`** (Tổng số lần chuyển hướng; bình quân tính qua Calculated Member).
-  * **`years_to_outcome`:** Hàm **`SUM`** (Tổng số năm hoạt động; bình quân tính qua Calculated Member).
-  * **`product_market_fit_score`:** Hàm **`SUM`** (Tổng điểm PMF; bình quân tính qua Calculated Member).
-  * **`unit_economics_score`:** Hàm **`SUM`** (Tổng điểm kinh tế đơn vị; bình quân tính qua Calculated Member).
-  * **`marketing_effectiveness`:** Hàm **`SUM`** (Tổng điểm tiếp thị; bình quân tính qua Calculated Member).
-  * **`cofounder_conflict`:** Hàm **`SUM`** (Tổng điểm xung đột nội bộ; bình quân tính qua Calculated Member).
-  * **`team_completeness`:** Hàm **`SUM`** (Tổng điểm hoàn thiện đội ngũ; bình quân tính qua Calculated Member).
-  * **`failed`:** Hàm **`SUM`** (Cờ đếm số lượng startup thất bại).
-  * **`survived_5y`:** Hàm **`SUM`** (Cờ đếm số lượng startup sống sót mốc 5 năm).
-  * **`Fact Startup Count`:** Hàm **`COUNT`** (Mặc định đếm tổng số bản ghi startup trong khối).
-
----
+Các kịch bản Manual OLAP dùng cùng bộ nghiệp vụ Q1–Q15 được trình bày chi tiết tại Mục 3.10.1–3.10.15.
+
+| Mã | Kịch bản nghiệp vụ chuẩn | Hướng dẫn |
+|---|---|---|
+| Q1 | Phân tích Quy mô Gọi vốn và Tốc độ Đốt tiền (Burn Rate) theo Lĩnh vực Kinh doanh | Mục 3.10.1.1 |
+| Q2 | Đo lường Tỷ lệ Sinh tồn Vượt mốc 5 năm theo Lộ trình Gọi vốn | Mục 3.10.2.1 |
+| Q3 | Bóc tách Rủi ro Dòng tiền và Tốc độ Đốt tiền của Nhóm Mở rộng Quy mô Sớm (premature_scaling = 1) theo Kênh Huy động Vốn (WITH SET & SLICE) | Mục 3.10.3.1 |
+| Q4 | Phân tích Ma trận Tích Cartesian giữa Lĩnh vực Hoạt động và Cấu trúc Nguồn vốn | Mục 3.10.4.1 |
+| Q5 | Xếp hạng Top 3 Lĩnh vực Kinh doanh Thu hút Dòng vốn Đầu tư Lớn nhất Thị trường | Mục 3.10.5.1 |
+| Q6 | Xác định Thị phần Huy động Vốn (%) của Từng Ngành so với Tổng Quy mô Thị trường | Mục 3.10.6.1 |
+| Q7 | Chẩn đoán Rủi ro Mâu thuẫn Ban Sáng lập (cofounder\_conflict &gt; 5.0) và Độ Hoàn thiện Đội ngũ | Mục 3.10.7.1 |
+| Q8 | Trích xuất Top 3 Lĩnh vực Kinh doanh Hút vốn Lớn nhất theo Từng Kịch bản Kết quả Hoạt động (GENERATE & TOPCOUNT) | Mục 3.10.8.1 |
+| Q9 | Thống kê Cơ cấu Tỷ lệ Thất bại theo Nhóm Nguyên nhân Giải thể Cụ thể | Mục 3.10.9.1 |
+| Q10 | Định vị Lát cắt Phân tích Chuyên sâu (Slice) Chi phí và Runway riêng cho Ngành tech_saas | Mục 3.10.10.1 |
+| Q11 | Đánh giá Tác hại của Mở rộng Quy mô Quá sớm (premature_scaling) đến PMF và Unit Economics | Mục 3.10.11.1 |
+| Q12 | Phân tích Chu kỳ Tăng trưởng Vốn Huy động Lũy kế từ Đầu Năm (YTD Total Raised) qua Các Mốc Thành lập | Mục 3.10.12.1 |
+| Q13 | Trích xuất Hai Cực Đoan Chu kỳ Gia nhập Thị trường: Top 3 Năm Bùng nổ vs. Bottom 3 Năm Suy giảm (TOPCOUNT, BOTTOMCOUNT & UNION) | Mục 3.10.13.1 |
+| Q14 | Phân tích Chiều sâu Vòng đời Sinh tồn qua Thao tác Khoan xuống (DrilldownLevel) theo Thứ bậc Thời gian | Mục 3.10.14.1 |
+| Q15 | Định vị Top 5 Lĩnh vực Kinh doanh Đốt tiền Khốc liệt nhất trong Vùng Cảnh báo Đỏ Dòng tiền (HEAD, ORDER & FILTER) | Mục 3.10.15.1 |
+
+## 3.7\. PHÂN TÍCH BẰNG NGÔN NGỮ MDX (15 CÂU TRUY VẤN)
+
+Các tệp MDX trong `Source/SSAS_Startup_Cube/Query/MDX` triển khai các kịch bản cùng số thứ tự Q1–Q15. Mục tiêu và mã truy vấn gốc được trình bày tại Mục 3.10.
+
+| Mã | Kịch bản nghiệp vụ chuẩn | Mã truy vấn / tham chiếu |
+|---|---|---|
+| Q1 | Phân tích Quy mô Gọi vốn và Tốc độ Đốt tiền (Burn Rate) theo Lĩnh vực Kinh doanh | `MDXQuery1.mdx`; Mục 3.10.1.3 |
+| Q2 | Đo lường Tỷ lệ Sinh tồn Vượt mốc 5 năm theo Lộ trình Gọi vốn | `MDXQuery2.mdx`; Mục 3.10.2.3 |
+| Q3 | Bóc tách Rủi ro Dòng tiền và Tốc độ Đốt tiền của Nhóm Mở rộng Quy mô Sớm (premature_scaling = 1) theo Kênh Huy động Vốn (WITH SET & SLICE) | `MDXQuery3.mdx`; Mục 3.10.3.3 |
+| Q4 | Phân tích Ma trận Tích Cartesian giữa Lĩnh vực Hoạt động và Cấu trúc Nguồn vốn | `MDXQuery4.mdx`; Mục 3.10.4.3 |
+| Q5 | Xếp hạng Top 3 Lĩnh vực Kinh doanh Thu hút Dòng vốn Đầu tư Lớn nhất Thị trường | `MDXQuery5.mdx`; Mục 3.10.5.3 |
+| Q6 | Xác định Thị phần Huy động Vốn (%) của Từng Ngành so với Tổng Quy mô Thị trường | `MDXQuery6.mdx`; Mục 3.10.6.3 |
+| Q7 | Chẩn đoán Rủi ro Mâu thuẫn Ban Sáng lập (cofounder\_conflict &gt; 5.0) và Độ Hoàn thiện Đội ngũ | `MDXQuery7.mdx`; Mục 3.10.7.3 |
+| Q8 | Trích xuất Top 3 Lĩnh vực Kinh doanh Hút vốn Lớn nhất theo Từng Kịch bản Kết quả Hoạt động (GENERATE & TOPCOUNT) | `MDXQuery8.mdx`; Mục 3.10.8.3 |
+| Q9 | Thống kê Cơ cấu Tỷ lệ Thất bại theo Nhóm Nguyên nhân Giải thể Cụ thể | `MDXQuery9.mdx`; Mục 3.10.9.3 |
+| Q10 | Định vị Lát cắt Phân tích Chuyên sâu (Slice) Chi phí và Runway riêng cho Ngành tech_saas | `MDXQuery10.mdx`; Mục 3.10.10.3 |
+| Q11 | Đánh giá Tác hại của Mở rộng Quy mô Quá sớm (premature_scaling) đến PMF và Unit Economics | `MDXQuery11.mdx`; Mục 3.10.11.3 |
+| Q12 | Phân tích Chu kỳ Tăng trưởng Vốn Huy động Lũy kế từ Đầu Năm (YTD Total Raised) qua Các Mốc Thành lập | `MDXQuery12.mdx`; Mục 3.10.12.3 |
+| Q13 | Trích xuất Hai Cực Đoan Chu kỳ Gia nhập Thị trường: Top 3 Năm Bùng nổ vs. Bottom 3 Năm Suy giảm (TOPCOUNT, BOTTOMCOUNT & UNION) | `MDXQuery13.mdx`; Mục 3.10.13.3 |
+| Q14 | Phân tích Chiều sâu Vòng đời Sinh tồn qua Thao tác Khoan xuống (DrilldownLevel) theo Thứ bậc Thời gian | `MDXQuery14.mdx`; Mục 3.10.14.3 |
+| Q15 | Định vị Top 5 Lĩnh vực Kinh doanh Đốt tiền Khốc liệt nhất trong Vùng Cảnh báo Đỏ Dòng tiền (HEAD, ORDER & FILTER) | `MDXQuery15.mdx`; Mục 3.10.15.3 |
+
+## 3.8\. PHÂN TÍCH BẰNG PIVOTTABLE TRONG EXCEL KẾT NỐI SSAS CUBE
+
+Tài liệu Excel riêng trình bày 5 ví dụ đầu tiên của cùng bộ truy vấn Q1–Q5. Hướng dẫn Q1–Q15 đầy đủ nằm ở các tiểu mục Excel tương ứng trong Mục 3.10.
+
+| Mã | Kịch bản nghiệp vụ chuẩn | Hướng dẫn |
+|---|---|---|
+| Q1 | Phân tích Quy mô Gọi vốn và Tốc độ Đốt tiền (Burn Rate) theo Lĩnh vực Kinh doanh | Mục 3.10.1.2 |
+| Q2 | Đo lường Tỷ lệ Sinh tồn Vượt mốc 5 năm theo Lộ trình Gọi vốn | Mục 3.10.2.2 |
+| Q3 | Bóc tách Rủi ro Dòng tiền và Tốc độ Đốt tiền của Nhóm Mở rộng Quy mô Sớm (premature_scaling = 1) theo Kênh Huy động Vốn (WITH SET & SLICE) | Mục 3.10.3.2 |
+| Q4 | Phân tích Ma trận Tích Cartesian giữa Lĩnh vực Hoạt động và Cấu trúc Nguồn vốn | Mục 3.10.4.2 |
+| Q5 | Xếp hạng Top 3 Lĩnh vực Kinh doanh Thu hút Dòng vốn Đầu tư Lớn nhất Thị trường | Mục 3.10.5.2 |
 
 ## 3.6. TẠO CÁC CỘT TÍNH TOÁN ẢO (NAMED CALCULATIONS TRONG DSV)
 
@@ -921,7 +355,6 @@ Dưới đây là chi tiết quy trình thực thi 15 câu truy vấn nghiệp v
 * **Trực quan hóa (Data Visualization):** Chèn biểu đồ **Clustered Column Chart** so sánh tổng vốn huy động và tốc độ đốt tiền bình quân giữa các ngành.
 
 #### 3.10.1.3. Sử dụng ngôn ngữ MDX
-
 ```mdx
 SELECT
   NON EMPTY { 
@@ -931,8 +364,6 @@ SELECT
   NON EMPTY [Dim_Industry].[Industry].Members ON ROWS
 FROM [Startup Cube]
 ```
-
-* **Diễn giải cú pháp:** Mệnh đề `NON EMPTY` triệt tiêu các ô dữ liệu rỗng trên cả 2 trục, giúp tối ưu hóa tốc độ truy vấn của SSAS Engine. Độ đo `[Avg Monthly Burn Rate]` đảm bảo hiển thị giá trị trung bình chính xác không bị cộng dồn sai lệch.
 
 #### 3.10.1.4. Nhận xét & Data Storytelling
 
@@ -979,7 +410,6 @@ FROM [Startup Cube]
 * **Trực quan hóa:** Chèn **Bar Chart** (Biểu đồ thanh ngang) sắp xếp tỷ lệ sống sót từ cao xuống thấp giữa 4 lộ trình vốn.
 
 #### 3.10.2.3. Sử dụng ngôn ngữ MDX
-
 ```mdx
 SELECT
   NON EMPTY { 
@@ -990,8 +420,6 @@ SELECT
   NON EMPTY [Dim_Funding].[Funding Path].Members ON ROWS
 FROM [Startup Cube]
 ```
-
-* **Diễn giải cú pháp:** Mệnh đề `NON EMPTY` triệt tiêu các ô trống. Thuộc tính `[Dim_Funding].[Funding Path].Members` bóc tách 4 hình thức huy động vốn, đối chiếu với số lượng startup, số lượng sống sót và độ đo tính toán `[Survival Rate 5Y %]`.
 
 #### 3.10.2.4. Nhận xét & Data Storytelling
 
@@ -1045,7 +473,6 @@ FROM [Startup Cube]
   * Đường (Secondary Axis): `Avg Runway Months` vạch rõ mốc dự phòng sinh tồn tương quan giữa các nhóm.
 
 #### 3.10.3.3. Sử dụng ngôn ngữ MDX
-
 ```mdx
 WITH 
 SET [HighRiskFundingPaths] AS
@@ -1061,13 +488,8 @@ SELECT
   } ON COLUMNS,
   NON EMPTY [HighRiskFundingPaths] ON ROWS
 FROM [Startup Cube]
-WHERE ([Dim_Execution].[Premature Scaling].[1])
+WHERE ([Dim_Execution].[Premature Scaling].&[1])
 ```
-
-* **Diễn giải cú pháp MDX:**
-  * **Cú pháp `WITH SET [HighRiskFundingPaths]`**: Khởi tạo Named Set lưu trữ tập hợp các kênh huy động vốn có phát sinh hoạt động trong vùng rủi ro, cho phép tái sử dụng linh hoạt mà không cần lặp lại điều kiện.
-  * **Mệnh đề cắt lát `WHERE ([Dim_Execution].[Premature Scaling].[1])`**: Thực hiện kỹ thuật **Slice (Cắt lát)** đa chiều, cô lập toàn bộ các phép tính toán tài chính trong phạm vi nhóm hành vi mở rộng quy mô quá sớm.
-  * **Trục cột (COLUMNS) & Dòng (ROWS)**: Đặt bộ 3 chỉ số quản trị cốt lõi (`Count`, `Avg Burn Rate`, `Avg Runway`) lên các kênh tài trợ vốn.
 
 #### 3.10.3.4. Nhận xét & Data Storytelling (Câu truy vấn 3)
 
@@ -1118,18 +540,15 @@ WHERE ([Dim_Execution].[Premature Scaling].[1])
 * **Trực quan hóa:** Chèn **Heatmap (Color Scale)** để nhận diện ngay các điểm tập trung vốn ròng lớn nhất.
 
 #### 3.10.4.3\. Sử dụng ngôn ngữ MDX
-
 ```mdx
 SELECT
   NON EMPTY [Dim_Funding].[Funding Path].[Funding Path].Members ON COLUMNS,
   NON EMPTY Crossjoin(
-    [Dim_Industry].[Industry].[Industry].Members,
+    [Dim_Industry].[Industry].[Industry].Members, 
     { [Measures].[Total Raised Usd] }
   ) ON ROWS
 FROM [Startup Cube]
 ```
-
-* **Diễn giải cú pháp:** Hàm `Crossjoin()` thực hiện phép nhân tích Cartesian không gian hai chiều giữa các thành viên của thuộc tính Ngành nghề (`Dim_Industry`) và Nguồn vốn (`Dim_Funding`) kết hợp với độ đo tổng vốn `[Total Raised Usd]`.
 
 #### 3.10.4.4. Nhận xét & Data Storytelling
 
@@ -1176,16 +595,16 @@ FROM [Startup Cube]
 * **Trực quan hóa:** Chèn **Pie Chart** hoặc **Donut Chart** thể hiện thị phần của Top 3 ngành dẫn đầu.
 
 #### 3.10.5.3\. Sử dụng ngôn ngữ MDX
-
-```
+```mdx
 SELECT
-NON EMPTY { [Measures].[total_raised_usd] } ON COLUMNS,
-NON EMPTY TopCount([Dim Industry].[industry].[industry].Members, 3, [Measures].[total_raised_usd]) ON ROWS
+  NON EMPTY { [Measures].[Total Raised Usd] } ON COLUMNS,
+  NON EMPTY TopCount(
+    [Dim_Industry].[Industry].[Industry].Members, 
+    3, 
+    [Measures].[Total Raised Usd]
+  ) ON ROWS
 FROM [Startup Cube]
-
 ```
-
-* **Diễn giải cú pháp:** Hàm `TopCount()` thực hiện đồng thời 2 thao tác: sắp xếp danh sách theo chiều giảm dần của độ đo và cắt lấy 3 phần tử đứng đầu.
 
 #### 3.10.5.4. Nhận xét & Data Storytelling
 
@@ -1232,7 +651,6 @@ FROM [Startup Cube]
 * **Trực quan hóa:** Chèn **Treemap Chart** biểu diễn tỷ trọng diện tích đóng góp vốn của các ngành.
 
 #### 3.10.6.3\. Sử dụng ngôn ngữ MDX
-
 ```mdx
 WITH 
   MEMBER [Measures].[Total Market Capital] AS
@@ -1253,10 +671,6 @@ SELECT
   ) ON ROWS
 FROM [Startup Cube]
 ```
-
-* **Diễn giải cú pháp:**
-  * **Khái niệm Tuple `([Dim_Industry].[Industry].[All], [Measures].[Total Raised Usd])`:** Truy xuất trực tiếp giá trị vốn tổng ở nút gốc `[All]` của chiều ngành nghề làm mẫu số cố định cho phép chia tính thị phần `%`.
-  * **Hàm `Order(..., BDESC)`:** Sắp xếp danh sách 11 ngành (`[Dim_Industry].[Industry].[Industry].Members`) theo thứ tự giảm dần tuyệt đối (`BDESC` - Break Hierarchy Descending) theo tổng vốn huy động `[Total Raised Usd]`, đồng bộ tuyệt đối với bảng xếp hạng phân tích thị phần.
 
 #### 3.10.6.4. Nhận xét & Data Storytelling
 
@@ -1299,17 +713,21 @@ FROM [Startup Cube]
 * **Trực quan hóa:** Chèn **Scatter Plot** thể hiện mối tương quan nghịch giữa xung đột Co-founder và độ hoàn thiện đội ngũ.
 
 #### 3.10.7.3\. Sử dụng ngôn ngữ MDX
-
-```
+```mdx
 SELECT
-NON EMPTY { [Measures].[cofounder_conflict], [Measures].[team_completeness] } ON COLUMNS,
-NON EMPTY Filter([Dim Founder].[founder_key].[founder_key].Members,
-[Measures].[cofounder_conflict] &gt; 5) ON ROWS
+  NON EMPTY { 
+    [Measures].[Cofounder Conflict], 
+    [Measures].[Team Completeness] 
+  } ON COLUMNS,
+  NON EMPTY Head(
+    Filter(
+      [Dim_Founder].[Founder Key].[Founder Key].Members, 
+      [Measures].[Cofounder Conflict] > 5
+    ), 
+    100
+  ) ON ROWS
 FROM [Startup Cube]
-
 ```
-
-* **Diễn giải cú pháp:** Hàm `Filter()` duyệt qua các tập thành viên và lọc lấy danh sách thỏa mãn biểu thức so sánh logic điều kiện `&gt; 5`.
 
 #### 3.10.7.4. Nhận xét & Data Storytelling
 
@@ -1358,7 +776,6 @@ FROM [Startup Cube]
 * **Trực quan hóa (PivotChart):** Chèn biểu đồ **Grouped Bar Chart (Thanh ngang đa cụm)** phân nhóm theo từng trạng thái `outcome` để so sánh trực diện quy mô dòng vốn của các ngành dẫn đầu.
 
 #### 3.10.8.3. Sử dụng ngôn ngữ MDX
-
 ```mdx
 SELECT
   { 
@@ -1376,10 +793,6 @@ SELECT
     ) ON ROWS
 FROM [Startup Cube]
 ```
-
-* **Diễn giải cú pháp MDX:**
-  * **Hàm `GENERATE()`**: Thực hiện cơ chế duyệt lặp (Looping) qua từng thành viên của tập hợp trạng thái kết quả `[Dim_Outcome].[Outcome Group].[Outcome Group].Members`.
-  * **Hàm `TOPCOUNT()` kết hợp `CurrentMember`**: Với mỗi vòng lặp tại thành viên hiện hành (`CurrentMember`), hàm tiến hành nhân chéo (Crossjoin) với tập hợp ngành nghề và trích xuất đúng 3 ngành có tổng vốn đầu tư `[Total Raised Usd]` cao nhất, tạo thành tập kết quả đa tầng động mà không cần viết nhiều truy vấn rời rạc.
 
 #### 3.10.8.4. Nhận xét & Data Storytelling (Câu truy vấn 8)
 
@@ -1427,23 +840,29 @@ FROM [Startup Cube]
 * **Trực quan hóa:** Chèn **Horizontal Bar Chart** (Biểu đồ thanh ngang) sắp xếp giảm dần, hoặc **Pareto Chart** (Cột kết hợp đường tích lũy %) để làm nổi bật 2 nguyên nhân cốt tử chiếm tới ~68% tổng số ca giải thể.
 
 #### 3.10.9.3. Sử dụng ngôn ngữ MDX
-
 ```mdx
+WITH 
+  MEMBER [Measures].[Total Failed Startups] AS
+    ( [Dim_Outcome].[Failure Reason].[All], [Measures].[Failed] )
+  MEMBER [Measures].[Failure Share %] AS
+    IIF([Measures].[Total Failed Startups] = 0, NULL,
+        [Measures].[Failed] / [Measures].[Total Failed Startups]),
+    FORMAT_STRING = "0.00%"
 SELECT
-    { [Measures].[Failed], [Measures].[Failure Reason Share %] } ON COLUMNS,
-    NON EMPTY 
-    Filter(
-        [Dim_Outcome].[Failure Reason].[Failure Reason].ALLMEMBERS,
-        [Measures].[Failed] > 0
-    ) ON ROWS
+  NON EMPTY { 
+    [Measures].[Failed], 
+    [Measures].[Failure Share %] 
+  } ON COLUMNS,
+  NON EMPTY Order(
+    Except(
+      [Dim_Outcome].[Failure Reason].[Failure Reason].Members,
+      { [Dim_Outcome].[Failure Reason].[survived] }
+    ),
+    [Measures].[Failed],
+    BASC
+  ) ON ROWS
 FROM [Startup Cube]
 ```
-
-* **Diễn giải cú pháp:**
-  * `[Measures].[Failure Reason Share %]`: Được định nghĩa chuẩn trong Cube với công thức:
-    $$\text{Failure Reason Share \%} = \frac{[\text{Failed}]}{([\text{Dim\_Outcome}].[\text{Failure Reason}].[\text{All}], [\text{Failed}])}$$
-    chia trực tiếp số ca thất bại của từng nhóm cho tổng số ca thất bại toàn bộ cấp `[All]`, định dạng hiển thị `0.00%`.
-  * Hàm `Filter(..., [Measures].[Failed] > 0)`: Loại bỏ tự động các dòng rỗng hoặc không áp dụng, chỉ giữ lại đúng 8 nhóm nguyên nhân giải thể thực tế.
 
 #### 3.10.9.4. Nhận xét & Data Storytelling (Câu truy vấn 9)
 
@@ -1508,7 +927,6 @@ FROM [Startup Cube]
     * Trục phụ bên phải (Secondary Axis - Dạng đường Line with Markers): Biểu diễn **`Avg Runway Months`** (tháng) để theo dõi thời gian sinh tồn dự phòng của từng nhóm.
 
 #### 3.10.10.3. Sử dụng ngôn ngữ MDX
-
 ```mdx
 SELECT
     { 
@@ -1521,11 +939,6 @@ SELECT
 FROM [Startup Cube]
 WHERE ([Dim_Industry].[Industry].[tech_saas])
 ```
-
-* **Diễn giải cú pháp MDX:**
-  * Trục cột (`COLUMNS`): Lấy ra 3 độ đo tài chính cốt lõi gồm tổng vốn và 2 độ đo tính toán trung bình được định nghĩa trong Cube.
-  * Trục dòng (`ROWS`): Gom nhóm theo toàn bộ danh mục kênh huy động vốn `funding_path`.
-  * Mệnh đề cắt lát (`WHERE`): Thực hiện thao tác **Slice (Cắt lát)** không gian đa chiều, cô lập toàn bộ phép tính trong phạm vi phân khúc ngành `[tech_saas]`.
 
 #### 3.10.10.4. Nhận xét & Data Storytelling (Câu truy vấn 10)
 
@@ -1577,7 +990,6 @@ WHERE ([Dim_Industry].[Industry].[tech_saas])
 * **Trực quan hóa (PivotChart):** Chèn **Clustered Column Chart** (Biểu đồ cột đôi) để đối chiếu trực quan sự sụt giảm nghiêm trọng của cả 2 thang điểm giữa nhóm `0` và nhóm `1`.
 
 #### 3.10.11.3. Sử dụng ngôn ngữ MDX
-
 ```mdx
 SELECT
   { 
@@ -1592,10 +1004,6 @@ SELECT
     ) ON ROWS
 FROM [Startup Cube]
 ```
-
-* **Diễn giải cú pháp MDX:**
-  * **Trục cột (COLUMNS):** Gọi trực tiếp 3 độ đo đã được định nghĩa và tính toán sẵn trong Cube gồm `[Fact Startup Count]`, `[Avg PMF Score]` và `[Avg Unit Economics Score]`.
-  * **Trục dòng (ROWS):** Sử dụng hàm tập hợp **`Union()`** gộp 2 nhóm chi tiết (`0` và `1`) với thành viên tổng `[All]` để đối chiếu song song với mức trung bình chuẩn mực của toàn thị trường.
 
 #### 3.10.11.4. Nhận xét & Data Storytelling (Câu truy vấn 11)
 
@@ -1643,8 +1051,16 @@ FROM [Startup Cube]
 * **Trực quan hóa (PivotChart):** Chèn **Area Chart (Biểu đồ miền)** hoặc **Combo Chart** (Cột `Total Raised Usd` biểu thị vốn từng năm, Đường `YTD Total Raised` trên trục phụ biểu thị dòng vốn dồn tích).
 
 #### 3.10.12.3. Sử dụng ngôn ngữ MDX
-
 ```mdx
+SELECT
+  { 
+    [Measures].[Total Raised Usd], 
+    [Measures].[YTD Total Raised] 
+  } ON COLUMNS,
+  NON EMPTY 
+    [Dim_Time].[Founding Year].[Founding Year].Members ON ROWS
+FROM [Startup Cube]
+
 SELECT
   { 
     [Measures].[Total Raised Usd], 
@@ -1654,10 +1070,6 @@ SELECT
     LastPeriods(10, [Dim_Time].[Founding Year].[Founding Year].[2021]) ON ROWS
 FROM [Startup Cube]
 ```
-
-* **Diễn giải cú pháp MDX:**
-  * **Trục cột (COLUMNS):** Khai thác độ đo `[Total Raised Usd]` và độ đo dồn tích `[YTD Total Raised]` đã được tính toán sẵn trong khối Cube theo cơ chế cộng dồn lũy kế thời gian `Sum(Head(..., Rank(...)), ...)`.
-  * **Trục dòng (ROWS):** Ứng dụng hàm chuỗi thời gian **`LastPeriods(10, ...)`** để trích xuất liên tục 10 chu kỳ năm thành lập gần nhất tính đến năm 2021, tập trung phân tích giai đoạn thị trường bùng nổ.
 
 #### 3.10.12.4. Nhận xét & Data Storytelling (Câu truy vấn 12)
 
@@ -1722,7 +1134,6 @@ FROM [Startup Cube]
   * **Tên biểu đồ khuyến nghị:** *"Biến động Hai Thái cực Tăng trưởng và Điều chỉnh của Làn sóng Gia nhập Khởi nghiệp"*
 
 #### 3.10.13.3. Sử dụng ngôn ngữ MDX
-
 ```mdx
 SELECT
   { 
@@ -1737,12 +1148,6 @@ SELECT
     ) ON ROWS
 FROM [Startup Cube]
 ```
-
-* **Diễn giải cú pháp MDX:**
-  * **Độ đo tính toán thời gian `[Prev Year Startups]` & `[YoY Growth %]`:** Khai thác độ đo tính toán được định nghĩa sẵn trong kịch bản Cube (sử dụng hàm `ParallelPeriod([Dim_Time].[Time Hierarchy].[Founding Year], 1, ...)` để tự động lùi 1 chu kỳ thời gian).
-  * **Hàm `TopCount(..., 3, [Measures].[YoY Growth %])`**: Tự động trích xuất 3 chu kỳ năm thành lập có tốc độ tăng trưởng cùng kỳ cao nhất toàn bộ giai đoạn khảo sát.
-  * **Hàm `BottomCount(..., 3, [Measures].[YoY Growth %])`**: Tự động trích xuất 3 chu kỳ năm thành lập có tốc độ sụt giảm số lượng gia nhập sâu nhất. Do năm 2008 không có dữ liệu năm trước ($N-1$) nên giá trị tăng trưởng là `NULL`, hàm `BottomCount` và `TopCount` một cách hoàn toàn tự nhiên sẽ bỏ qua giá trị này mà không cần dùng đến các hàm loại trừ nhân tạo.
-  * **Hàm `Union(...)`**: Hợp nhất hai tập con cực đoan lại thành một tập hợp duy nhất gồm 6 dòng trên trục Rows, giúp cô đọng báo cáo vào đúng các bước ngoặt chu kỳ của thị trường.
 
 #### 3.10.13.4. Nhận xét & Data Storytelling (Câu truy vấn 13)
 
@@ -1802,7 +1207,6 @@ FROM [Startup Cube]
 * **Trực quan hóa (PivotChart):** Chèn biểu đồ **Sunburst Chart** hoặc **Stacked Bar Chart** để minh họa trực quan sự phân rã của từng thế hệ startup theo các năm kết thúc hoạt động.
 
 #### 3.10.14.3. Sử dụng ngôn ngữ MDX
-
 ```mdx
 SELECT
   { 
@@ -1816,10 +1220,6 @@ SELECT
     ) ON ROWS
 FROM [Startup Cube]
 ```
-
-* **Diễn giải cú pháp MDX:**
-  * **Hàm `DrilldownLevel()`**: Đây là hàm thao tác OLAP kinh điển, tự động nhận diện cây phân cấp người dùng `[Dim_Time].[Time Hierarchy]` và bung mở toàn bộ các thành viên thuộc cấp con trực tiếp (`Outcome Year`) ngay bên dưới từng thành viên cấp cha (`Founding Year`).
-  * **Cụm từ khóa `NON EMPTY`**: Tự động triệt tiêu các tổ hợp năm thành lập - năm kết quả không có dữ liệu phát sinh (ví dụ startup không thể thoái vốn trước năm thành lập), giữ cho bảng báo cáo luôn cô đọng và chuẩn xác.
 
 #### 3.10.14.4. Nhận xét & Data Storytelling (Câu truy vấn 14)
 
@@ -1886,7 +1286,6 @@ FROM [Startup Cube]
   * Đường (Secondary Axis): `Avg Runway Months` vạch rõ ngưỡng chịu đựng dòng tiền (Threshold Line).
 
 #### 3.10.15.3. Sử dụng ngôn ngữ MDX
-
 ```mdx
 WITH 
 SET [HighBurnIndustries] AS
@@ -1911,13 +1310,6 @@ SELECT
   NON EMPTY [HighBurnIndustries] ON ROWS
 FROM [Startup Cube]
 ```
-
-* **Diễn giải cú pháp MDX:**
-  * **Khối khai báo `WITH SET [HighBurnIndustries]`**: Xây dựng tập hợp tính toán động lồng ghép 3 cấp độ hàm OLAP:
-    1. **Hàm `FILTER(...)`**: Cách ly toàn bộ các ngành rơi vào vùng rủi ro thanh khoản nhạy cảm: `[Measures].[Avg Runway Months] < 19`.
-    2. **Hàm `ORDER(..., BDESC)`**: Sắp xếp giảm dần toàn cục theo tốc độ tiêu hao tiền mặt trung bình `[Measures].[Avg Monthly Burn Rate]`. Cờ `BDESC` phá vỡ thứ bậc tự nhiên, đảm bảo xếp hạng tuyệt đối.
-    3. **Hàm `HEAD(..., 5)`**: Cắt lấy chính xác 5 ngành đứng đầu danh sách chi tiêu khốc liệt nhất.
-  * **Trục cột (COLUMNS) & Dòng (ROWS)**: Đặt bộ tứ chỉ số quản trị rủi ro dòng tiền trực tiếp lên tập hợp 5 ngành vừa lọc được.
 
 #### 3.10.15.4. Nhận xét & Data Storytelling (Câu truy vấn 15)
 
