@@ -4,28 +4,31 @@ Cập nhật 29/10/2026. Các hierarchy được xây trong DSV/SSAS, giữ nguy
 
 | Dimension | Hierarchy chính | Key và relationship |
 |---|---|---|
-| Dim_Outcome | Outcome Breakdown: Outcome Group → Outcome Detail | Detail dùng khóa ghép `(outcome, failure_reason)`; Outcome Key → Detail → Outcome Group |
+| Dim_Outcome | Outcome Breakdown: Outcome Status → Outcome Detail | Status (Survived vs Failed); Detail (Lý do thất bại hoặc hình thức sống sót); Outcome Key → Outcome Detail → Outcome Status |
 | Dim_Industry | Industry Breakdown: Analysis Sector → Industry | Sector key=sector_code, caption=sector_name; Industry Key → Analysis Sector |
 | Dim_Time | Founding Cohorts: Founding Period → Founding Year | Period key=founding_period_code; Time Key → Founding Year → Founding Period |
 
 Mũi tên trong hierarchy là hướng drill-down từ tổng quan tới chi tiết. Attribute relationships mô tả hướng xác định từ member chi tiết tới member tổng hợp.
 
-## Outcome: phân biệt nhãn giống nhau bằng khóa ghép
+## Outcome: phân cấp chuẩn 2 nhánh Survived và Failed
 
-Trong nguồn, `survived` xuất hiện ở ba outcome: acquired (1.971 startup), ipo (10), still_operating (14.432). Vì vậy không thiết lập `Failure Reason → Outcome Group` bằng key failure_reason đơn.
+Cây phân cấp `Outcome Breakdown` được thiết kế theo 2 cấp độ trực quan và chuẩn hóa cao nhất:
 
-Attribute mới **Outcome Detail** có KeyColumns gồm outcome rồi failure_reason; NameColumn=failure_reason. Ba caption survived là ba member key khác nhau, mỗi member thuộc đúng một outcome. Tám nguyên nhân thất bại của failed cộng lại thành 31.587 startup trong CSV.
+- **Cấp 1 — Outcome Status (Trạng thái chung cuộc):**
+  - **`Failed` (31.587 startup ~ 65,81%):** Nhóm giải thể / dừng cuộc chơi.
+  - **`Survived` (16.413 startup ~ 34,19%):** Nhóm duy trì hoạt động hoặc thoái vốn thành công.
+- **Cấp 2 — Outcome Detail (Chi tiết kết cục):**
+  - Dưới `Survived`: phân rã thành 3 lối thoát/kết cục gồm `still_operating` (14.432 startup ~ 87,93%), `acquired` (1.971 startup ~ 12,01%), và `ipo` (10 startup ~ 0,06%).
+  - Dưới `Failed`: phân rã thành 8 nguyên nhân thất bại cụ thể (`no_market_need`, `ran_out_of_cash`, `team_conflict`, `outcompeted`, `poor_marketing`, `pricing_cost`, `product_issues`, `legal_regulatory`).
 
-Attribute cũ **Failure Reason** và **Outcome Group** được giữ để truy vấn MDX/Excel hiện có tiếp tục sử dụng. Từ survived ở đây không đồng nghĩa `survived_5y`.
+Nhờ cấu trúc này:
+1. Mọi thành viên con ở Cấp 2 chỉ thuộc duy nhất một cấp cha ở Cấp 1, quan hệ 1-N tuyệt đối, không cần dùng mẹo khóa ghép (composite key).
+2. Triệt tiêu hoàn toàn các "nhánh cụt 1 con", mỗi nhánh cha khi drill-down đều cung cấp insight phân bổ nội bộ giá trị.
+3. Measure **Outcome Share of Parent %** tự động phản ánh chính xác:
+   - Ở cấp Status: Tỷ lệ % Thất bại (65,81%) và Tỷ lệ % Sống sót (34,19%) trên tổng thị trường.
+   - Ở cấp Detail: Tỷ trọng % của từng lý do/hình thức trong chính nhóm đó (Ví dụ: `no_market_need` chiếm 39,18% trong số các startup thất bại; `acquired` chiếm 12,01% trong số các startup sống sót).
 
-Measure mới **Outcome Share of Parent %** tính Count hiện tại chia Count ở member cha trong Outcome Breakdown:
-
-- Ở trạng thái failed: 31.587 / 48.000 ≈65,81%.
-- Ở lý do no_market_need dưới failed: 12.376 / 31.587 ≈39,18%.
-- Ở All: NULL vì không có cấp cha.
-- Các slicer khác được giữ; đây là tỷ trọng trong cấp cha của phạm vi đang xem.
-
-Không gọi measure này là Failure Rate. Công thức `Failure Rate %` cũ đang có logic đổi mẫu số theo Failure Reason và được giữ để không thay ngầm báo cáo cũ. Khi xem hierarchy mới, dùng Count và Outcome Share of Parent %. Việc chuẩn hóa lại KPI cũ là thay đổi riêng cần kiểm các báo cáo đang dùng nó.
+Attribute cũ **Failure Reason** và **Outcome Group (Outcome 1)** vẫn được giữ lại đầy đủ để đảm bảo toàn bộ các truy vấn MDX và báo cáo Excel cũ không bị ảnh hưởng.
 
 ## Industry: taxonomy nội bộ của đồ án
 

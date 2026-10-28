@@ -1,4 +1,4 @@
-﻿<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="31d18d15-d62b-414f-a39b-0ca6dcbf5a65" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="31d18d15-d62b-414f-a39b-0ca6dcbf5a65" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
   <ID>Dim_Outcome</ID>
   <Name>Dim_Outcome</Name>
   <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
@@ -104,7 +104,10 @@
           <AttributeID>Failure Reason</AttributeID>
           <Name>Failure Reason</Name>
         </AttributeRelationship>
-
+        <AttributeRelationship>
+          <AttributeID>Outcome 1</AttributeID>
+          <Name>Outcome Group</Name>
+        </AttributeRelationship>
         <AttributeRelationship>
           <AttributeID>Outcome Detail</AttributeID>
           <Name>Outcome Detail</Name>
@@ -149,23 +152,41 @@
     </Attribute>
 
     <Attribute>
-      <ID>Outcome Detail</ID>
-      <Name>Outcome Detail</Name>
+      <ID>Outcome Status</ID>
+      <Name>Outcome Status</Name>
       <KeyColumns>
         <KeyColumn>
           <DataType>WChar</DataType>
           <DataSize>50</DataSize>
           <Source xsi:type="ColumnBinding">
             <TableID>dbo_Dim_Outcome</TableID>
-            <ColumnID>outcome</ColumnID>
+            <ColumnID>outcome_status</ColumnID>
           </Source>
         </KeyColumn>
+      </KeyColumns>
+      <NameColumn>
+        <DataType>WChar</DataType>
+        <DataSize>50</DataSize>
+        <Source xsi:type="ColumnBinding">
+          <TableID>dbo_Dim_Outcome</TableID>
+          <ColumnID>outcome_status</ColumnID>
+        </Source>
+      </NameColumn>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+
+    <Attribute>
+      <ID>Outcome Detail</ID>
+      <Name>Outcome Detail</Name>
+      <KeyColumns>
         <KeyColumn>
           <DataType>WChar</DataType>
           <DataSize>100</DataSize>
           <Source xsi:type="ColumnBinding">
             <TableID>dbo_Dim_Outcome</TableID>
-            <ColumnID>failure_reason</ColumnID>
+            <ColumnID>outcome_detail</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
@@ -174,17 +195,19 @@
         <DataSize>100</DataSize>
         <Source xsi:type="ColumnBinding">
           <TableID>dbo_Dim_Outcome</TableID>
-          <ColumnID>failure_reason</ColumnID>
+          <ColumnID>outcome_detail</ColumnID>
         </Source>
       </NameColumn>
       <AttributeRelationships>
         <AttributeRelationship>
-          <AttributeID>Outcome 1</AttributeID>
-          <Name>Outcome 1</Name>
+          <AttributeID>Outcome Status</AttributeID>
+          <Name>Outcome Status</Name>
           <RelationshipType>Flexible</RelationshipType>
         </AttributeRelationship>
       </AttributeRelationships>
       <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
   </Attributes>
   <Hierarchies>
@@ -193,9 +216,9 @@
       <Name>Outcome Breakdown</Name>
       <Levels>
         <Level>
-          <ID>Outcome Group</ID>
-          <Name>Outcome Group</Name>
-          <SourceAttributeID>Outcome 1</SourceAttributeID>
+          <ID>Outcome Status</ID>
+          <Name>Outcome Status</Name>
+          <SourceAttributeID>Outcome Status</SourceAttributeID>
         </Level>
         <Level>
           <ID>Outcome Detail</ID>

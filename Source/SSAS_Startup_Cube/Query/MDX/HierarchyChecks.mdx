@@ -13,9 +13,10 @@ SELECT {
 } ON COLUMNS
 FROM [Startup Cube];
 
--- 2. Outcome: inspect All, groups, composite-key details and parent shares.
--- Count: failed=31587, acquired=1971, ipo=10, still_operating=14432 in source.
--- All share is empty; no_market_need / all failed is about 39.18%.
+-- 2. Outcome: inspect All, Outcome Status (Failed vs Survived), Outcome Detail and parent shares.
+-- Count: Failed=31587 (65.81%), Survived=16413 (34.19%).
+-- Under Survived: still_operating=14432 (87.93%), acquired=1971 (12.01%), ipo=10 (0.06%).
+-- Under Failed: no_market_need=12376 (39.18%), ran_out_of_cash=8981 (28.43%), etc.
 SELECT {
  [Measures].[Fact Startup Count],
  [Measures].[Total Raised Usd],

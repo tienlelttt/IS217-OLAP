@@ -1,4 +1,4 @@
-﻿<DataSourceView xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="34c35b6b-a4dd-4b1d-8b10-ab3292fd2987" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+<DataSourceView xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="34c35b6b-a4dd-4b1d-8b10-ab3292fd2987" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
   <ID>StartupSurvival_DSV</ID>
   <Name>StartupSurvival_DSV</Name>
   <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
@@ -301,6 +301,26 @@
                     </xs:simpleType>
                   </xs:element>
                   <xs:element name="failure_reason" msprop:FriendlyName="failure_reason" msprop:DbColumnName="failure_reason" msprop:design-time-name="755bfaf0-3453-44f0-8b54-46848e358566">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="outcome_status" msdata:ReadOnly="true" msprop:DbColumnName="outcome_status" msprop:IsLogical="True" msprop:ComputedColumnExpression="CAST(CASE
+ WHEN outcome_key = -1 OR outcome IS NULL OR outcome IN ('Unknown') THEN 'Unknown'
+ WHEN outcome = 'failed' THEN 'Failed'
+ ELSE 'Survived' END AS NVARCHAR(50))">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="50" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="outcome_detail" msdata:ReadOnly="true" msprop:DbColumnName="outcome_detail" msprop:IsLogical="True" msprop:ComputedColumnExpression="CAST(CASE
+ WHEN outcome_key = -1 OR outcome IS NULL OR outcome IN ('Unknown') THEN 'Unknown'
+ WHEN outcome = 'failed' THEN failure_reason
+ ELSE outcome END AS NVARCHAR(100))">
                     <xs:simpleType>
                       <xs:restriction base="xs:string">
                         <xs:maxLength value="100" />

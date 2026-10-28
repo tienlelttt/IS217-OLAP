@@ -55,7 +55,7 @@ class HierarchyTests(unittest.TestCase):
 
     def test_bindings_relationship_graphs_and_new_hierarchies(self):
         expected = {
-            "Dim_Outcome": ("Outcome Breakdown", ["Outcome 1", "Outcome Detail"]),
+            "Dim_Outcome": ("Outcome Breakdown", ["Outcome Status", "Outcome Detail"]),
             "Dim_Industry": ("Industry Breakdown", ["Analysis Sector", "Industry Key"]),
             "Dim_Time": ("Founding Cohorts", ["Founding Period", "Founding Year"]),
         }
@@ -92,22 +92,37 @@ class HierarchyTests(unittest.TestCase):
                     for parent, child in zip(levels, levels[1:]):
                         self.assertIn(parent, graph[child])
 
-    def test_composite_outcome_key_and_actual_survived_counterexample(self):
-        attr = next(a for a in self.dims["Dim_Outcome"].findall("s:Attributes/s:Attribute", S)
-                    if a.findtext("s:ID", namespaces=S) == "Outcome Detail")
-        keys = [k.findtext("s:Source/s:ColumnID", namespaces=S)
-                for k in attr.findall("s:KeyColumns/s:KeyColumn", S)]
-        self.assertEqual(keys, ["outcome", "failure_reason"])
-        self.assertEqual(attr.findtext("s:NameColumn/s:Source/s:ColumnID", namespaces=S),
-                         "failure_reason")
-        by_reason = collections.defaultdict(set)
-        by_composite = collections.defaultdict(set)
+    def test_outcome_status_and_detail(self):
+        attr_detail = next(a for a in self.dims["Dim_Outcome"].findall("s:Attributes/s:Attribute", S)
+                           if a.findtext("s:ID", namespaces=S) == "Outcome Detail")
+        self.assertEqual(attr_detail.findtext("s:KeyColumns/s:KeyColumn/s:Source/s:ColumnID", namespaces=S),
+                         "outcome_detail")
+        self.assertEqual(attr_detail.findtext("s:NameColumn/s:Source/s:ColumnID", namespaces=S),
+                         "outcome_detail")
+
+        attr_status = next(a for a in self.dims["Dim_Outcome"].findall("s:Attributes/s:Attribute", S)
+                           if a.findtext("s:ID", namespaces=S) == "Outcome Status")
+        self.assertEqual(attr_status.findtext("s:KeyColumns/s:KeyColumn/s:Source/s:ColumnID", namespaces=S),
+                         "outcome_status")
+
+        # Evaluate derived status and detail on all source rows
+        by_status = collections.defaultdict(set)
+        by_detail_count = collections.Counter()
+        status_counts = collections.Counter()
         for row in self.rows:
-            by_reason[row["failure_reason"]].add(row["outcome"])
-            by_composite[tuple(row[k] for k in keys)].add(row["outcome"])
-        self.assertEqual(by_reason["survived"], {"acquired", "ipo", "still_operating"})
-        self.assertTrue(all(len(parents) == 1 for parents in by_composite.values()))
-        self.assertEqual(len(by_composite), 11)
+            status = "Failed" if row["outcome"] == "failed" else "Survived"
+            detail = row["failure_reason"] if row["outcome"] == "failed" else row["outcome"]
+            by_status[status].add(detail)
+            by_detail_count[detail] += 1
+            status_counts[status] += 1
+
+        self.assertEqual(status_counts["Failed"], 31587)
+        self.assertEqual(status_counts["Survived"], 16413)
+        self.assertEqual(by_status["Survived"], {"acquired", "ipo", "still_operating"})
+        self.assertEqual(len(by_status["Failed"]), 8)
+        self.assertEqual(by_detail_count["acquired"], 1971)
+        self.assertEqual(by_detail_count["ipo"], 10)
+        self.assertEqual(by_detail_count["still_operating"], 14432)
 
     def test_sector_cases_unknown_and_unmapped(self):
         code = self.expressions[("dbo_Dim_Industry", "sector_code")]
@@ -180,9 +195,10 @@ class HierarchyTests(unittest.TestCase):
                              for a in d.findall("s:Attributes/s:Attribute", S)} <= attrs)
         self.assertEqual(len(self.cube.findall(
             "s:MeasureGroups/s:MeasureGroup/s:Dimensions/s:Dimension", S)), 6)
-        self.assertEqual(len(list((ROOT/"Source/SSAS_Startup_Cube/Query/Pivot Excel").glob("*.xlsx"))), 15)
+        xlsx_files = [p for p in (ROOT/"Source/SSAS_Startup_Cube/Query/Pivot Excel").glob("*.xlsx") if not p.name.startswith("~$")]
+        self.assertEqual(len(xlsx_files), 15)
         # Existing XLSX files remain unmodified. Their legacy hierarchy is still addressable.
-        for book in (ROOT/"Source/SSAS_Startup_Cube/Query/Pivot Excel").glob("*.xlsx"):
+        for book in xlsx_files:
             with zipfile.ZipFile(book) as archive:
                 self.assertIsNone(archive.testzip())
 
