@@ -1,14 +1,14 @@
 ## 5 CÂU TRUY VẤN EXCEL PIVOTTABLE KẾT NỐI SSAS
 
-Tài liệu này trình bày 5 ví dụ Excel đầu tiên của cùng bộ nghiệp vụ Q1–Q5; hướng dẫn MDX tương ứng nằm trong tài liệu 15 câu truy vấn MDX.
+5 ví dụ Excel đầu tiên Q1–Q5 của bộ truy vấn chung; Q6–Q15 nằm trong hướng dẫn Excel của bản thảo SSAS.
 
 #### 3.10.1.2. Sử dụng Pivot Excel
 
 * **Khởi tạo kết nối tự động:** Tại tab **Browser** trong Cube Designer (Visual Studio), nhấp vào nút **`Analyze in Excel`** (biểu tượng bảng tính Excel màu xanh có chữ X trên thanh công cụ) ➔ Visual Studio tự động sinh tệp kết nối dữ liệu ODC và kích hoạt Excel với danh sách **PivotTable Fields** đã kết nối trực tiếp đến khối `Startup Cube`.
 * **Cấu hình PivotTable Fields:**  
-  * **Rows:** Mở rộng `Dim_Industry` ➔ Kéo thuộc tính **`Industry`** vào vùng Rows.
+  * **Rows:** Kéo `Dim_Industry` → `Industry Breakdown` vào Rows; mở `Analysis Sector` xuống `Industry` để xem cấp chi tiết.
   * **Values:** Mở rộng `Fact Startup` ➔ Kéo **`Total Raised Usd`** (Sum) và Calculated Member **`Avg Monthly Burn Rate`** vào vùng Values.
-* **Trực quan hóa (Data Visualization):** Chèn biểu đồ **Clustered Column Chart** so sánh tổng vốn huy động và tốc độ đốt tiền bình quân giữa các ngành.
+* **Trực quan hóa:** Dùng hai biểu đồ riêng, một cho tổng vốn lifetime raised và một cho burn rate bình quân ($/tháng). Hai measure khác đơn vị nên không dùng chung một trục.
 
 ---
 
@@ -32,7 +32,7 @@ Tài liệu này trình bày 5 ví dụ Excel đầu tiên của cùng bộ nghi
     * `[Avg Monthly Burn Rate]` (Định dạng Currency `$#,##0`)
     * `[Avg Runway Months]` (Định dạng Number `0.00`)
 * **Trực quan hóa (PivotChart):** Chèn biểu đồ **Combo Chart (Clustered Column - Line on Secondary Axis)**:
-  * Cột (Primary Axis): `Avg Monthly Burn Rate` phản ánh sự leo thang chóng mặt của chi phí đốt tiền qua các vòng vốn.
+  * Cột (Primary Axis): `Avg Monthly Burn Rate` để so sánh mức burn bình quân giữa các funding path trong lát cắt này.
   * Đường (Secondary Axis): `Avg Runway Months` vạch rõ mốc dự phòng sinh tồn tương quan giữa các nhóm.
 
 ---
@@ -50,6 +50,6 @@ Tài liệu này trình bày 5 ví dụ Excel đầu tiên của cùng bộ nghi
 #### 3.10.5.2\. Sử dụng Pivot Excel
 
 * **Cấu hình PivotTable Fields:**  
-  * **Rows:** `Dim_Industry.industry` (Áp dụng Value Filter -&gt; Top 3 by `total_raised_usd`).
+  * **Rows:** `Dim_Industry` → `Industry Breakdown` (`Analysis Sector` → `Industry`). Khi cần xếp hạng Top 3, lọc ở cấp Industry theo `Total Raised Usd`.
   * **Values:** `Sum of total_raised_usd`.
-* **Trực quan hóa:** Chèn **Pie Chart** hoặc **Donut Chart** thể hiện thị phần của Top 3 ngành dẫn đầu.
+* **Trực quan hóa:** Dùng biểu đồ thanh xếp hạng 3 ngành. Chỉ gọi là tỷ trọng toàn thị trường khi mẫu số có tổng vốn của tất cả ngành; riêng ba dòng Top 3 không đủ làm mẫu số thị trường.

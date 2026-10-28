@@ -1,12 +1,12 @@
 ## PHÂN TÍCH BẰNG ANALYSIS SERVICES (MANUAL OLAP) – 15 CÂU TRUY VẤN
 
-Bộ truy vấn được đánh số Q1–Q15 theo Mục 3.10 trong bản thảo SSAS.
+Bộ Q1–Q15 lấy từ Mục 3.10 của bản thảo SSAS.
 
 #### 3.10.1.1\. Sử dụng Cube Browser
 
-* **Mục tiêu:** Thống kê tổng số vốn huy động lũy kế (`total_raised_usd`) và mức đốt tiền ròng trung bình hàng tháng (`monthly_burn_rate`) phân bổ theo từng ngành nghề.
+* **Mục tiêu:** So sánh tổng vốn lifetime raised và burn rate bình quân từ cấp `Analysis Sector` xuống từng `Industry` trong hierarchy `Industry Breakdown`.
 * **Thao tác kéo thả:**  
-  * Kéo thuộc tính `Dim_Industry.industry` thả vào vùng **Rows**.
+  * Kéo hierarchy `Dim_Industry` → `Industry Breakdown` vào **Rows**; mở `Analysis Sector` xuống `Industry` khi cần xem chi tiết.
   * Kéo độ đo `total_raised_usd` và `Avg Monthly Burn Rate` (Calculated Member tính bình quân) thả vào vùng **Values** (hoặc kéo `monthly_burn_rate` và thiết lập hàm tổng hợp phù hợp).
   * Bấm **Execute Query** để hiển thị kết quả.
 
@@ -14,10 +14,11 @@ Bộ truy vấn được đánh số Q1–Q15 theo Mục 3.10 trong bản thảo
 
 #### 3.10.2.1. Sử dụng Cube Browser
 
-* **Mục tiêu:** Tính tỷ lệ phần trăm doanh nghiệp duy trì hoạt động trên 5 năm theo từng kênh huy động vốn.
+* **Mục tiêu:** Tính tỷ lệ startup có cờ `Survived 5y = 1` theo từng kênh huy động vốn. Phần bù của tỷ lệ này không phải tỷ lệ thất bại; muốn phân tích thất bại phải dùng `Failed`/`Failure Rate %` riêng.
 * **Thao tác kéo thả:**  
   * Kéo thuộc tính `Dim_Funding` ➔ **`Funding Path`** thả vào vùng **Rows**.
   * Mở rộng `Measures`: Kéo **`Fact Startup Count`**, **`Survived 5y`**, và Calculated Member **`Survival Rate 5Y %`** thả vào vùng **Values**.
+  * Sắp xếp `Survival Rate 5Y %` giảm dần để xếp hạng các funding path.
   * Bấm **Execute Query** để hiển thị kết quả.
 
 ---
@@ -56,45 +57,40 @@ Bộ truy vấn được đánh số Q1–Q15 theo Mục 3.10 trong bản thảo
 
 ---
 
-#### 3.10.6.1\. Sử dụng Cube Browser
+#### 3.10.6.1. Sử dụng Cube Browser
 
-* **Mục tiêu:** Đo lường tỷ trọng phần trăm đóng góp vốn của từng ngành so với giá trị tổng toàn bộ thị trường.
-* **Thao tác kéo thả:**  
-  * Kéo `Dim_Industry` ➔ `Industry` thả vào vùng **Rows**.
-  * Kéo độ đo `[Total Raised Usd]` và Calculated Member `[Capital Share %]` thả vào vùng **Values**.
+* **Mục tiêu:** So sánh vốn huy động của mỗi `Industry` với tổng vốn của `Analysis Sector` cha trong phân cấp nội bộ của đồ án.
+* **Thao tác:** Đưa `Industry Breakdown` vào Rows; mở `Analysis Sector` xuống `Industry`; đưa `Total Raised Usd` vào Values. Tỷ trọng có thể tính bằng **Show Values As → % of Parent Row Total** trong PivotTable; query MDX tương ứng nằm trong tài liệu **15 Câu truy vấn Ngôn ngữ MDX Nâng cao**.
+* **Lưu ý:** `Analysis Sector` là taxonomy nội bộ của đồ án, không phải phân loại GICS hay chuẩn ngành quốc tế.
 
 ---
 
-#### 3.10.7.1\. Sử dụng Cube Browser
+### 3.10.7. Câu truy vấn 7: Hồ sơ Founder có xung đột bình quân cao
 
-* **Mục tiêu:** Lọc nhóm startup có điểm mâu thuẫn nội bộ Co-founders vượt ngưỡng 5.0 và kiểm tra điểm số hoàn thiện đội ngũ.
-* **Thao tác kéo thả:**  
-  * Đưa `cofounder_conflict` vào vùng **Filters**, đặt tiêu chí `&gt; 5.0`.
-  * Kéo `Dim_Founder.founder_key` thả vào vùng **Rows**.
-  * Kéo độ đo `cofounder_conflict` và `team_completeness` thả vào vùng **Values**.
+#### 3.10.7.1. Cube Browser và Pivot Excel
+
+* **Mục tiêu:** Tìm các hồ sơ `Founder Key` có điểm `cofounder_conflict` bình quân trên 5.0; so sánh quy mô mẫu và điểm `team_completeness` bình quân.
+* **Thao tác:** Đưa `Founder Key` vào Rows; đưa `Fact Startup Count`, `[Avg Cofounder Conflict]`, `[Avg Team Completeness]` vào Values; lọc theo `[Avg Cofounder Conflict] > 5.0`.
+* Nếu cần giới hạn danh sách ở 100 dòng, sắp xếp giảm dần theo bình quân xung đột rồi giữ Top 100. Kết quả đó là Top 100 hồ sơ trong tập đạt ngưỡng, không phải toàn bộ hồ sơ.
+
+#### 3.10.7.2. Lưu ý thao tác
+
+Lọc bằng measure `[Avg Cofounder Conflict] > 5.0`, sắp giảm dần theo measure này và nếu cần chỉ giữ Top 100. Đây là top hồ sơ Founder Key trong tập đạt điều kiện. Mã MDX và giới hạn grain được trình bày trong tài liệu **15 Câu truy vấn Ngôn ngữ MDX Nâng cao**.
 
 ---
 
 #### 3.10.8.1. Sử dụng Cube Browser
 
-* **Mục tiêu:** Tự động lặp qua từng kịch bản số phận của startup (`acquired`, `closed`, `ipo`, `operating`) và bóc tách **Top 3 Lĩnh vực kinh doanh (`Industry`)** thu hút quy mô dòng vốn đầu tư (`Total Raised Usd`) lớn nhất cho từng kịch bản đó.
-* **Thao tác kéo thả chi tiết:**  
-  * **Vùng Rows:** Mở `Dim_Outcome` ➔ Kéo thuộc tính **`Outcome`** thả vào vùng Rows. Mở tiếp `Dim_Industry` ➔ Kéo **`Industry`** thả vào vùng Rows ngay bên dưới `Outcome`.
-  * **Bộ lọc Top 3 theo nhóm:** Nhấp chuột phải vào trường `Industry` trên vùng Rows ➔ Chọn **Filter** ➔ **Top 10...** ➔ Thiết lập hiển thị **Top 3** theo độ đo `Total Raised Usd`.
-  * **Vùng Values:** 
-    * Kéo độ đo đếm `Fact Startup Count` (Số lượng startup).
-    * Kéo độ đo tổng vốn `Total Raised Usd` (Tổng vốn huy động lũy kế).
-  * Nhấn biểu tượng dấu chấm than đỏ **`!` (Execute)** trên thanh công cụ.
+* **Mục tiêu:** Giữ tổng nhóm `Failed`, đồng thời mở nhánh `Survived` xuống các kết cục `still_operating`, `acquired` và `ipo`.
+* **Thao tác:** Đưa `Outcome Breakdown` vào Rows; mở `Survived` xuống `Outcome Detail`, giữ `Failed` ở cấp cha. Đưa `Fact Startup Count`, `Total Raised Usd` và `Outcome Share of Parent %` vào Values.
 
 ---
 
 #### 3.10.9.1. Sử dụng Cube Browser
 
-* **Mục tiêu:** Thống kê tỷ lệ phần trăm cơ cấu đóng góp của từng nguyên nhân thất bại cụ thể trên tổng số lượng các doanh nghiệp giải thể (Tổng cộng = 100%).
-* **Thao tác kéo thả:**  
-  * Kéo `Dim_Outcome.failure_reason` thả vào vùng **Rows**.
-  * Kéo độ đo `Failed` và Calculated Member `[Failure Reason Share %]` thả vào vùng **Values** (hoặc vùng trung tâm).
-  * *(Tùy chọn)* Thêm bộ lọc tại vùng Filter: `Dim_Outcome.failure_reason` bỏ chọn mục `[Not Applicable]` nếu chỉ muốn tập trung hoàn toàn vào nhóm 8 nguyên nhân giải thể.
+* **Mục tiêu:** Phân rã nhánh `Failed` thành các nguyên nhân, xếp theo số startup giảm dần và hiển thị tỷ trọng từng nguyên nhân trong nhóm Failed.
+* **Thao tác:** Đưa `Outcome Breakdown` vào Rows, mở `Failed` xuống `Outcome Detail`; đưa `Fact Startup Count`, `Total Raised Usd` và `Outcome Share of Parent %` vào Values.
+* `Total Raised Usd` là tổng lifetime raised được ghi nhận ở các startup thuộc nguyên nhân đó; không phải khoản lỗ ròng hay vốn mất trắng. Dataset không đo proceeds thanh lý, tài sản thu hồi hoặc dòng tiền nhà đầu tư.
 
 ---
 
@@ -120,62 +116,39 @@ Bộ truy vấn được đánh số Q1–Q15 theo Mục 3.10 trong bản thảo
 
 #### 3.10.11.1. Sử dụng Cube Browser
 
-* **Mục tiêu:** Đối chiếu điểm PMF (`Avg PMF Score`) và chỉ số kinh tế đơn vị (`Avg Unit Economics Score`) giữa nhóm vi phạm mở rộng quy mô quá sớm (`premature_scaling = 1`) và nhóm vận hành kỷ luật (`0`).
-* **Thao tác kéo thả chi tiết:**  
-  * **Vùng Rows:** Mở `Dim_Execution` ➔ Kéo thuộc tính **`Premature Scaling`** thả vào vùng Rows (hiển thị 2 dòng giá trị `0` và `1`).
-  * **Vùng Values:** 
-    * Kéo độ đo `Fact Startup Count` (Số lượng startup mỗi nhóm).
-    * Mở khung Calculated Members ➔ Kéo **`[Avg PMF Score]`** (Điểm PMF bình quân).
-    * Kéo **`[Avg Unit Economics Score]`** (Điểm Kinh tế đơn vị bình quân).
-  * Nhấn biểu tượng dấu chấm than đỏ **`!` (Execute)** trên thanh công cụ.
-
----
+* **Mục tiêu:** So sánh mô tả PMF và Unit Economics giữa hai giá trị cờ Premature Scaling.
+* **Rows:** Premature Scaling; giữ hai member 0 và 1.
+* **Values:** Fact Startup Count, Avg PMF Score, Avg Unit Economics Score.
+* Hiển thị cỡ mẫu. Nhãn 0/1 chỉ phản ánh giá trị cờ, không tự đồng nghĩa “kỷ luật” hay “gây hại”.
 
 #### 3.10.12.1. Sử dụng Cube Browser
 
-* **Mục tiêu:** Đo lường dòng vốn tài trợ huy động dồn tích lũy tăng trưởng (`YTD Total Raised`) qua từng chu kỳ năm thành lập (2008–2021).
-* **Thao tác kéo thả chi tiết:**  
-  * **Vùng Rows:** Mở `Dim_Time` ➔ Kéo thuộc tính **`Founding Year`** thả vào vùng Rows.
-  * **Vùng Values:** 
-    * Kéo độ đo `Total Raised Usd` (Tổng vốn huy động riêng trong năm đó).
-    * Mở khung Calculated Members ➔ Kéo **`[YTD Total Raised]`** (Tổng vốn lũy kế dồn tích từ đầu chu kỳ).
-  * Nhấn biểu tượng dấu chấm than đỏ **`!` (Execute)** trên thanh công cụ.
-
----
+* **Mục tiêu:** So sánh vốn lifetime được ghi nhận theo founding-year cohort và tổng lũy kế qua các cohort.
+* **Rows:** Founding Year.
+* **Values:** Total Raised Usd và Cumulative Capital by Founding Cohort.
+* Total Raised Usd thuộc startup thành lập trong cohort đó; không phải vốn nhận riêng trong năm lịch. Measure lũy kế không phải YTD theo ngày giao dịch vì mô hình chưa có FactFundingEvent/ngày gọi vốn; tại All, measure trả tổng vốn trong phạm vi lọc hiện tại.
 
 #### 3.10.13.1. Sử dụng Cube Browser
 
-* **Mục tiêu:** Bóc tách và so sánh trực diện hai thái cực của làn sóng khởi nghiệp: 3 chu kỳ năm có tốc độ tăng trưởng gia nhập thị trường nóng nhất (Bùng nổ) và 3 chu kỳ năm có tốc độ suy giảm sâu nhất (Tự thanh lọc/Hạ nhiệt).
-* **Thao tác kéo thả chi tiết:**  
-  * **Vùng Rows:** Mở `Dim_Time` ➔ Kéo thuộc tính **`Founding Year`** thả vào vùng Rows.
-  * **Vùng Values:** 
-    * Kéo độ đo đếm `Fact Startup Count` (Số lượng startup gia nhập năm hiện hành).
-    * Mở khung Calculated Members ➔ Kéo **`[Prev Year Startups]`** (Số lượng startup năm liền trước).
-    * Kéo tiếp Calculated Member **`[YoY Growth %]`** (Tốc độ tăng trưởng cùng kỳ %).
-  * Nhấn biểu tượng dấu chấm than đỏ **`!` (Execute)** trên thanh công cụ để tải bảng đối soát. Các cột mốc cực trị nổi bật nhất toàn bảng sẽ tương ứng với các năm 2015, 2011, 2019 (tăng mạnh nhất) và 2016, 2018, 2012 (giảm sâu nhất).
-
----
+* **Mục tiêu:** Lấy ba năm có YoY Growth cao nhất và ba năm thấp nhất trong các năm đủ điều kiện.
+* **Rows:** Founding Year. **Values:** Fact Startup Count, Prev Year Startups, YoY Growth %.
+* Loại năm không có prior-year count hoặc prior-year count bằng 0 trước khi xếp hạng; với lịch 2008–2021 liên tục, năm 2008 không có năm trước và bị loại.
+* Xác minh các year key liên tục trước khi gọi đây là năm liền kề lịch; `PrevMember` lùi một member theo thứ tự Key, không tự kiểm tra khoảng trống trong lịch.
 
 #### 3.10.14.1. Sử dụng Cube Browser
 
-* **Mục tiêu:** Phân tích chi tiết vòng đời hoạt động của các thế hệ startup bằng cách thực hiện thao tác **Drill-down (Khoan xuống)** từ năm thành lập (`Founding Year`) xuống chi tiết từng năm thoái vốn/giải thể (`Outcome Year`) để theo dõi tốc độ thoái vốn và dòng vốn giải ngân tích lũy.
-* **Thao tác kéo thả chi tiết:**  
-  * **Phân tích chéo hai mốc:** Kéo attribute **Founding Year** vào Rows và **Outcome Year** vào Columns (hoặc lồng hai attribute trong Rows).
-  * **Phân cấp tự nhiên mới:** Nếu cần drill-down Period → Year, dùng **Founding Cohorts**. Phân tích Founding Year × Outcome Year là phân tích chéo hai mốc; Time Hierarchy cũ chỉ giữ ẩn để MDX/Excel cũ tiếp tục truy vấn.
-  * **Vùng Values:** 
-    * Kéo độ đo đếm `Fact Startup Count` (Số lượng startup).
-    * Kéo độ đo tổng vốn `Total Raised Usd` (Tổng vốn đầu tư đã huy động).
-    * Mở khung Calculated Members ➔ Kéo **`[Avg Years To Outcome]`** (Vòng đời hoạt động trung bình).
-  * Nhấn biểu tượng dấu chấm than đỏ **`!` (Execute)** trên thanh công cụ.
+* **Mục tiêu:** So sánh quy mô startup, vốn huy động và `Avg Years To Outcome` theo ba giai đoạn thành lập, sau đó mở từng giai đoạn xuống các năm.
+* **Thao tác:** Dùng hierarchy `Founding Cohorts`; đưa `Founding Period` vào Rows rồi drill-down xuống `Founding Year`. Đưa `Fact Startup Count`, `Total Raised Usd`, `Avg Years To Outcome` vào Values.
+* **Lưu ý:** Dùng hierarchy mới `Founding Cohorts`. `Time Hierarchy` cũ vẫn được giữ ẩn trong Cube để tương thích, nhưng không còn là đường phân cấp chính cho câu này.
 
 ---
 
 #### 3.10.15.1. Sử dụng Cube Browser
 
-* **Mục tiêu:** Định vị chính xác **Top 5 Lĩnh vực kinh doanh (`Industry`)** có tốc độ "đốt tiền" bình quân hàng tháng (`Avg Monthly Burn Rate`) khốc liệt nhất trong số các ngành có mức dự phòng an toàn dòng tiền chạm ngưỡng báo động đỏ (`Avg Runway Months < 19` tháng).
+* **Mục tiêu:** Lấy tối đa 5 ngành có `Avg Runway Months < 19`, rồi sắp theo `Avg Monthly Burn Rate` giảm dần. Ngưỡng 19 tháng là tham số phân tích do người làm chọn, không phải chuẩn rủi ro.
 * **Thao tác kéo thả chi tiết:**  
   * **Vùng Rows:** Mở `Dim_Industry` ➔ Kéo thuộc tính **`Industry`** thả vào vùng Rows.
-  * **Bộ lọc điều kiện tài chính:** Thiết lập điều kiện lọc giá trị trên trường `Industry`: `[Avg Runway Months] < 19`.
+  * **Bộ lọc điều kiện:** Thiết lập Value Filter trên `Industry`: `[Avg Runway Months] < 19`; xác nhận `Fact Startup Count` cùng kết quả để nhận biết nhóm ít quan sát.
   * **Sắp xếp thứ hạng:** Nhấp chuột phải vào tiêu đề cột `Avg Monthly Burn Rate` ➔ Chọn **Sort Descending** (Sắp xếp giảm dần).
   * **Vùng Values:** 
     * Kéo độ đo đếm `Fact Startup Count` (Quy mô doanh nghiệp).
