@@ -55,18 +55,20 @@ Data Source hiện dùng provider MSOLEDBSQL.1, server localhost, Windows Integr
 
 ### 3.4.1. Named Calculations trong DSV
 
-Named Calculation là biểu thức logic trong DSV, không ghi cột mới xuống SQL. Trong DSV, nhấp phải bảng nguồn → **New Named Calculation** → nhập tên và biểu thức → **OK**. Tạo trước khi tạo/cập nhật dimension.
+Named Calculation là cột logic do DSV bổ sung; biểu thức được dùng khi SSAS truy vấn nguồn, không tạo cột vật lý trong SQL. Đây là bước tùy chọn. Chỉ cần tạo các cột được dimension, hierarchy hoặc truy vấn sử dụng. Trong DSV, nhấp phải bảng nguồn → **New Named Calculation** → nhập tên và biểu thức → **OK**. Với các cột dùng trong hierarchy bên dưới, tạo chúng trước khi tạo/cập nhật dimension.
 
-| Bảng | Named Calculation | Quy tắc hiện có | Vai trò |
+Các cột dưới đây đang có trong DSV và được dùng cho hierarchy chính:
+
+| Bảng | Named Calculation | Quy tắc trong DSV | Vai trò |
 |---|---|---|---|
-| Dim_Time | time_span_desc | CAST(founding_year AS VARCHAR(4)) + ' - ' + CAST(outcome_year AS VARCHAR(4)) | Cột mô tả; không dùng ở Q1–Q15. |
-| Dim_Time | founding_period_code / founding_period_name | 2008–2012 → 2008; 2013–2017 → 2013; 2018–2021 → 2018; Unknown → 0; ngoài phạm vi → 9999. | Nhóm cohort; mã là key, tên là caption. |
-| Dim_Industry | sector_code / sector_name | tech_saas, fintech, healthtech, biotech, consumer_app → 10; ecommerce, marketplace → 20; hardware, food_bev, agriculture, services → 30; Unknown → 0; Unmapped → 99. | Taxonomy nội bộ, không phải chuẩn quốc tế. |
-| Dim_Outcome | outcome_status | Unknown → Unknown; outcome=failed → Failed; còn lại → Survived. | Member cha của Outcome Breakdown. |
-| Dim_Outcome | outcome_detail | Failed → failure_reason; Survived → outcome; Unknown → Unknown. | Member chi tiết, thuộc đúng một status. |
-| Fact_Startup | burn_to_runway_ratio | CASE WHEN runway_months=0 THEN 0 ELSE monthly_burn_rate/runway_months END | Cột hỗ trợ hiện có; không dùng trong 15 query, không gọi là capital efficiency. |
+| Dim_Time | `founding_period_code` / `founding_period_name` | `time_key = -1`, `founding_year IS NULL` hoặc `founding_year <= 0` → mã `0`, tên `Unknown`; các khoảng 2008–2012, 2013–2017, 2018–2021 lần lượt → mã 2008, 2013, 2018 và tên khoảng tương ứng; còn lại → mã `9999`, tên `Outside study range`. | Tạo hierarchy Founding Cohorts; mã làm key, tên làm caption. |
+| Dim_Industry | `sector_code` / `sector_name` | `industry_key = -1`, `industry IS NULL`, hoặc ngành `Unknown`/`Unknown Industry` → mã `0`, tên `Unknown`. `tech_saas`, `fintech`, `healthtech`, `biotech`, `consumer_app` → `10` / `Technology & Life Sciences`; `ecommerce`, `marketplace` → `20` / `Commerce & Platforms`; `hardware`, `food_bev`, `agriculture`, `services` → `30` / `Physical Industries & Services`; còn lại → `99` / `Unmapped`. | Tạo hierarchy Industry Breakdown; taxonomy nội bộ của đồ án, không phải chuẩn quốc tế. |
+| Dim_Outcome | `outcome_status` | `outcome_key = -1`, NULL/rỗng/sau trim hoặc nhãn `Unknown` → `Unknown`; `outcome = 'failed'` sau trim → `Failed`; còn lại → `Survived`. | Cấp cha; chuẩn hóa chuỗi rỗng và khoảng trắng. |
+| Dim_Outcome | `outcome_detail` | Cùng điều kiện Unknown → `Unknown`; nhánh Failed lấy `failure_reason` đã trim, NULL/rỗng thành `Unknown`; nhánh khác lấy `outcome` đã trim, NULL/rỗng thành `Unknown`. | Cấp chi tiết, không phát sinh key NULL/rỗng. |
 
-Các CASE chi tiết đã lưu trong DSV project. Quy tắc Unknown kiểm tra khóa `-1`/giá trị NULL theo từng dimension, ngoài ra kiểm tra nhãn nguồn `Unknown` ở ngành và outcome; vì vậy cần giữ dữ liệu thực nạp khớp với các điều kiện CASE. Trong project hiện tại, sector/founding-period dùng mã `0` cho Unknown; đây là mã phân nhóm trong DSV, không phải thay đổi SK mặc định `-1` ở các dimension nguồn. Sau khi tạo/sửa, kiểm tra cột trong Data Source View Designer và lưu project.
+Trong DSV chỉ giữ các Named Calculations phục vụ trực tiếp hierarchy hiện tại: `founding_period_code/name`, `sector_code/name` và `outcome_status/detail`. `time_span_desc` cùng `burn_to_runway_ratio` đã được xóa vì không phục vụ hierarchy, measure hay Q1–Q15; không cần tạo Named Calculation nếu không có yêu cầu phân tích cụ thể.
+
+Các CASE chi tiết đã lưu trong DSV project. Cohort/sector kiểm tra surrogate key `-1` và dữ liệu thiếu; Industry còn nhận diện nhãn Unknown; Outcome trim khoảng trắng, kiểm tra khóa `-1`, NULL, chuỗi rỗng và nhãn `Unknown`. Mã `0` của sector/cohort là mã phân nhóm do Named Calculation trả về, không thay thế surrogate key mặc định `-1` trong dimension nguồn. Sau khi tạo/sửa, kiểm tra cột trong Data Source View Designer và lưu project.
 
 ## 3.5. MÔ TẢ SCHEMA VÀ XÂY DỰNG CUBE
 
@@ -124,20 +126,19 @@ Trong **Cube Structure**, kiểm tra measure group Fact Startup. Total Raised Us
 
 Các Calculated Members được khai báo trong tab **Calculations** của `Startup Cube.cube`. Khai báo một lần trong Cube; truy vấn gọi trực tiếp các member đã lưu, không lặp lại công thức bằng `WITH MEMBER`. Trong snapshot `startup_survival_cleaned.csv` hiện tại (48.000 dòng), các cột dùng cho những measure average dưới đây không có giá trị rỗng; vì vậy `SUM(metric) / Fact Startup Count` cho trung bình chính xác trên snapshot này. DDL vẫn cho phép NULL ở các cột metric; nếu dữ liệu nạp sau này có NULL, phải đổi mẫu số sang số giá trị không NULL để tránh coi NULL như 0.
 
+Các measure vật lý dùng mặc định **Sum**. Sum phù hợp với `Total Raised Usd`, `Failed` và `Survived 5y`; tổng thô của burn rate, runway, số pivot, thời gian, điểm số và `n Cofounders` không phải chỉ số tổng hợp có ý nghĩa. Đã đặt `Visible=False` cho các measure vật lý không cộng được; người dùng dùng calculated averages tương ứng. `n Cofounders` chưa có calculated average và không thuộc Q1–Q15.
+
 | Calculated Member | Công thức / ngữ nghĩa |
 |---|---|
 | Avg Monthly Burn Rate | Monthly Burn Rate / Fact Startup Count |
 | Avg Runway Months | Runway Months / Fact Startup Count |
-| Avg Pivots | Pivots / Fact Startup Count |
 | Avg Years To Outcome | Years To Outcome / Fact Startup Count |
 | Avg PMF Score | Product Market Fit Score / Fact Startup Count |
 | Avg Unit Economics Score | Unit Economics Score / Fact Startup Count |
-| Avg Marketing Effectiveness | Marketing Effectiveness / Fact Startup Count |
 | Avg Cofounder Conflict | Cofounder Conflict / Fact Startup Count |
 | Avg Team Completeness | Team Completeness / Fact Startup Count |
 | Survival Rate 5Y % | Survived 5y / Fact Startup Count |
-| Failure Rate % | Ở All: Failed / Fact Startup Count; ở Failure Reason detail: Failed của reason / tổng Failed. Member bổ trợ cho thuộc tính Failure Reason độc lập; Q8–Q9 trên hierarchy Outcome Breakdown dùng Outcome Share of Parent %. |
-| Failure Reason Share % | Failed của Failure Reason hiện tại / Failed tại All của Failure Reason |
+| Failure Rate % | `Failed / Fact Startup Count` trong filter context hiện hành; mẫu số không đổi sang parent. Không thay cho Survival Rate 5Y %. |
 | Cumulative Capital by Founding Cohort | Prefix sum Total Raised Usd từ năm đầu đến Founding Year hiện tại; All trả tổng trong ngữ cảnh. |
 | Sector Total Capital | Total Raised Usd tại parent Analysis Sector của Industry; NULL ngoài cấp Industry. |
 | Share In Sector % | Total Raised Usd / Sector Total Capital; NULL nếu mẫu số rỗng hoặc bằng 0. |
@@ -145,7 +146,7 @@ Các Calculated Members được khai báo trong tab **Calculations** của `Sta
 | YoY Growth % | (Fact Startup Count − Prev Year Startups) / Prev Year Startups; NULL nếu prior rỗng/0. |
 | Outcome Share of Parent % | Fact Startup Count hiện tại / Fact Startup Count tại member cha; All không có tỷ trọng cha. |
 
-Các phép chia trả NULL khi mẫu số bằng 0; định dạng theo MDX script trong project. Failure Rate % có mẫu số đổi theo ngữ cảnh; không dùng thay Survival Rate 5Y %.
+Các phép chia trả NULL khi mẫu số rỗng hoặc bằng 0; định dạng theo MDX script. `Failure Rate %` luôn là Failed / Fact Startup Count trong filter context hiện hành. Khi lát cắt Outcome ở detail, cả tử số và mẫu số cùng chịu filter đó; tỷ trọng nhánh con trên cấp cha dùng `Outcome Share of Parent %`.
 
 ### 3.5.5. Build, Deploy và Process
 
@@ -162,6 +163,8 @@ Build thành công riêng lẻ không nạp dữ liệu. Tham khảo [Create an 
 ### Phương pháp và công cụ thực hiện truy vấn
 
 Mỗi câu trong 15 câu truy vấn dưới đây được trình bày qua ba phương thức: (1) thao tác trên SSAS Cube Browser, (2) PivotTable trong Excel và (3) MDX trên SSMS. Cấu trúc này gồm 15 hướng dẫn Manual, 15 PivotTable và 15 truy vấn MDX; số PivotTable vượt mức tối thiểu 5 câu.
+
+Các số liệu minh họa trong phần nhận xét được tính từ snapshot `startup_survival_cleaned.csv`; chúng mô tả dữ liệu nguồn và không được trình bày như kết quả đã chạy từ SSAS.
 
 - **Manual trên Visual Studio:** mở `Startup Cube.cube` → tab **Browser** → **Reconnect** nếu cần; kéo các hierarchy/measures vào Rows, Columns, Filter và Data; bấm **Execute Query**.
 - **Pivot Excel:** mở workbook `PivotExcelQuery1.xlsx`–`PivotExcelQuery15.xlsx` trong `Source/SSAS_Startup_Cube/Query/Pivot Excel`; chọn **Data → Refresh All**. Các workbook hiện kết nối `localhost / StartupSurvival_SSAS / Startup Cube`.
@@ -207,7 +210,7 @@ DrilldownLevel hiển thị Sector và các Industry con; NON EMPTY bỏ tổ h�
 
 #### 3.6.1.5. Nhận xét và giới hạn
 
-Q1 dùng `DrilldownLevel` để hiển thị tổng ở `Analysis Sector` và các ngành con. Tại cấp Sector, measure là tổng hợp các ngành con; tại cấp Industry, kết quả là chi tiết theo ngành. Có thể mở rộng phân tích theo từng sector bằng `Descendants`; `Generate` có thể áp dụng cùng thao tác cho nhiều sector. Thứ tự và số liệu cần được đối chiếu trên cube sau Process.
+Q1 dùng `DrilldownLevel` để hiển thị tổng ở `Analysis Sector` và các ngành con. Tại cấp Sector, measure là tổng hợp các ngành con; tại cấp Industry, kết quả là chi tiết theo ngành. Có thể mở rộng phân tích theo từng sector bằng `Descendants`; `Generate` có thể áp dụng cùng thao tác cho nhiều sector.
 
 Hai measure có đơn vị và ý nghĩa khác nhau: vốn huy động là tổng lifetime raised của các startup trong ngành, còn burn rate là bình quân theo tháng. Không gọi đây là `Capital Efficiency` nếu chưa chuẩn hóa burn theo doanh thu, mức tăng trưởng hoặc một thước đo hiệu quả vốn. Query cũng không giải thích vì sao các ngành khác nhau về vốn hoặc burn.
 
@@ -254,7 +257,7 @@ Order(..., BDESC) sắp Funding Path giảm dần theo Survival Rate 5Y %.
 
 #### 3.6.2.5. Nhận xét và giới hạn
 
-Kết quả câu này là **tỷ lệ startup có `survived_5y = 1` trong từng funding path**. Nếu dùng các số liệu đã ghi từ lần chạy trước, hãy xác nhận lại sau khi Process cube trước khi chốt báo cáo.
+Kết quả câu này là **tỷ lệ startup có `survived_5y = 1` trong từng funding path**.
 
 Không diễn giải `1 − Survival Rate 5Y %` là tỷ lệ thất bại: cờ `survived_5y` không loại trừ khả năng startup thất bại ở thời điểm sau đó. Câu hỏi thất bại phải dùng measure `Failed` hoặc `[Failure Rate %]` riêng. Các chênh lệch giữa funding path là mô tả; truy vấn này không xác định tác động nhân quả của việc gọi vốn, burn rate hay chiến lược mở rộng.
 
@@ -285,7 +288,7 @@ Không diễn giải `1 − Survival Rate 5Y %` là tỷ lệ thất bại: cờ
     * `Fact Startup Count`
     * `[Avg Monthly Burn Rate]` (Định dạng Currency `$#,##0`)
     * `[Avg Runway Months]` (Định dạng Number `0.00`)
-* **Trực quan hóa (PivotChart):** Để giữ cả ba measures trong PivotTable phân tích mà biểu đồ chỉ vẽ hai measures, tạo PivotTable phụ dùng cùng bộ lọc nhưng chỉ thêm `Avg Monthly Burn Rate` và `Avg Runway Months`; tạo Combo Chart từ PivotTable phụ và ghi rõ đơn vị trên từng trục:
+* **Trực quan hóa:** Excel desktop trên Windows hỗ trợ PivotChart Combo. Tạo PivotTable phụ dùng cùng bộ lọc, chỉ thêm `Avg Monthly Burn Rate` và `Avg Runway Months`, rồi chọn **Change Chart Type → Combo → Clustered Column - Line on Secondary Axis**. Kiểm tra series sau khi refresh:
   * Cột (Primary Axis): `Avg Monthly Burn Rate` ($/tháng).
   * Đường (Secondary Axis): `Avg Runway Months` (tháng).
 
@@ -338,16 +341,14 @@ Không kết luận rằng vòng vốn gây ra burn rate/runway quan sát đư�
 ```mdx
 SELECT
   NON EMPTY [Dim_Funding].[Funding Path].[Funding Path].Members ON COLUMNS,
-  NON EMPTY Crossjoin(
-    [Dim_Industry].[Industry].[Industry].Members, 
-    { [Measures].[Total Raised Usd] }
-  ) ON ROWS
+  NON EMPTY [Dim_Industry].[Industry].[Industry].Members ON ROWS
 FROM [Startup Cube]
+WHERE ([Measures].[Total Raised Usd])
 ```
 
 #### 3.6.4.4. Giải thích MDX
 
-Crossjoin tạo tuple Industry × measure trên Rows; Funding Path ở Columns.
+Industry nằm trên Rows, Funding Path trên Columns; mệnh đề WHERE chọn measure Total Raised Usd cho toàn ma trận.
 
 #### 3.6.4.5. Nhận xét và giới hạn
 
@@ -449,57 +450,48 @@ Calculated Members lấy vốn Sector cha và tỷ trọng của Industry; `Orde
 
 * Tính từ `startup_survival_cleaned.csv`, sector **Technology & Life Sciences** có tổng vốn khoảng **36,41 tỷ USD**; `tech_saas` có khoảng **12,50 tỷ USD**, tương đương **34,34%** vốn của sector này.
 * Đây là tỷ trọng nội bộ theo taxonomy của đồ án. Cần đọc cùng tên sector và tổng vốn cha; tỷ lệ cao không tự nó chứng minh ngành có hiệu quả đầu tư cao hơn.
-* Các con số trên là đối chiếu từ CSV, chưa phải kết quả truy vấn trực tiếp trên SSAS sau Deploy/Process.
 
-### 3.6.7. Câu truy vấn 7: Hồ sơ Founder có xung đột bình quân cao
+### 3.6.7. Câu truy vấn 7: So sánh đặc điểm Founder theo Technical Cofounder và Prior Exits
 
-**Mục tiêu:** Tìm tối đa 100 hồ sơ Founder Key có Avg Cofounder Conflict > 5, kèm cỡ mẫu và Avg Team Completeness.
+**Mục tiêu:** Phân tích mô tả tổ hợp có/không có technical cofounder và số lần thoái vốn trước đây, so sánh Avg Cofounder Conflict, Avg Team Completeness và Survival Rate 5Y %.
 
-**Công thức / tập hợp dùng:** Avg Cofounder Conflict và Avg Team Completeness có trong Cube. HighConflictProfiles lọc Founder Key có Count>0 và average conflict>5; sau đó Top 100 theo average conflict.
+**Công thức / tập hợp dùng:** Các calculated measures trong Cube; hai thuộc tính của Dim_Founder tạo nhóm phân tích.
 
 #### 3.6.7.1. Manual trên Visual Studio (Cube Browser)
 
-* Đưa thuộc tính `Founder Key` vào Rows.
-* Đưa `Fact Startup Count`, `Avg Cofounder Conflict` và `Avg Team Completeness` vào Data; bấm Execute Query.
-* Sắp giảm dần theo `Avg Cofounder Conflict`, kiểm tra ngưỡng > 5 và ghi nhận tối đa 100 hồ sơ. MDX áp dụng điều kiện và giới hạn tự động.
+* Đưa `Technical Cofounder` vào Rows và `Founder Prior Exits` vào Columns.
+* Đưa `Fact Startup Count`, `Avg Cofounder Conflict`, `Avg Team Completeness` và `Survival Rate 5Y %` vào Data.
 
 #### 3.6.7.2. Pivot Excel
 
 * Mở `PivotExcelQuery7.xlsx` → **Data → Refresh All**.
-* Đặt `Founder Key` vào Rows; đưa `Fact Startup Count`, `Avg Cofounder Conflict` và `Avg Team Completeness` vào Values.
-* Nhấp phải một giá trị trong cột `Avg Cofounder Conflict` → **Sort → Sort Largest to Smallest**. Đọc từ trên xuống, chỉ giữ hồ sơ có average > 5 và dừng ở 100 hồ sơ đủ điều kiện. MDX bên dưới thực hiện Filter và TopCount tự động.
-* Workbook dùng nguồn SSAS OLAP; tùy chọn **Allow multiple filters per field** của Excel chỉ áp dụng cho nguồn non-OLAP, nên không dùng hai Value Filter liên tiếp ở đây ([Microsoft Support](https://support.microsoft.com/en-us/excel/pivottable-options)).
+* Đặt `Technical Cofounder` vào Rows, `Founder Prior Exits` vào Columns; Values gồm Count, hai average và Survival Rate 5Y %.
+* Giữ cỡ mẫu để nhận biết các nhóm nhỏ; Founder Key không dùng làm nhóm phân tích.
 
 #### 3.6.7.3. MDX
 
 ```mdx
-WITH
-  SET [HighConflictProfiles] AS
-    Filter(
-      [Dim_Founder].[Founder Key].[Founder Key].Members,
-      [Measures].[Fact Startup Count] > 0
-      AND [Measures].[Avg Cofounder Conflict] > 5.0
-    )
 SELECT
   {
     [Measures].[Fact Startup Count],
     [Measures].[Avg Cofounder Conflict],
-    [Measures].[Avg Team Completeness]
+    [Measures].[Avg Team Completeness],
+    [Measures].[Survival Rate 5Y %]
   } ON COLUMNS,
-  NON EMPTY TopCount(
-    [HighConflictProfiles], 100,
-    [Measures].[Avg Cofounder Conflict]
+  NON EMPTY Crossjoin(
+    [Dim_Founder].[Technical Cofounder].[Technical Cofounder].Members,
+    [Dim_Founder].[Founder Prior Exits].[Founder Prior Exits].Members
   ) ON ROWS
 FROM [Startup Cube]
 ```
 
 #### 3.6.7.4. Giải thích MDX
 
-Filter tạo tập hồ sơ đạt điều kiện; TopCount giới hạn 100 hồ sơ trong tập.
+Crossjoin tạo tổ hợp Technical Cofounder × Founder Prior Exits; measures mô tả cỡ mẫu, điểm nhóm và tỷ lệ sống sót 5 năm.
 
 #### 3.6.7.5. Nhận xét và giới hạn
 
-`Founder Key` là khóa của tổ hợp thuộc tính hồ sơ trong `Dim_Founder`; nó không định danh startup và cũng không khẳng định là một cá nhân duy nhất. Q7 vì vậy phân tích hồ sơ founder, không phải lọc từng startup có conflict > 5. Trong snapshot CSV hiện tại (48.000 dòng), các metric liên quan không có giá trị rỗng nên `SUM/Fact Startup Count` cho trung bình đúng trên snapshot này; nếu dữ liệu nạp sau có NULL, mẫu số phải là số giá trị không NULL. Đối chiếu kết quả sau Deploy/Process trước khi trích dẫn.
+Kết quả mô tả sự khác biệt giữa các nhóm trong dữ liệu. Truy vấn không chứng minh technical cofounder hoặc prior exits gây ra mức conflict, độ hoàn thiện đội ngũ hay survival; các yếu tố gây nhiễu chưa được kiểm soát.
 
 ### 3.6.8. Câu truy vấn 8: Drilldown nhánh Survived trong phân cấp Outcome Breakdown (DrilldownMember)
 
@@ -545,9 +537,8 @@ DrilldownMember chỉ mở Survived được chỉ định; Failed vẫn ở c�
 
 #### 3.6.8.5. Nhận xét và giới hạn
 
-* Theo số liệu CSV, nhóm Survived có **16.413** startup: `still_operating` **14.432** (**87,93%**), `acquired` **1.971** (**12,01%**) và `ipo` **10** (**0,06%**) trong nhóm Survived.
+* Trong snapshot dữ liệu, nhóm Survived có **16.413** startup: `still_operating` **14.432** (**87,93%**), `acquired` **1.971** (**12,01%**) và `ipo` **10** (**0,06%**) trong nhóm Survived.
 * Dòng `Failed` cho thấy quy mô nhóm thất bại ở cấp tổng; các chi tiết thất bại không được bung ở câu này. Q9 phân tích riêng các nguyên nhân thất bại.
-* Tỷ lệ và số lượng trên là đối chiếu từ CSV, chưa xác nhận bằng truy vấn trực tiếp sau khi Process Cube.
 
 ### 3.6.9. Câu truy vấn 9: Xếp hạng nguyên nhân thất bại theo tỷ trọng trong nhóm Failed
 
@@ -591,9 +582,8 @@ Children lấy đúng các member con của Failed; Order xếp theo Fact Startu
 
 #### 3.6.9.5. Nhận xét và giới hạn
 
-* Đối chiếu CSV: `no_market_need` có **12.376** startup (**39,18%** nhóm Failed); `ran_out_of_cash` có **8.981** (**28,43%**).
+* Trong snapshot dữ liệu, `no_market_need` có **12.376** startup (**39,18%** nhóm Failed); `ran_out_of_cash` có **8.981** (**28,43%**).
 * `Total Raised Usd` ở đây là tổng lifetime raised được ghi nhận cho các startup thuộc nguyên nhân đó; không phải khoản lỗ ròng của nhà đầu tư hay số vốn mất trắng. Dataset không cho biết dòng tiền đã chi vào đâu, khoản thanh lý/tài sản thu hồi hay proceeds của nhà đầu tư; không suy diễn các khoản này từ tổng vốn huy động.
-* Số liệu là đối chiếu từ CSV, chưa phải kết quả chạy MDX trên SSAS.
 
 ### 3.6.10. Câu truy vấn 10: Định vị Lát cắt Phân tích Chuyên sâu (Slice) Chi phí và Runway riêng cho Ngành tech_saas
 
@@ -628,7 +618,7 @@ Children lấy đúng các member con của Failed; Order xếp theo Fact Startu
     * `Total Raised Usd`
     * `[Avg Monthly Burn Rate]`
     * `[Avg Runway Months]`
-* **Trực quan hóa (PivotChart):** Do burn rate và runway khác đơn vị, tạo PivotTable phụ với cùng bộ lọc ngành, chỉ đưa hai measure này vào Values. Tạo **Combo Chart (Clustered Column - Line on Secondary Axis)** từ PivotTable phụ:
+* **Trực quan hóa:** Excel desktop trên Windows hỗ trợ PivotChart Combo. Tạo PivotTable phụ cùng bộ lọc, chỉ chứa burn rate và runway, rồi chọn **Change Chart Type → Combo → Clustered Column - Line on Secondary Axis**. Sau refresh, kiểm tra series:
     * Trục chính bên trái (Primary Axis - Dạng cột Clustered Column): Biểu diễn **`Avg Monthly Burn Rate`** ($/tháng) để so sánh giữa các funding path.
     * Trục phụ bên phải (Secondary Axis - Dạng đường Line with Markers): Biểu diễn **`Avg Runway Months`** (tháng) để theo dõi thời gian sinh tồn dự phòng của từng nhóm.
 
@@ -652,27 +642,26 @@ WHERE cắt lát theo một member Industry; Funding Path tiếp tục phân nh�
 
 #### 3.6.10.5. Nhận xét và giới hạn
 
-Q10 cố định ngành `tech_saas` rồi so sánh vốn lifetime raised, burn rate bình quân và runway bình quân theo funding path. Các con số trong bảng/kết quả client cần được refresh và đối chiếu sau Process trước khi trích dẫn.
+Q10 cố định ngành `tech_saas` rồi so sánh vốn lifetime raised, burn rate bình quân và runway bình quân theo funding path.
 
 Không suy từ các measure này ra ARR, CAC, trợ giá, thanh khoản khả dụng, kỷ luật tài chính hoặc nguyên nhân của mức chi tiêu. `Runway` ở đây là giá trị trong nguồn dữ liệu được tổng hợp theo mô hình; không thay thế số dư tiền mặt và dự báo dòng tiền tại một ngày cụ thể.
 
-### 3.6.11. Câu truy vấn 11: So sánh PMF và Unit Economics theo Premature Scaling
+### 3.6.11. Câu truy vấn 11: Ma trận xác thực khách hàng × mở rộng sớm
 
-**Mục tiêu:** So sánh số startup, PMF bình quân và Unit Economics bình quân theo hai giá trị của thuộc tính Premature Scaling.
+**Mục tiêu:** So sánh Avg PMF Score, Avg Unit Economics Score và Failure Rate % theo tổ hợp Did Customer Validation × Premature Scaling, kèm cỡ mẫu.
 
-**Công thức / tập hợp dùng:** Avg PMF Score = SUM(Product Market Fit Score)/Count; Avg Unit Economics Score = SUM(Unit Economics Score)/Count; có trong Cube.
+**Công thức / tập hợp dùng:** Các calculated measures trong Cube; hai thuộc tính Dim_Execution tạo ma trận nhóm.
 
 #### 3.6.11.1. Manual trên Visual Studio (Cube Browser)
 
-* Đưa thuộc tính `Premature Scaling` vào Rows.
-* Đưa `Fact Startup Count`, `Avg PMF Score` và `Avg Unit Economics Score` vào Data; bấm Execute Query.
-* Giữ member All nếu hiển thị để đối chiếu hai nhóm 0/1.
+* Đưa `Premature Scaling` vào Rows và `Did Customer Validation` vào Columns.
+* Đưa `Fact Startup Count`, `Avg PMF Score`, `Avg Unit Economics Score` và `Failure Rate %` vào Data.
 
 #### 3.6.11.2. Pivot Excel
 
 * Mở `PivotExcelQuery11.xlsx` → **Data → Refresh All**.
-* Đặt `Premature Scaling` vào Rows; đưa `Fact Startup Count`, `Avg PMF Score` và `Avg Unit Economics Score` vào Values.
-* Giữ Grand Total để đối chiếu tổng nếu workbook hiển thị dòng này.
+* Đặt `Premature Scaling` vào Rows, `Did Customer Validation` vào Columns; Values gồm Count, Avg PMF, Avg Unit Economics và Failure Rate %.
+* Giữ cỡ mẫu hiển thị để việc đọc nhóm nhỏ được thận trọng.
 
 #### 3.6.11.3. MDX
 
@@ -681,20 +670,23 @@ SELECT
   {
     [Measures].[Fact Startup Count],
     [Measures].[Avg PMF Score],
-    [Measures].[Avg Unit Economics Score]
+    [Measures].[Avg Unit Economics Score],
+    [Measures].[Failure Rate %]
   } ON COLUMNS,
-  NON EMPTY
-    { [Dim_Execution].[Premature Scaling].[Premature Scaling].&[0], [Dim_Execution].[Premature Scaling].[Premature Scaling].&[1], [Dim_Execution].[Premature Scaling].[All] } ON ROWS
+  NON EMPTY Crossjoin(
+    [Dim_Execution].[Premature Scaling].[Premature Scaling].Members,
+    [Dim_Execution].[Did Customer Validation].[Did Customer Validation].Members
+  ) ON ROWS
 FROM [Startup Cube]
 ```
 
 #### 3.6.11.4. Giải thích MDX
 
-Rows liệt kê member 0, member 1 và All; calculated measures lấy từ Cube.
+Crossjoin tạo các tổ hợp Premature Scaling × Did Customer Validation. Failure Rate % là Failed / Fact Startup Count trong filter context của từng ô.
 
 #### 3.6.11.5. Nhận xét và giới hạn
 
-Đây là so sánh mô tả giữa hai nhóm theo thuộc tính `Premature Scaling`. Luôn trình bày cỡ mẫu cùng hai điểm bình quân. Không kết luận mức chênh lệch là đáng kể về thống kê; query này không phải kiểm định thống kê và không kết luận premature scaling gây ra kết quả. Cần phân tích thêm yếu tố gây nhiễu, thiết kế nghiên cứu và kiểm định phù hợp trước khi phát biểu nhân quả. premature_scaling = 0 chỉ là giá trị 0 của biến nguồn, không tự chứng minh nhóm đó “kỷ luật”.
+Ma trận mô tả liên hệ giữa xác thực khách hàng, mở rộng sớm, các điểm bình quân và tỷ lệ thất bại. Query không chứng minh “không khảo sát + mở rộng sớm” gây thất bại; cần đánh giá cỡ mẫu, yếu tố gây nhiễu và thiết kế phù hợp trước khi kết luận nhân quả.
 
 ### 3.6.12. Câu truy vấn 12: Vốn huy động lũy kế theo Cohort năm thành lập
 
@@ -838,9 +830,8 @@ DrilldownLevel trả Founding Period cùng các Founding Year con.
 
 #### 3.6.14.5. Nhận xét và giới hạn
 
-* Đối chiếu CSV, `2015` có tổng vốn huy động khoảng **5,89 tỷ USD**; `2017` có `Avg Years To Outcome` khoảng **5,30 năm**, thấp nhất trong các năm thành lập ở dữ liệu hiện tại.
+* Trong snapshot dữ liệu, `2015` có tổng vốn huy động khoảng **5,89 tỷ USD**; `2017` có `Avg Years To Outcome` khoảng **5,30 năm**, thấp nhất trong các năm thành lập.
 * Đây là vòng đời trung bình ghi nhận trên toàn bộ startup trong năm đó; truy vấn không lọc riêng `Failed`, nên không thể kết luận rằng startup năm 2017 “thất bại nhanh nhất”.
-* Các con số trên là đối chiếu CSV, chưa xác nhận bằng kết quả SSAS sau Deploy/Process.
 
 ### 3.6.15. Câu truy vấn 15: Top 5 ngành có Runway bình quân dưới ngưỡng phân tích, xếp theo Burn Rate (FILTER, ORDER, HEAD)
 
@@ -851,7 +842,7 @@ DrilldownLevel trả Founding Period cùng các Founding Year con.
 #### 3.6.15.1. Manual trên Visual Studio (Cube Browser)
 
 * Đưa `Industry` vào Rows; đưa `Fact Startup Count`, `Avg Monthly Burn Rate`, `Avg Runway Months` và `Total Raised Usd` vào Data; bấm Execute Query.
-* Sắp giảm dần theo burn rate, kiểm tra các dòng có runway < 19 và ghi nhận tối đa năm dòng. Đây là thao tác xem/lọc thủ công; câu MDX bên dưới thực hiện điều kiện và giới hạn bằng `Filter`, `Order` và `Head`.
+* Sắp giảm dần theo burn rate, rà các dòng có runway < 19 và ghi nhận năm ngành đủ điều kiện đầu tiên. Cube Browser mặc định không có Value Filter/Top N theo measure; câu MDX bên dưới áp điều kiện và giới hạn chính xác bằng `Filter`, `Order` và `Head`.
 
 #### 3.6.15.2. Pivot Excel
 
@@ -861,7 +852,7 @@ DrilldownLevel trả Founding Period cùng các Founding Year con.
   * **Values:** Kéo lần lượt `Fact Startup Count`, `[Avg Monthly Burn Rate]`, `[Avg Runway Months]`, và `Total Raised Usd`.
   * Nhấp phải một giá trị trong cột `Avg Monthly Burn Rate` → **Sort → Sort Largest to Smallest**. Đọc từ trên xuống, chỉ giữ ngành có `Avg Runway Months < 19` và dừng ở năm ngành đủ điều kiện.
 * Workbook dùng nguồn SSAS OLAP; Excel chỉ hỗ trợ **Allow multiple filters per field** cho nguồn non-OLAP. Vì vậy không dựa vào hai Value Filter đồng thời trong PivotTable này; MDX bên dưới lọc và xếp hạng tự động ([Microsoft Support](https://support.microsoft.com/en-us/excel/pivottable-options)).
-* **Trực quan hóa (PivotChart):** Sau khi xác định năm ngành đạt điều kiện, tạo PivotTable phụ cùng kết nối cube, đặt `Industry` vào Rows, chỉ đưa `Avg Monthly Burn Rate` và `Avg Runway Months` vào Values, rồi lọc trường Industry giữ đúng năm member đó. Tạo Combo Chart từ PivotTable phụ; ghi đơn vị trên từng trục:
+* **Trực quan hóa:** Excel desktop trên Windows hỗ trợ PivotChart Combo. Sau khi xác định các ngành đủ điều kiện, tạo PivotTable phụ cùng kết nối cube, đặt `Industry` vào Rows và chỉ thêm hai measure burn rate/runway vào Values; tạo Combo PivotChart từ bảng phụ rồi kiểm tra series sau refresh:
   * Cột (Primary Axis): `Avg Monthly Burn Rate` ($/tháng).
   * Đường (Secondary Axis): `Avg Runway Months` (tháng). Đường này chỉ biểu diễn số liệu runway; nếu cần đường tham chiếu 19 tháng, phải thêm và ghi rõ đó là ngưỡng phân tích do người làm chọn.
 
@@ -873,7 +864,8 @@ SET [HighBurnIndustries] AS
     ORDER(
       FILTER(
         [Dim_Industry].[Industry].[Industry].Members,
-        [Measures].[Avg Runway Months] < 19
+        NOT ISEMPTY([Measures].[Avg Runway Months])
+        AND [Measures].[Avg Runway Months] < 19
       ),
       [Measures].[Avg Monthly Burn Rate],
       BDESC
@@ -897,6 +889,6 @@ Filter áp runway trước, Order sắp burn giảm dần, Head lấy tối đa 
 
 #### 3.6.15.5. Nhận xét và giới hạn
 
-Q15 chọn tối đa năm ngành có `Avg Runway Months < 19`, rồi sắp giảm dần theo `Avg Monthly Burn Rate`. Trong Cube Browser và PivotTable chính kết nối OLAP, sắp xếp giảm dần theo burn rate rồi đối chiếu điều kiện runway < 19 tháng để xác định năm ngành; lọc cố định năm ngành này trên PivotTable phụ để vẽ biểu đồ. MDX thực hiện lọc và giới hạn tự động bằng `Filter`, `Order` và `Head`. Ngưỡng 19 tháng là **ngưỡng phân tích do người làm chọn**, không phải chuẩn cảnh báo được suy ra từ dữ liệu hay quy định ngành. Query không đặt điều kiện cỡ mẫu tối thiểu, nên cần hiển thị `Fact Startup Count` và thận trọng với ngành có ít quan sát.
+Q15 chọn tối đa năm ngành có `Avg Runway Months < 19`, rồi sắp giảm dần theo `Avg Monthly Burn Rate`. Trong Cube Browser, rà bảng đã sắp xếp bằng thao tác thủ công; trong PivotTable OLAP chỉ dùng một Value Filter nếu muốn lọc, không dựa vào hai Value Filter đồng thời. MDX thực hiện điều kiện và giới hạn tự động bằng `Filter`, `Order` và `Head`. Ngưỡng 19 tháng là **ngưỡng phân tích do người làm chọn**, không phải chuẩn cảnh báo được suy ra từ dữ liệu hay quy định ngành. Query không đặt điều kiện cỡ mẫu tối thiểu, nên cần hiển thị `Fact Startup Count` và thận trọng với ngành có ít quan sát.
 
 Kết quả chỉ mô tả trung bình theo ngành. Nó không xác định nguy cơ mất khả năng thanh toán, nhu cầu bridge round, thời gian thẩm định VC, nguyên nhân của burn rate, hoặc tình trạng của từng startup. Hãy xác nhận thứ hạng sau khi chạy MDX trên cube hiện hành.

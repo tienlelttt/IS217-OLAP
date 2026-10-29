@@ -62,13 +62,13 @@ Hai khoảng đầu dài năm năm, khoảng cuối dài bốn năm. Nhãn chỉ
 
 Outcome Year vẫn là attribute độc lập để lọc hoặc lập ma trận với Founding Year. Không thiết lập natural relationship Outcome Year → Founding Year.
 
-**Time Hierarchy cũ** giữ nguyên ID/level, vẫn Enabled nhưng Visible=false **ở Cube**. Đây là đường điều hướng ad hoc được giữ để các MDX/Excel cũ không mất định danh; nó không phải hierarchy thời gian chính. Các workbook hiện có vẫn giữ tên trường cũ và cần refresh để kiểm tra trên server thực.
+**Time Hierarchy** (Founding Year → Outcome Year) đã bị xóa vì ghép hai thuộc tính thời gian độc lập thành drill path không hợp lệ về mặt phân tích. `Outcome Year` vẫn là thuộc tính độc lập; hierarchy `Founding Cohorts` là đường phân cấp duy nhất cho Dim_Time. Workbook cũ có cache metadata hierarchy đã gỡ; cần refresh và cấu hình lại PivotTable khi dùng với cube đã cập nhật.
 
 Nếu tạo phân tích mới:
 
 - Drill-down tự nhiên: dùng Founding Cohorts, mở Period xuống Year.
 - Phân tích vòng đời: dùng Founding Year và Outcome Year làm hai attribute trên hàng/cột hoặc dùng MDX cũ.
-- `MDXQuery14.mdx` dùng hierarchy chính `Founding Cohorts` cho drilldown Period → Year. Kiểm tra tương thích với Time Hierarchy ẩn vẫn nằm trong câu 7 của `Query/MDX/HierarchyChecks.mdx`.
+- `MDXQuery14.mdx` dùng hierarchy `Founding Cohorts` cho drilldown Period → Year. `HierarchyChecks.mdx` chỉ kiểm tra hierarchy hiện hành.
 
 Việc thêm Period không đổi bản chất vốn theo cohort thành dòng vốn nhận vào theo lịch. Measure hiện được đặt tên `Cumulative Capital by Founding Cohort`; công thức là prefix sum theo founding-year members, không phải YTD theo ngày giao dịch.
 
@@ -76,8 +76,8 @@ Việc thêm Period không đổi bản chất vốn theo cohort thành dòng v�
 
 - **Fact grain:** một dòng cho một startup. DDL có `UNIQUE(startup_id)` ngoài khóa chính ghép. Trước khi thêm ràng buộc vào DW đã nạp, kiểm tra `GROUP BY startup_id HAVING COUNT(*) > 1`; không suy ra dữ liệu đã sạch chỉ từ cấu trúc DDL.
 - **Average/rate:** các measure nền có thể SUM làm tử số. Average hiện dùng SUM/Count theo giả định các metric đó đầy đủ trong nguồn hiện tại; nếu có NULL, cần đếm non-null. Không cộng average/rate ở các child để tạo số của parent.
-- **Q7:** Founder Key là hồ sơ theo tổ hợp thuộc tính, không định danh startup hay khẳng định một cá nhân. Query hiện lọc xung đột bình quân > 5 và lấy Top 100 theo average; đây là câu hỏi hồ sơ, không tương đương truy vấn từng startup.
-- **Q11:** so sánh nhóm theo cờ `premature_scaling` là mô tả. Hiển thị cỡ mẫu; không dùng từ “gây”, “tác hại” hoặc khẳng định khác biệt có ý nghĩa thống kê nếu chưa có kiểm định/thiết kế phù hợp.
+- **Q7:** So sánh hồ sơ theo `Technical Cofounder × Founder Prior Exits` trên Avg Cofounder Conflict, Avg Team Completeness và Survival Rate 5Y %. Đây là mô tả nhóm, không kết luận nhân quả.
+- **Q11:** Ma trận `Did Customer Validation × Premature Scaling` so sánh PMF, Unit Economics và Failure Rate %; hiển thị cỡ mẫu và không kết luận nhân quả.
 - **Q12:** `Total Raised Usd` theo Founding Year là lifetime raised gắn với cohort thành lập; prefix cộng các cohort trước đó, còn All trả tổng trong phạm vi lọc hiện tại. Không suy diễn là giải ngân trong năm, thanh khoản thị trường hoặc VC dry powder khi chưa có fact sự kiện vốn và ngày.
 - **Q13:** loại prior count rỗng/0 trước xếp hạng. `PrevMember` lấy member Founding Year ngay trước theo thứ tự Key; chỉ tương ứng năm lịch N-1 khi các year key liên tục và đúng thứ tự.
 - **Failed capital:** tổng `Total Raised Usd` dưới Failed là vốn đã huy động được ghi nhận ở các startup có kết cục Failed. Chỉ số này không đo khoản lỗ ròng của nhà đầu tư, phần tài sản thu hồi hay giá trị thanh lý; không gọi là vốn mất trắng.
@@ -94,7 +94,7 @@ Named Calculations không ALTER bảng SQL và không tự chạy SSIS. Deploy/P
 
 ## Kiểm tra có thể chạy không cần server
 
-- `python Source/SSAS_Startup_Cube/Tests/test_hierarchies.py`: kiểm binding, graph quan hệ, khóa ghép, CASE thực trong DSV, ranh giới/Unknown, các tổng từ 48.000 dòng CSV và định danh legacy.
+- `python Source/SSAS_Startup_Cube/Tests/test_hierarchies.py`: kiểm binding, graph quan hệ, khóa ghép, CASE thực trong DSV, ranh giới/Unknown, các tổng từ 48.000 dòng CSV và danh sách hierarchy hiện hành.
 - `Source/SSAS_Startup_Cube/Tests/validate_metadata.ps1`: dùng Windows PowerShell 5.1 và thư viện Microsoft AnalysisServices AMO đã cài; đọc toàn bộ project vào một Server object **offline**, kiểm metadata và chạy AMO validation. Không gọi Connect/Update/Deploy/Process.
 
 Các kiểm tra trên không thay thế lần deploy/process và chạy MDX trên SSAS thực. Không ghi các kết quả CSV thành kết quả server nếu chưa chạy.
