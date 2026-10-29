@@ -285,7 +285,6 @@
                   <xs:element name="team_completeness" msprop:FriendlyName="team_completeness" msprop:DbColumnName="team_completeness" msprop:design-time-name="e6a0a90d-0559-43ea-a583-631fef8539e9" type="xs:double" minOccurs="0" />
                   <xs:element name="failed" msprop:FriendlyName="failed" msprop:DbColumnName="failed" msprop:design-time-name="ac5c844e-4cea-4c6e-81b7-7236189c9095" type="xs:int" />
                   <xs:element name="survived_5y" msprop:FriendlyName="survived_5y" msprop:DbColumnName="survived_5y" msprop:design-time-name="b83ce8a5-7556-4fe6-acea-d0c632e91cf8" type="xs:int" />
-                  <xs:element name="burn_to_runway_ratio" msdata:ReadOnly="true" msprop:Description="Ty so dot tien tren thang du phong" msprop:design-time-name="fa803551-4d07-4392-87e1-bf0f869731c7" msprop:IsLogical="True" msprop:DbColumnName="burn_to_runway_ratio" msprop:ComputedColumnExpression="CASE WHEN runway_months = 0 THEN 0 ELSE monthly_burn_rate / runway_months END" type="xs:double" minOccurs="0" />
                 </xs:sequence>
               </xs:complexType>
             </xs:element>
@@ -308,9 +307,9 @@
                     </xs:simpleType>
                   </xs:element>
                   <xs:element name="outcome_status" msdata:ReadOnly="true" msprop:DbColumnName="outcome_status" msprop:IsLogical="True" msprop:ComputedColumnExpression="CAST(CASE
- WHEN outcome_key = -1 OR outcome IS NULL OR outcome IN ('Unknown') THEN 'Unknown'
- WHEN outcome = 'failed' THEN 'Failed'
- ELSE 'Survived' END AS NVARCHAR(50))">
+  WHEN outcome_key = -1 OR NULLIF(LTRIM(RTRIM(outcome)), '') IS NULL OR LTRIM(RTRIM(outcome)) = 'Unknown' THEN 'Unknown'
+  WHEN LTRIM(RTRIM(outcome)) = 'failed' THEN 'Failed'
+  ELSE 'Survived' END AS NVARCHAR(50))">
                     <xs:simpleType>
                       <xs:restriction base="xs:string">
                         <xs:maxLength value="50" />
@@ -318,9 +317,9 @@
                     </xs:simpleType>
                   </xs:element>
                   <xs:element name="outcome_detail" msdata:ReadOnly="true" msprop:DbColumnName="outcome_detail" msprop:IsLogical="True" msprop:ComputedColumnExpression="CAST(CASE
- WHEN outcome_key = -1 OR outcome IS NULL OR outcome IN ('Unknown') THEN 'Unknown'
- WHEN outcome = 'failed' THEN failure_reason
- ELSE outcome END AS NVARCHAR(100))">
+  WHEN outcome_key = -1 OR NULLIF(LTRIM(RTRIM(outcome)), '') IS NULL OR LTRIM(RTRIM(outcome)) = 'Unknown' THEN 'Unknown'
+  WHEN LTRIM(RTRIM(outcome)) = 'failed' THEN COALESCE(NULLIF(LTRIM(RTRIM(failure_reason)), ''), 'Unknown')
+  ELSE COALESCE(NULLIF(LTRIM(RTRIM(outcome)), ''), 'Unknown') END AS NVARCHAR(100))">
                     <xs:simpleType>
                       <xs:restriction base="xs:string">
                         <xs:maxLength value="100" />
@@ -403,13 +402,6 @@
                   <xs:element name="time_key" msdata:ReadOnly="true" msdata:AutoIncrement="true" msprop:FriendlyName="time_key" msprop:DbColumnName="time_key" msprop:design-time-name="80a4b92c-1d2d-44d2-b2a3-197fe7a52519" type="xs:int" />
                   <xs:element name="founding_year" msprop:FriendlyName="founding_year" msprop:DbColumnName="founding_year" msprop:design-time-name="fc14e507-9d12-44cc-9f6d-7e284719dd74" type="xs:int" />
                   <xs:element name="outcome_year" msprop:FriendlyName="outcome_year" msprop:DbColumnName="outcome_year" msprop:design-time-name="4af9d0b0-cb56-44b3-b3ce-8791bf55a734" type="xs:int" />
-                  <xs:element name="time_span_desc" msdata:ReadOnly="true" msprop:DbColumnName="time_span_desc" msprop:IsLogical="True" msprop:ComputedColumnExpression="CAST(founding_year AS VARCHAR(4)) + ' - ' + CAST(outcome_year AS VARCHAR(4))" msprop:design-time-name="9ec0ebc4-dc77-460c-927c-2913b16c5071" msprop:Description="Khoang thoi gian ton tai cua startup" minOccurs="0">
-                    <xs:simpleType>
-                      <xs:restriction base="xs:string">
-                        <xs:maxLength value="11" />
-                      </xs:restriction>
-                    </xs:simpleType>
-                  </xs:element>
                   <xs:element name="founding_period_code" msdata:ReadOnly="true" msprop:DbColumnName="founding_period_code" msprop:IsLogical="True" msprop:ComputedColumnExpression="CASE
  WHEN time_key = -1 OR founding_year IS NULL OR founding_year &lt;= 0 THEN 0
  WHEN founding_year BETWEEN 2008 AND 2012 THEN 2008

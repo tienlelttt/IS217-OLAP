@@ -345,10 +345,6 @@
         </Attribute>
       </Attributes>
       <Hierarchies>
-        <Hierarchy dwd:design-time-name="e69e6096-f2cd-4d26-95ab-1296f6141f62">
-          <HierarchyID>Hierarchy</HierarchyID>
-          <Visible>false</Visible>
-        </Hierarchy>
         <Hierarchy>
           <HierarchyID>Founding Cohorts</HierarchyID>
         </Hierarchy>
@@ -403,6 +399,7 @@
         <Measure dwd:design-time-name="1bcb441b-81aa-44da-a874-f3a4dbaf942b">
           <ID>Monthly Burn Rate</ID>
           <Name>Monthly Burn Rate</Name>
+          <Visible>false</Visible>
           <Source dwd:design-time-name="873cb2ff-abfb-4148-85ea-4e2cd3444379">
             <DataType>Double</DataType>
             <Source xsi:type="ColumnBinding" dwd:design-time-name="1768ad23-d613-42b4-b54f-812eda850b8f">
@@ -414,6 +411,7 @@
         <Measure dwd:design-time-name="bb9ea556-6537-4b67-a2b8-39b0acdfa5c8">
           <ID>Runway Months</ID>
           <Name>Runway Months</Name>
+          <Visible>false</Visible>
           <Source dwd:design-time-name="5dca61fe-5dec-4cb8-8ad6-fc19868d000f">
             <DataType>Double</DataType>
             <Source xsi:type="ColumnBinding" dwd:design-time-name="1511d951-cc68-45a7-b5b2-8babb7cbad31">
@@ -425,6 +423,7 @@
         <Measure dwd:design-time-name="21af5b9a-3e36-44eb-8a18-8d50c9f498e3">
           <ID>n Cofounders</ID>
           <Name>n Cofounders</Name>
+          <Visible>false</Visible>
           <Source dwd:design-time-name="dac3379d-244f-41ce-9152-8e53bd094858">
             <DataType>Integer</DataType>
             <Source xsi:type="ColumnBinding" dwd:design-time-name="76d342a7-4597-4c1e-b0a7-67aa5f5cb26b">
@@ -436,6 +435,7 @@
         <Measure dwd:design-time-name="91f78ad2-74ad-4e8c-ab40-3cea9daee1af">
           <ID>Pivots</ID>
           <Name>Pivots</Name>
+          <Visible>false</Visible>
           <Source dwd:design-time-name="b188c5e8-fb44-4509-b230-ce41ca8911ad">
             <DataType>Integer</DataType>
             <Source xsi:type="ColumnBinding" dwd:design-time-name="23a112c8-c48a-400a-86eb-2d24a80eed14">
@@ -447,6 +447,7 @@
         <Measure dwd:design-time-name="fc970aa7-54c8-46d6-b188-cb57a163bc0d">
           <ID>Years To Outcome</ID>
           <Name>Years To Outcome</Name>
+          <Visible>false</Visible>
           <Source dwd:design-time-name="7a7e822a-cf9e-423f-8c82-f811b2e37c8b">
             <DataType>Double</DataType>
             <Source xsi:type="ColumnBinding" dwd:design-time-name="108ef9a1-cca8-47b4-a32b-b28ee022bccf">
@@ -458,6 +459,7 @@
         <Measure dwd:design-time-name="b31273ec-4225-4ae2-982c-9ed9b7379689">
           <ID>Product Market Fit Score</ID>
           <Name>Product Market Fit Score</Name>
+          <Visible>false</Visible>
           <Source dwd:design-time-name="3a89dee8-a960-4351-9cd2-a0e5e7c5a7a9">
             <DataType>Double</DataType>
             <Source xsi:type="ColumnBinding" dwd:design-time-name="0e0fe58a-9af5-4c7d-a895-50bd36964c92">
@@ -469,6 +471,7 @@
         <Measure dwd:design-time-name="9d4973b3-b7e5-48bf-a904-b947437a3bbe">
           <ID>Unit Economics Score</ID>
           <Name>Unit Economics Score</Name>
+          <Visible>false</Visible>
           <Source dwd:design-time-name="bf1748bf-cc1f-4663-af98-7ee94ab692b0">
             <DataType>Double</DataType>
             <Source xsi:type="ColumnBinding" dwd:design-time-name="64eaa46f-b42e-41b6-80ab-d733c451662d">
@@ -480,6 +483,7 @@
         <Measure dwd:design-time-name="4883e9db-7b21-4eec-b757-cc3ca2491909">
           <ID>Marketing Effectiveness</ID>
           <Name>Marketing Effectiveness</Name>
+          <Visible>false</Visible>
           <Source dwd:design-time-name="55cfba18-0ad8-40a3-8372-c52e65b8c865">
             <DataType>Double</DataType>
             <Source xsi:type="ColumnBinding" dwd:design-time-name="d4270354-1033-4e46-be56-b89b1a4f5490">
@@ -491,6 +495,7 @@
         <Measure dwd:design-time-name="16015d24-c131-42f6-9158-fe4f0e74a099">
           <ID>Cofounder Conflict</ID>
           <Name>Cofounder Conflict</Name>
+          <Visible>false</Visible>
           <Source dwd:design-time-name="835c74f6-3569-4619-bf4e-d6dfc59f7ba8">
             <DataType>Double</DataType>
             <Source xsi:type="ColumnBinding" dwd:design-time-name="7e5e7f35-20cd-4bf5-ba16-9758e844e191">
@@ -502,6 +507,7 @@
         <Measure dwd:design-time-name="6fa93e18-73be-4b3e-bfc3-a006d9ebcf2d">
           <ID>Team Completeness</ID>
           <Name>Team Completeness</Name>
+          <Visible>false</Visible>
           <Source dwd:design-time-name="361418fb-6cf0-40c5-a6ab-933df23c31f6">
             <DataType>Double</DataType>
             <Source xsi:type="ColumnBinding" dwd:design-time-name="e625eea0-b7c2-46a4-92d8-13233e92262b">
@@ -690,12 +696,10 @@ CREATE MEMBER CURRENTCUBE.[Measures].[Survival Rate 5Y %] AS
 
 -- 1.2 Tỷ lệ thất bại (%)
 CREATE MEMBER CURRENTCUBE.[Measures].[Failure Rate %] AS
-  IIF([Dim_Outcome].[Failure Reason].CurrentMember IS [Dim_Outcome].[Failure Reason].[All],
-      IIF([Measures].[Fact Startup Count] = 0, NULL, [Measures].[Failed] / [Measures].[Fact Startup Count]),
-      IIF(([Dim_Outcome].[Failure Reason].[All], [Measures].[Failed]) = 0, NULL,
-          [Measures].[Failed] / ([Dim_Outcome].[Failure Reason].[All], [Measures].[Failed]))
-  ),
-  FORMAT_STRING = "0.00%",
+  IIF(IsEmpty([Measures].[Fact Startup Count]) OR [Measures].[Fact Startup Count] = 0,
+      NULL,
+      [Measures].[Failed] / [Measures].[Fact Startup Count]),
+  FORMAT_STRING = "Percent",
   VISIBLE = 1;
 
 -- 1.3 Mức đốt tiền bình quân hàng tháng ($)
@@ -710,13 +714,6 @@ CREATE MEMBER CURRENTCUBE.[Measures].[Avg Runway Months] AS
   IIF([Measures].[Fact Startup Count] = 0, NULL,
       [Measures].[Runway Months] / [Measures].[Fact Startup Count]),
   FORMAT_STRING = "#,##0.0",
-  VISIBLE = 1;
-
--- 1.5 Tần suất xoay trục mô hình bình quân (lần)
-CREATE MEMBER CURRENTCUBE.[Measures].[Avg Pivots] AS
-  IIF([Measures].[Fact Startup Count] = 0, NULL,
-      [Measures].[Pivots] / [Measures].[Fact Startup Count]),
-  FORMAT_STRING = "#,##0.00",
   VISIBLE = 1;
 
 -- 1.6 Thời gian hoạt động đến khi thoái vốn bình quân (năm)
@@ -737,13 +734,6 @@ CREATE MEMBER CURRENTCUBE.[Measures].[Avg PMF Score] AS
 CREATE MEMBER CURRENTCUBE.[Measures].[Avg Unit Economics Score] AS
   IIF([Measures].[Fact Startup Count] = 0, NULL,
       [Measures].[Unit Economics Score] / [Measures].[Fact Startup Count]),
-  FORMAT_STRING = "#,##0.00",
-  VISIBLE = 1;
-
--- 1.9 Điểm Hiệu quả Tiếp thị (Marketing Effectiveness) bình quân
-CREATE MEMBER CURRENTCUBE.[Measures].[Avg Marketing Effectiveness] AS
-  IIF([Measures].[Fact Startup Count] = 0, NULL,
-      [Measures].[Marketing Effectiveness] / [Measures].[Fact Startup Count]),
   FORMAT_STRING = "#,##0.00",
   VISIBLE = 1;
 
@@ -782,13 +772,6 @@ CREATE MEMBER CURRENTCUBE.[Measures].[Cumulative Capital by Founding Cohort] AS
 CREATE MEMBER CURRENTCUBE.[Measures].[Prev Year Startups] AS
   ([Measures].[Fact Startup Count], [Dim_Time].[Founding Year].CurrentMember.PrevMember),
   FORMAT_STRING = "#,##0",
-  VISIBLE = 1;
-
--- 1.12 Tỷ trọng đóng góp của nguyên nhân thất bại (%)
-CREATE MEMBER CURRENTCUBE.[Measures].[Failure Reason Share %] AS
-  IIF(([Dim_Outcome].[Failure Reason].[All], [Measures].[Failed]) = 0, NULL,
-      [Measures].[Failed] / ([Dim_Outcome].[Failure Reason].[All], [Measures].[Failed])),
-  FORMAT_STRING = "0.00%",
   VISIBLE = 1;
 
 -- 1.13 Tốc độ tăng trưởng số lượng Startup gia nhập so với năm trước (%)
