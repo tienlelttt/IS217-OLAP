@@ -51,8 +51,7 @@ foreach ($spec in @(
     if ($null -eq $db.Dimensions[$spec[0]].Hierarchies[$spec[1]]) { throw "Missing dimension hierarchy: $spec" }
     if ($null -eq $cube.Dimensions[$spec[0]].Hierarchies[$spec[1]]) { throw "Missing cube hierarchy: $spec" }
 }
-if ($cube.Dimensions['Dim_Time'].Hierarchies['Hierarchy'].Visible) { throw 'Legacy hierarchy should be hidden, not removed.' }
-if (-not $cube.Dimensions['Dim_Time'].Hierarchies['Hierarchy'].Enabled) { throw 'Legacy hierarchy must remain enabled for existing MDX/Excel.' }
+if ($null -ne $cube.Dimensions['Dim_Time'].Hierarchies['Hierarchy']) { throw 'Legacy hierarchy should be removed.' }
 foreach ($spec in @(
     @('dbo_Dim_Industry','sector_code'),@('dbo_Dim_Industry','sector_name'),
     @('dbo_Dim_Time','founding_period_code'),@('dbo_Dim_Time','founding_period_name'))) {

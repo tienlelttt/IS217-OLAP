@@ -173,20 +173,16 @@ class HierarchyTests(unittest.TestCase):
         self.assertAlmostEqual(sum(float(r["total_raised_usd"]) for r in self.rows),
                                77163873000.0)
 
-    def test_legacy_mdx_excel_metadata_and_fact_granularity_retained(self):
+    def test_current_mdx_excel_metadata_and_fact_granularity(self):
         time = self.dims["Dim_Time"]
-        old = next(h for h in time.findall("s:Hierarchies/s:Hierarchy", S)
-                   if h.findtext("s:ID", namespaces=S) == "Hierarchy")
-        self.assertEqual(old.findtext("s:Name", namespaces=S), "Time Hierarchy")
-        self.assertEqual([l.findtext("s:Name", namespaces=S)
-                          for l in old.findall("s:Levels/s:Level", S)],
-                         ["Founding Year", "Outcome Year"])
+        hierarchy_ids = {h.findtext("s:ID", namespaces=S)
+                         for h in time.findall("s:Hierarchies/s:Hierarchy", S)}
+        self.assertEqual(hierarchy_ids, {"Founding Cohorts"})
         cd = next(d for d in self.cube.findall("s:Dimensions/s:Dimension", S)
                   if d.findtext("s:ID", namespaces=S) == "Dim_Time")
-        legacy = next(h for h in cd.findall("s:Hierarchies/s:Hierarchy", S)
-                      if h.findtext("s:HierarchyID", namespaces=S) == "Hierarchy")
-        self.assertEqual(legacy.findtext("s:Visible", namespaces=S), "false")
-        self.assertNotEqual(legacy.findtext("s:Enabled", namespaces=S), "false")
+        cube_hierarchies = {h.findtext("s:HierarchyID", namespaces=S)
+                            for h in cd.findall("s:Hierarchies/s:Hierarchy", S)}
+        self.assertEqual(cube_hierarchies, {"Founding Cohorts"})
         for d in self.cube.findall("s:Dimensions/s:Dimension", S):
             ident = d.findtext("s:DimensionID", namespaces=S)
             attrs = {a.findtext("s:ID", namespaces=S)
@@ -197,10 +193,28 @@ class HierarchyTests(unittest.TestCase):
             "s:MeasureGroups/s:MeasureGroup/s:Dimensions/s:Dimension", S)), 6)
         xlsx_files = [p for p in (ROOT/"Source/SSAS_Startup_Cube/Query/Pivot Excel").glob("*.xlsx") if not p.name.startswith("~$")]
         self.assertEqual(len(xlsx_files), 15)
-        # Existing XLSX files remain unmodified. Their legacy hierarchy is still addressable.
         for book in xlsx_files:
             with zipfile.ZipFile(book) as archive:
                 self.assertIsNone(archive.testzip())
+
+    def test_named_calculation_and_measure_cleanup(self):
+        self.assertNotIn("time_span_desc", self.columns["dbo_Dim_Time"])
+        self.assertNotIn("burn_to_runway_ratio", self.columns["dbo_Fact_Startup"])
+        hidden = {
+            measure.findtext("s:ID", namespaces=S)
+            for measure in self.cube.findall(".//s:MeasureGroups/s:MeasureGroup/s:Measures/s:Measure", S)
+            if measure.findtext("s:Visible", namespaces=S) == "false"
+        }
+        self.assertTrue({
+            "Monthly Burn Rate", "Runway Months", "n Cofounders", "Pivots",
+            "Years To Outcome", "Product Market Fit Score", "Unit Economics Score",
+            "Marketing Effectiveness", "Cofounder Conflict", "Team Completeness",
+        } <= hidden)
+        script = "\n".join(self.cube.itertext())
+        self.assertIn("[Measures].[Failed] / [Measures].[Fact Startup Count]", script)
+        self.assertNotIn("[Measures].[Failure Reason Share %]", script)
+        self.assertNotIn("[Measures].[Avg Pivots]", script)
+        self.assertNotIn("[Measures].[Avg Marketing Effectiveness]", script)
 
 
 if __name__ == "__main__":

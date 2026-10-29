@@ -2,8 +2,11 @@ SELECT
   { 
     [Measures].[Fact Startup Count],
     [Measures].[Avg PMF Score], 
-    [Measures].[Avg Unit Economics Score] 
+    [Measures].[Avg Unit Economics Score],
+    [Measures].[Failure Rate %]
   } ON COLUMNS,
-  NON EMPTY 
-    { [Dim_Execution].[Premature Scaling].[Premature Scaling].&[0], [Dim_Execution].[Premature Scaling].[Premature Scaling].&[1], [Dim_Execution].[Premature Scaling].[All] } ON ROWS
+  NON EMPTY Crossjoin(
+    [Dim_Execution].[Premature Scaling].[Premature Scaling].Members,
+    [Dim_Execution].[Did Customer Validation].[Did Customer Validation].Members
+  ) ON ROWS
 FROM [Startup Cube]

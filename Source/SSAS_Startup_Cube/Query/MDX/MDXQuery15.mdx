@@ -4,7 +4,8 @@ SET [HighBurnIndustries] AS
     ORDER(
       FILTER(
         [Dim_Industry].[Industry].[Industry].Members,
-        [Measures].[Avg Runway Months] < 19
+        NOT ISEMPTY([Measures].[Avg Runway Months])
+        AND [Measures].[Avg Runway Months] < 19
       ),
       [Measures].[Avg Monthly Burn Rate],
       BDESC
