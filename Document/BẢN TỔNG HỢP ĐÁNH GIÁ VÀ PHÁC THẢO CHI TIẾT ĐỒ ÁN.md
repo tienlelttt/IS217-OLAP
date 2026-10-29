@@ -50,11 +50,11 @@ Sử dụng **Lược đồ Hình sao (Star Schema)** thuần túy với trung t
 | Q4 | Phân tích Ma trận Tích Cartesian giữa Lĩnh vực Hoạt động và Cấu trúc Nguồn vốn | Bản thảo SSAS, Mục 3.10.4.1 |
 | Q5 | Xếp hạng Top 3 Lĩnh vực Kinh doanh Thu hút Dòng vốn Đầu tư Lớn nhất Thị trường | Bản thảo SSAS, Mục 3.10.5.1 |
 | Q6 | Tỷ trọng vốn của từng ngành trong Khối ngành trực thuộc (Industry Breakdown) | Bản thảo SSAS, Mục 3.10.6.1 |
-| Q7 | Hồ sơ Founder có xung đột bình quân cao | Bản thảo SSAS, Mục 3.10.7.1 |
+| Q7 | Đặc điểm Founder theo Technical Cofounder × Prior Exits | Bản thảo SSAS, Mục 3.10.7.1 |
 | Q8 | Drilldown nhánh Survived trong phân cấp Outcome Breakdown (DrilldownMember) | Bản thảo SSAS, Mục 3.10.8.1 |
 | Q9 | Xếp hạng nguyên nhân thất bại theo tỷ trọng trong nhóm Failed | Bản thảo SSAS, Mục 3.10.9.1 |
 | Q10 | Định vị Lát cắt Phân tích Chuyên sâu (Slice) Chi phí và Runway riêng cho Ngành tech_saas | Bản thảo SSAS, Mục 3.10.10.1 |
-| Q11 | So sánh PMF và Unit Economics theo cờ premature_scaling | Bản thảo SSAS, Mục 3.10.11.1 |
+| Q11 | Ma trận Did Customer Validation × Premature Scaling | Bản thảo SSAS, Mục 3.10.11.1 |
 | Q12 | Vốn huy động lũy kế theo cohort năm thành lập | Bản thảo SSAS, Mục 3.10.12.1 |
 | Q13 | Top 3/Bottom 3 tăng trưởng số startup theo năm hợp lệ | Bản thảo SSAS, Mục 3.10.13.1 |
 | Q14 | Drilldown Founding Period xuống Founding Year (Founding Cohorts) | Bản thảo SSAS, Mục 3.10.14.1 |
@@ -70,11 +70,11 @@ Sử dụng **Lược đồ Hình sao (Star Schema)** thuần túy với trung t
 | Q4 | Phân tích Ma trận Tích Cartesian giữa Lĩnh vực Hoạt động và Cấu trúc Nguồn vốn | `MDXQuery4.mdx` / Mục 3.10.4.3 |
 | Q5 | Xếp hạng Top 3 Lĩnh vực Kinh doanh Thu hút Dòng vốn Đầu tư Lớn nhất Thị trường | `MDXQuery5.mdx` / Mục 3.10.5.3 |
 | Q6 | Tỷ trọng vốn của từng ngành trong Khối ngành trực thuộc (Industry Breakdown) | `MDXQuery6.mdx` / Mục 3.10.6.3 |
-| Q7 | Hồ sơ Founder có xung đột bình quân cao | `MDXQuery7.mdx` / Mục 3.10.7.2 |
+| Q7 | Đặc điểm Founder theo Technical Cofounder × Prior Exits | `MDXQuery7.mdx` / Mục 3.10.7.2 |
 | Q8 | Drilldown nhánh Survived trong phân cấp Outcome Breakdown (DrilldownMember) | `MDXQuery8.mdx` / Mục 3.10.8.3 |
 | Q9 | Xếp hạng nguyên nhân thất bại theo tỷ trọng trong nhóm Failed | `MDXQuery9.mdx` / Mục 3.10.9.3 |
 | Q10 | Định vị Lát cắt Phân tích Chuyên sâu (Slice) Chi phí và Runway riêng cho Ngành tech_saas | `MDXQuery10.mdx` / Mục 3.10.10.3 |
-| Q11 | So sánh PMF và Unit Economics theo cờ premature_scaling | `MDXQuery11.mdx` / Mục 3.10.11.2 |
+| Q11 | Ma trận Did Customer Validation × Premature Scaling | `MDXQuery11.mdx` / Mục 3.10.11.2 |
 | Q12 | Vốn huy động lũy kế theo cohort năm thành lập | `MDXQuery12.mdx` / Mục 3.10.12.2 |
 | Q13 | Top 3/Bottom 3 tăng trưởng số startup theo năm hợp lệ | `MDXQuery13.mdx` / Mục 3.10.13.2 |
 | Q14 | Drilldown Founding Period xuống Founding Year (Founding Cohorts) | `MDXQuery14.mdx` / Mục 3.10.14.3 |
