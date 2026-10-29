@@ -2,7 +2,7 @@
 
 5 ví dụ Excel đầu tiên Q1–Q5 của bộ truy vấn chung; Q6–Q15 nằm trong hướng dẫn Excel của bản thảo SSAS.
 
-#### 3.10.1.2. Sử dụng Pivot Excel
+#### 3.6.1.2. Sử dụng Pivot Excel
 
 * **Khởi tạo kết nối tự động:** Tại tab **Browser** trong Cube Designer (Visual Studio), nhấp vào nút **`Analyze in Excel`** (biểu tượng bảng tính Excel màu xanh có chữ X trên thanh công cụ) ➔ Visual Studio tự động sinh tệp kết nối dữ liệu ODC và kích hoạt Excel với danh sách **PivotTable Fields** đã kết nối trực tiếp đến khối `Startup Cube`.
 * **Cấu hình PivotTable Fields:**  
@@ -12,7 +12,7 @@
 
 ---
 
-#### 3.10.2.2. Sử dụng Pivot Excel
+#### 3.6.2.2. Sử dụng Pivot Excel
 
 * **Thao tác trên Sheet mới:** Tại file Excel báo cáo, tạo Sheet mới mang tên **`Q2_Funding`**.
 * **Cấu hình PivotTable Fields:**  
@@ -22,7 +22,7 @@
 
 ---
 
-#### 3.10.3.2. Sử dụng Pivot Excel
+#### 3.6.3.2. Sử dụng Pivot Excel
 
 * **Cấu hình PivotTable Fields:**  
   * **Filters / Slicers:** Kéo `Dim_Execution` ➔ `premature_scaling` vào vùng Filters (hoặc chèn **Slicer** cho `premature_scaling`), nhấp chọn giá trị **`1`**.
@@ -31,13 +31,13 @@
     * `Fact Startup Count`
     * `[Avg Monthly Burn Rate]` (Định dạng Currency `$#,##0`)
     * `[Avg Runway Months]` (Định dạng Number `0.00`)
-* **Trực quan hóa (PivotChart):** Chèn biểu đồ **Combo Chart (Clustered Column - Line on Secondary Axis)**:
+* **Trực quan hóa:** Excel desktop trên Windows hỗ trợ PivotChart Combo. Tạo PivotTable phụ cùng bộ lọc, chỉ chứa Avg Monthly Burn Rate và Avg Runway Months, rồi chọn **Change Chart Type → Combo → Clustered Column - Line on Secondary Axis**. Kiểm tra lại series sau khi refresh:
   * Cột (Primary Axis): `Avg Monthly Burn Rate` để so sánh mức burn bình quân giữa các funding path trong lát cắt này.
   * Đường (Secondary Axis): `Avg Runway Months` vạch rõ mốc dự phòng sinh tồn tương quan giữa các nhóm.
 
 ---
 
-#### 3.10.4.2\. Sử dụng Pivot Excel
+#### 3.6.4.2\. Sử dụng Pivot Excel
 
 * **Cấu hình PivotTable Fields:**  
   * **Rows:** `Dim_Industry` ➔ `industry`.
@@ -47,7 +47,7 @@
 
 ---
 
-#### 3.10.5.2\. Sử dụng Pivot Excel
+#### 3.6.5.2\. Sử dụng Pivot Excel
 
 * **Cấu hình PivotTable Fields:**  
   * **Rows:** `Dim_Industry` → `Industry Breakdown` (`Analysis Sector` → `Industry`). Khi cần xếp hạng Top 3, lọc ở cấp Industry theo `Total Raised Usd`.

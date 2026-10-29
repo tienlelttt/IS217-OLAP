@@ -239,40 +239,34 @@ FROM [Startup Cube]
 
 ---
 
-### 3.10.7. Câu truy vấn 7: Hồ sơ Founder có xung đột bình quân cao
+### 3.10.7. Câu truy vấn 7: Đặc điểm Founder theo Technical Cofounder × Prior Exits
 
 #### 3.10.7.1. Cube Browser và Pivot Excel
 
-* **Mục tiêu:** Tìm các hồ sơ `Founder Key` có điểm `cofounder_conflict` bình quân trên 5.0; so sánh quy mô mẫu và điểm `team_completeness` bình quân.
-* **Thao tác:** Đưa `Founder Key` vào Rows; đưa `Fact Startup Count`, `[Avg Cofounder Conflict]`, `[Avg Team Completeness]` vào Values; lọc theo `[Avg Cofounder Conflict] > 5.0`.
-* Nếu cần giới hạn danh sách ở 100 dòng, sắp xếp giảm dần theo bình quân xung đột rồi giữ Top 100. Kết quả đó là Top 100 hồ sơ trong tập đạt ngưỡng, không phải toàn bộ hồ sơ.
+* **Mục tiêu:** So sánh Avg Cofounder Conflict, Avg Team Completeness và Survival Rate 5Y % theo Technical Cofounder × Founder Prior Exits.
+* **Rows / Columns:** Technical Cofounder vào Rows; Founder Prior Exits vào Columns.
+* **Values:** Fact Startup Count, Avg Cofounder Conflict, Avg Team Completeness, Survival Rate 5Y %.
 
 #### 3.10.7.2. MDX
 
 ```mdx
-WITH
-  SET [HighConflictProfiles] AS
-    Filter(
-      [Dim_Founder].[Founder Key].[Founder Key].Members,
-      [Measures].[Fact Startup Count] > 0
-      AND [Measures].[Avg Cofounder Conflict] > 5.0
-    )
 SELECT
   {
     [Measures].[Fact Startup Count],
     [Measures].[Avg Cofounder Conflict],
-    [Measures].[Avg Team Completeness]
+    [Measures].[Avg Team Completeness],
+    [Measures].[Survival Rate 5Y %]
   } ON COLUMNS,
-  NON EMPTY TopCount(
-    [HighConflictProfiles], 100,
-    [Measures].[Avg Cofounder Conflict]
+  NON EMPTY Crossjoin(
+    [Dim_Founder].[Technical Cofounder].[Technical Cofounder].Members,
+    [Dim_Founder].[Founder Prior Exits].[Founder Prior Exits].Members
   ) ON ROWS
 FROM [Startup Cube]
 ```
 
 #### 3.10.7.3. Cách hiểu và giới hạn
 
-`Founder Key` là khóa của tổ hợp thuộc tính hồ sơ trong `Dim_Founder`; nó không định danh startup và cũng không khẳng định là một cá nhân duy nhất. Q7 vì vậy được diễn giải là phân tích hồ sơ founder, không phải lọc từng startup có conflict > 5. Công thức average hiện dùng SUM/Count, phù hợp khi các metric này đầy đủ như trong nguồn hiện tại; nếu DW có NULL, mẫu số phải là số giá trị không NULL. Các số liệu và diễn giải Q7 cũ dựa trên `SUM(cofounder_conflict)>5` không còn dùng cho câu hỏi đã chuẩn hóa; cần chạy lại cube và Pivot sau Deploy/Process.
+Q7 mô tả khác biệt giữa các nhóm founder theo hai thuộc tính; không suy diễn quan hệ nhân quả từ các điểm bình quân hoặc tỷ lệ sống sót.
 
 ### 3.10.8. Câu truy vấn 8: Drilldown nhánh Survived trong phân cấp Outcome Breakdown (DrilldownMember)
 
@@ -411,13 +405,12 @@ Q10 cố định ngành `tech_saas` rồi so sánh vốn lifetime raised, burn r
 
 Không suy từ các measure này ra ARR, CAC, trợ giá, thanh khoản khả dụng, kỷ luật tài chính hoặc nguyên nhân của mức chi tiêu. `Runway` ở đây là giá trị trong nguồn dữ liệu được tổng hợp theo mô hình; không thay thế số dư tiền mặt và dự báo dòng tiền tại một ngày cụ thể.
 
-### 3.10.11. Câu truy vấn 11: So sánh PMF và Unit Economics theo Premature Scaling
+### 3.10.11. Câu truy vấn 11: Ma trận Did Customer Validation × Premature Scaling
 
 #### 3.10.11.1. Cube Browser / Pivot Excel
 
-* **Rows:** Premature Scaling với hai nhóm 0 và 1.
-* **Values:** Fact Startup Count, [Avg PMF Score], [Avg Unit Economics Score].
-* Diễn giải 0 và 1 theo đúng cờ nguồn; không đổi nhãn 0 thành “nhóm vận hành kỷ luật” nếu chưa có định nghĩa độc lập hỗ trợ.
+* **Rows:** Premature Scaling. **Columns:** Did Customer Validation.
+* **Values:** Fact Startup Count, Avg PMF Score, Avg Unit Economics Score, Failure Rate %.
 
 #### 3.10.11.2. MDX
 
@@ -426,16 +419,19 @@ SELECT
   {
     [Measures].[Fact Startup Count],
     [Measures].[Avg PMF Score],
-    [Measures].[Avg Unit Economics Score]
+    [Measures].[Avg Unit Economics Score],
+    [Measures].[Failure Rate %]
   } ON COLUMNS,
-  NON EMPTY
-    { [Dim_Execution].[Premature Scaling].[Premature Scaling].&[0], [Dim_Execution].[Premature Scaling].[Premature Scaling].&[1], [Dim_Execution].[Premature Scaling].[All] } ON ROWS
+  NON EMPTY Crossjoin(
+    [Dim_Execution].[Premature Scaling].[Premature Scaling].Members,
+    [Dim_Execution].[Did Customer Validation].[Did Customer Validation].Members
+  ) ON ROWS
 FROM [Startup Cube]
 ```
 
 #### 3.10.11.3. Diễn giải và giới hạn nhân quả
 
-Đây là so sánh mô tả giữa hai nhóm theo cờ premature_scaling. Luôn trình bày cỡ mẫu cùng hai điểm bình quân. Không kết luận mức chênh lệch là đáng kể về thống kê; query này không phải kiểm định thống kê và không kết luận premature scaling gây ra kết quả. Cần phân tích thêm yếu tố gây nhiễu, thiết kế nghiên cứu và kiểm định phù hợp trước khi phát biểu nhân quả. premature_scaling = 0 chỉ là giá trị 0 của biến nguồn, không tự chứng minh nhóm đó “kỷ luật”.
+Ma trận mô tả liên hệ trong dữ liệu; hiển thị cỡ mẫu và không kết luận “không xác thực + mở rộng sớm” gây thất bại.
 
 ### 3.10.12. Câu truy vấn 12: Vốn huy động lũy kế theo Cohort năm thành lập
 
@@ -516,7 +512,7 @@ Năm đầu không có năm liền trước và các năm có prior count rỗng
 
 * **Mục tiêu:** So sánh quy mô startup, vốn huy động và `Avg Years To Outcome` theo ba giai đoạn thành lập, sau đó mở từng giai đoạn xuống các năm.
 * **Thao tác:** Dùng hierarchy `Founding Cohorts`; đưa `Founding Period` vào Rows rồi drill-down xuống `Founding Year`. Đưa `Fact Startup Count`, `Total Raised Usd`, `Avg Years To Outcome` vào Values.
-* **Lưu ý:** Dùng hierarchy mới `Founding Cohorts`. `Time Hierarchy` cũ vẫn được giữ ẩn trong Cube để tương thích, nhưng không còn là đường phân cấp chính cho câu này.
+* **Lưu ý:** Dùng hierarchy `Founding Cohorts`; Time Hierarchy cũ đã bị xóa. Refresh workbook hiện có để đồng bộ metadata.
 
 #### 3.10.14.2. Sử dụng Pivot Excel
 

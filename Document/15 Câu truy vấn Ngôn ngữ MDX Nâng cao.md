@@ -1,6 +1,6 @@
 ## TRUY VẤN MDX – 15 CÂU THEO BỘ CHUẨN SSAS
 
-Các truy vấn và mục tiêu Q1–Q15 được đồng bộ với Mục 3.10.
+Các truy vấn và mục tiêu Q1–Q15 được đồng bộ với Mục 3.6.
 
 ### Phạm vi kỹ thuật OLAP trong Q1–Q15
 
@@ -15,7 +15,7 @@ Các truy vấn và mục tiêu Q1–Q15 được đồng bộ với Mục 3.10.
 
 Các ví dụ `Descendants`, `Generate`, `TopPercent` là biến thể bổ trợ, không thêm mã câu nghiệp vụ. Các thao tác Cube Browser/Excel còn phụ thuộc phiên bản client và cube đã Process; bảng này mô tả cấu trúc query, không khẳng định đã kiểm thử UI trên máy đích.
 
-#### 3.10.1.3. Sử dụng ngôn ngữ MDX
+#### 3.6.1.3. Sử dụng ngôn ngữ MDX
 ```mdx
 SELECT
   NON EMPTY { 
@@ -63,7 +63,7 @@ FROM [Startup Cube]
 
 ---
 
-#### 3.10.2.3. Sử dụng ngôn ngữ MDX
+#### 3.6.2.3. Sử dụng ngôn ngữ MDX
 ```mdx
 SELECT
   NON EMPTY { 
@@ -83,7 +83,7 @@ FROM [Startup Cube]
 
 ---
 
-#### 3.10.3.3. Sử dụng ngôn ngữ MDX
+#### 3.6.3.3. Sử dụng ngôn ngữ MDX
 ```mdx
 SELECT
   { 
@@ -98,20 +98,18 @@ WHERE ([Dim_Execution].[Premature Scaling].&[1])
 
 ---
 
-#### 3.10.4.3\. Sử dụng ngôn ngữ MDX
+#### 3.6.4.3\. Sử dụng ngôn ngữ MDX
 ```mdx
 SELECT
   NON EMPTY [Dim_Funding].[Funding Path].[Funding Path].Members ON COLUMNS,
-  NON EMPTY Crossjoin(
-    [Dim_Industry].[Industry].[Industry].Members, 
-    { [Measures].[Total Raised Usd] }
-  ) ON ROWS
+  NON EMPTY [Dim_Industry].[Industry].[Industry].Members ON ROWS
 FROM [Startup Cube]
+WHERE ([Measures].[Total Raised Usd])
 ```
 
 ---
 
-#### 3.10.5.3\. Sử dụng ngôn ngữ MDX
+#### 3.6.5.3\. Sử dụng ngôn ngữ MDX
 ```mdx
 SELECT
   NON EMPTY { [Measures].[Total Raised Usd] } ON COLUMNS,
@@ -142,7 +140,7 @@ FROM [Startup Cube]
 
 **Calculated Members trong Cube:** `Sector Total Capital` trả vốn của parent `Analysis Sector` tại cấp Industry; `Share In Sector %` = `Total Raised Usd / Sector Total Capital`, NULL khi mẫu số rỗng hoặc bằng 0.
 
-#### 3.10.6.3. Sử dụng ngôn ngữ MDX
+#### 3.6.6.3. Sử dụng ngôn ngữ MDX
 
 ```mdx
 SELECT
@@ -163,33 +161,27 @@ FROM [Startup Cube]
 
 ---
 
-#### 3.10.7.2\. Sử dụng ngôn ngữ MDX
+#### 3.6.7.2\. Sử dụng ngôn ngữ MDX
 ```mdx
-WITH
-  SET [HighConflictProfiles] AS
-    Filter(
-      [Dim_Founder].[Founder Key].[Founder Key].Members,
-      [Measures].[Fact Startup Count] > 0
-      AND [Measures].[Avg Cofounder Conflict] > 5.0
-    )
 SELECT
   {
     [Measures].[Fact Startup Count],
     [Measures].[Avg Cofounder Conflict],
-    [Measures].[Avg Team Completeness]
+    [Measures].[Avg Team Completeness],
+    [Measures].[Survival Rate 5Y %]
   } ON COLUMNS,
-  NON EMPTY TopCount(
-    [HighConflictProfiles], 100,
-    [Measures].[Avg Cofounder Conflict]
+  NON EMPTY Crossjoin(
+    [Dim_Founder].[Technical Cofounder].[Technical Cofounder].Members,
+    [Dim_Founder].[Founder Prior Exits].[Founder Prior Exits].Members
   ) ON ROWS
 FROM [Startup Cube]
 ```
 
-`Founder Key` biểu diễn hồ sơ theo tổ hợp thuộc tính, không phải mã startup. Q7 này phân tích mức bình quân của hồ sơ và giới hạn đúng Top 100 sau khi lọc, không thay thế truy vấn liệt kê từng startup.
+Q7 so sánh nhóm hồ sơ Founder theo Technical Cofounder × Founder Prior Exits; các chênh lệch là mô tả, không hàm ý quan hệ nhân quả.
 
 ---
 
-#### 3.10.8.3. Sử dụng ngôn ngữ MDX
+#### 3.6.8.3. Sử dụng ngôn ngữ MDX
 
 ```mdx
 SELECT
@@ -212,7 +204,7 @@ FROM [Startup Cube]
 
 ---
 
-#### 3.10.9.3. Sử dụng ngôn ngữ MDX
+#### 3.6.9.3. Sử dụng ngôn ngữ MDX
 
 ```mdx
 SELECT
@@ -233,7 +225,7 @@ FROM [Startup Cube]
 
 ---
 
-#### 3.10.10.3. Sử dụng ngôn ngữ MDX
+#### 3.6.10.3. Sử dụng ngôn ngữ MDX
 ```mdx
 SELECT
     { 
@@ -249,22 +241,25 @@ WHERE ([Dim_Industry].[Industry].[tech_saas])
 
 ---
 
-#### 3.10.11.2. Sử dụng ngôn ngữ MDX
+#### 3.6.11.2. Sử dụng ngôn ngữ MDX
 ```mdx
 SELECT
   { 
     [Measures].[Fact Startup Count],
     [Measures].[Avg PMF Score], 
-    [Measures].[Avg Unit Economics Score] 
+    [Measures].[Avg Unit Economics Score],
+    [Measures].[Failure Rate %]
   } ON COLUMNS,
-  NON EMPTY 
-    { [Dim_Execution].[Premature Scaling].[Premature Scaling].&[0], [Dim_Execution].[Premature Scaling].[Premature Scaling].&[1], [Dim_Execution].[Premature Scaling].[All] } ON ROWS
+  NON EMPTY Crossjoin(
+    [Dim_Execution].[Premature Scaling].[Premature Scaling].Members,
+    [Dim_Execution].[Did Customer Validation].[Did Customer Validation].Members
+  ) ON ROWS
 FROM [Startup Cube]
 ```
 
 ---
 
-#### 3.10.12.2. Sử dụng ngôn ngữ MDX
+#### 3.6.12.2. Sử dụng ngôn ngữ MDX
 ```mdx
 SELECT
   { 
@@ -286,7 +281,7 @@ SELECT
     [Measures].[Cumulative Capital by Founding Cohort]
   } ON COLUMNS,
   NON EMPTY 
-    LastPeriods(5, [Dim_Time].[Founding Year].[Founding Year].[2021]) ON ROWS
+    LastPeriods(5, [Dim_Time].[Founding Year].[Founding Year].&[2021]) ON ROWS
 FROM [Startup Cube]
 ```
 
@@ -294,7 +289,7 @@ Measure lũy kế là lifetime capital theo các cohort năm thành lập đã �
 
 ---
 
-#### 3.10.13.2. Sử dụng ngôn ngữ MDX
+#### 3.6.13.2. Sử dụng ngôn ngữ MDX
 ```mdx
 WITH
   SET [ValidYears] AS
@@ -320,7 +315,7 @@ FROM [Startup Cube]
 
 ---
 
-#### 3.10.14.3. Sử dụng ngôn ngữ MDX
+#### 3.6.14.3. Sử dụng ngôn ngữ MDX
 
 ```mdx
 SELECT
@@ -339,7 +334,7 @@ FROM [Startup Cube]
 
 ---
 
-#### 3.10.15.3. Sử dụng ngôn ngữ MDX
+#### 3.6.15.3. Sử dụng ngôn ngữ MDX
 ```mdx
 WITH 
 SET [HighBurnIndustries] AS
@@ -347,7 +342,8 @@ SET [HighBurnIndustries] AS
     ORDER(
       FILTER(
         [Dim_Industry].[Industry].[Industry].Members,
-        [Measures].[Avg Runway Months] < 19
+        NOT ISEMPTY([Measures].[Avg Runway Months])
+        AND [Measures].[Avg Runway Months] < 19
       ),
       [Measures].[Avg Monthly Burn Rate],
       BDESC
