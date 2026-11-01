@@ -1,4 +1,4 @@
-﻿<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="ed0aa995-9d1c-415a-be84-79dd021dd387" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="c19c5129-b83d-4f16-ace4-ef195046ac9c" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
   <ID>Dim_Industry</ID>
   <Name>Dim_Industry</Name>
   <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
@@ -8,7 +8,7 @@
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramLayout</Name>
       <Value>
         <dds xmlns="">
-          <diagram fontclsid="{0BE35203-8F91-11CE-9DE3-00AA004BB851}" mouseiconclsid="{0BE35204-8F91-11CE-9DE3-00AA004BB851}" defaultlayout="MSDDS.Rectilinear" defaultlineroute="MSDDS.Rectilinear" version="7" nextobject="2" scale="100" pagebreakanchorx="0" pagebreakanchory="0" pagebreaksizex="0" pagebreaksizey="0" scrollleft="-2078" scrolltop="-4145" gridx="150" gridy="150" marginx="5000" marginy="5000" zoom="100" x="7197" y="9825" backcolor="2039583" defaultpersistence="2" PrintPageNumbersMode="3" PrintMarginTop="0" PrintMarginBottom="635" PrintMarginLeft="0" PrintMarginRight="0" marqueeselectionmode="0" mousepointer="0" snaptogrid="0" autotypeannotation="1" showscrollbars="0" viewpagebreaks="0" donotforceconnectorsbehindshapes="1" backpictureclsid="{00000000-0000-0000-0000-000000000000}">
+          <diagram fontclsid="{0BE35203-8F91-11CE-9DE3-00AA004BB851}" mouseiconclsid="{0BE35204-8F91-11CE-9DE3-00AA004BB851}" defaultlayout="MSDDS.Rectilinear" defaultlineroute="MSDDS.Rectilinear" version="7" nextobject="3" scale="100" pagebreakanchorx="0" pagebreakanchory="0" pagebreaksizex="0" pagebreaksizey="0" scrollleft="-2078" scrolltop="-4145" gridx="150" gridy="150" marginx="5000" marginy="5000" zoom="100" x="7885" y="11659" backcolor="2039583" defaultpersistence="2" PrintPageNumbersMode="3" PrintMarginTop="0" PrintMarginBottom="635" PrintMarginLeft="0" PrintMarginRight="0" marqueeselectionmode="0" mousepointer="0" snaptogrid="0" autotypeannotation="1" showscrollbars="0" viewpagebreaks="0" donotforceconnectorsbehindshapes="1" backpictureclsid="{00000000-0000-0000-0000-000000000000}">
             <font>
               <ddsxmlobjectstreamwrapper binary="01a30000900180380100065461686f6d61" />
             </font>
@@ -19,7 +19,7 @@
           <layoutmanager>
             <ddsxmlobj />
           </layoutmanager>
-          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Dim_Industry" left="20" top="0" logicalid="1" controlid="1" masterid="0" hint1="0" hint2="0" width="3000" height="1535" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="Dim_Industry" left="20" top="0" logicalid="2" controlid="1" masterid="0" hint1="0" hint2="0" width="3000" height="1535" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
               <ddsxmlobjectstreaminitwrapper binary="000e0000b80b0000ff050000" />
             </control>
@@ -68,82 +68,82 @@
   </Annotations>
   <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
   <State>Unprocessed</State>
-  <Source xsi:type="DataSourceViewBinding" dwd:design-time-name="9f3003bf-2002-46a2-b202-3f646cfc5698">
+  <Source xsi:type="DataSourceViewBinding" dwd:design-time-name="5989e19c-20ab-4937-a40e-d3d79f02ed03">
     <DataSourceViewID>StartupSurvival_DSV</DataSourceViewID>
   </Source>
-  <ErrorConfiguration dwd:design-time-name="8067c65a-f3b1-4487-b10c-7867b2409b9e">
+  <ErrorConfiguration dwd:design-time-name="1fd1ef44-fd72-4654-8ac3-d3006760789c">
     <KeyNotFound>ReportAndStop</KeyNotFound>
     <KeyDuplicate>ReportAndStop</KeyDuplicate>
     <NullKeyNotAllowed>ReportAndStop</NullKeyNotAllowed>
   </ErrorConfiguration>
   <CurrentStorageMode>Molap</CurrentStorageMode>
   <Attributes>
-    <Attribute dwd:design-time-name="1376a361-e293-4b77-ad02-f9e34c42a6ee">
+    <Attribute dwd:design-time-name="440b7635-b27e-42ad-94e3-864c594ce85a">
       <ID>Industry Key</ID>
       <Name>Industry</Name>
       <Usage>Key</Usage>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="09d27dcd-20fe-491d-8ea6-12f4f70c7ad1">
+        <KeyColumn dwd:design-time-name="15f76746-0080-4bee-bdd7-ac9cba8adb53">
           <DataType>Integer</DataType>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="49329cd7-0d79-46c7-88d0-92cadc534298">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="30d9675d-fb7b-47da-85b4-558b9435e4a0">
             <TableID>dbo_Dim_Industry</TableID>
             <ColumnID>industry_key</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
-      <NameColumn dwd:design-time-name="9303fa31-2d28-4f09-9617-8bc39a03f9bd">
+      <NameColumn dwd:design-time-name="d185553d-82cf-4c2e-bbff-8561d79ac20c">
         <DataType>WChar</DataType>
         <DataSize>100</DataSize>
-        <Source xsi:type="ColumnBinding" dwd:design-time-name="dfb24f76-fdf7-466e-bf72-565a3e6b5438">
+        <Source xsi:type="ColumnBinding" dwd:design-time-name="f4dcc35a-cf37-4e11-b76c-0cadc72bad29">
           <TableID>dbo_Dim_Industry</TableID>
           <ColumnID>industry</ColumnID>
         </Source>
       </NameColumn>
       <AttributeRelationships>
-        <AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="d5746f59-d098-4308-a265-b36a2c64fa22">
           <AttributeID>Analysis Sector</AttributeID>
           <Name>Analysis Sector</Name>
-          <RelationshipType>Flexible</RelationshipType>
         </AttributeRelationship>
       </AttributeRelationships>
       <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
       <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-
-    <Attribute>
+    <Attribute dwd:design-time-name="62281730-ef61-4740-85ab-d3671e156b8d">
       <ID>Analysis Sector</ID>
       <Name>Analysis Sector</Name>
       <KeyColumns>
-        <KeyColumn>
+        <KeyColumn dwd:design-time-name="5e47d1c6-d6f5-48a7-b44e-0f7f5e80f900">
           <DataType>Integer</DataType>
-          <Source xsi:type="ColumnBinding">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="3caa5a4e-84da-4a5f-898d-6c6e1f6f45b4">
             <TableID>dbo_Dim_Industry</TableID>
             <ColumnID>sector_code</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
-      <NameColumn>
+      <NameColumn dwd:design-time-name="0ba7e0d1-cb70-4087-9396-3ca8944682ce">
         <DataType>WChar</DataType>
         <DataSize>64</DataSize>
-        <Source xsi:type="ColumnBinding">
+        <Source xsi:type="ColumnBinding" dwd:design-time-name="45b452a4-273a-4061-8329-2651f12e0024">
           <TableID>dbo_Dim_Industry</TableID>
           <ColumnID>sector_name</ColumnID>
         </Source>
       </NameColumn>
       <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
   </Attributes>
   <Hierarchies>
-    <Hierarchy>
+    <Hierarchy dwd:design-time-name="6e0d2da2-7a63-412d-8b07-0963dc0b4c50">
       <ID>Industry Breakdown</ID>
       <Name>Industry Breakdown</Name>
       <Levels>
-        <Level>
+        <Level dwd:design-time-name="edd30278-9f2b-4b79-bdd9-47758e368740">
           <ID>Analysis Sector</ID>
           <Name>Analysis Sector</Name>
           <SourceAttributeID>Analysis Sector</SourceAttributeID>
         </Level>
-        <Level>
+        <Level dwd:design-time-name="8795cd57-506e-4ead-910c-32ae7d157f1f">
           <ID>Industry</ID>
           <Name>Industry</Name>
           <SourceAttributeID>Industry Key</SourceAttributeID>

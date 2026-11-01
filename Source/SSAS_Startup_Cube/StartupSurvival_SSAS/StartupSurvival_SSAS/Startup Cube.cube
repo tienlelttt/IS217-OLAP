@@ -1,4 +1,4 @@
-<Cube xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="64d19bdb-dc80-4287-a2fa-9b613a60504a" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+<Cube xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="28311d76-a970-402f-ac66-68caa848ba74" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
   <ID>Startup Cube</ID>
   <Name>Startup Cube</Name>
   <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
@@ -255,129 +255,129 @@
   <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
   <State>Unprocessed</State>
   <Dimensions>
-    <Dimension dwd:design-time-name="735ec012-707a-40f1-a813-c0ec098e7775">
+    <Dimension dwd:design-time-name="0ac92164-0cc7-4d1f-9ae8-2f109933f47e">
       <ID>Dim_Industry</ID>
       <Name>Dim_Industry</Name>
       <DimensionID>Dim_Industry</DimensionID>
       <Attributes>
-        <Attribute dwd:design-time-name="b7074875-7790-4778-bd84-1edf5d5401a3">
+        <Attribute dwd:design-time-name="9e3ec4a4-be37-42bf-98a2-a3ae0f01bb04">
           <AttributeID>Industry Key</AttributeID>
         </Attribute>
-        <Attribute>
+        <Attribute dwd:design-time-name="179a48fc-7254-452f-9271-64f14c513662">
           <AttributeID>Analysis Sector</AttributeID>
         </Attribute>
       </Attributes>
       <Hierarchies>
-        <Hierarchy>
+        <Hierarchy dwd:design-time-name="a0887d8e-6787-452f-ad49-14a44854dc0b">
           <HierarchyID>Industry Breakdown</HierarchyID>
         </Hierarchy>
       </Hierarchies>
     </Dimension>
-    <Dimension dwd:design-time-name="0ce4331a-f8fc-40bd-8d70-df9da8489973">
+    <Dimension dwd:design-time-name="19af42f1-67cd-4f79-9554-3a603cf0553b">
       <ID>Dim_Execution</ID>
       <Name>Dim_Execution</Name>
       <DimensionID>Dim_Execution</DimensionID>
       <Attributes>
-        <Attribute dwd:design-time-name="52555408-1fc4-4203-b03b-8f0a535e02b0">
+        <Attribute dwd:design-time-name="995b9b29-fce4-42c6-954a-caa7303c7321">
           <AttributeID>Execution Key</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="84d26bcd-be74-47e3-95ba-98cc6e8f84c2">
+        <Attribute dwd:design-time-name="12c18f9e-3dcd-48b4-aa9c-3b4b1e2268f6">
           <AttributeID>Did Customer Validation</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="9471841e-8914-4b89-9f5f-e1b6a93e4fa5">
+        <Attribute dwd:design-time-name="e4bb385f-d63f-4ab8-834b-6ae6df3ff771">
           <AttributeID>Premature Scaling</AttributeID>
         </Attribute>
       </Attributes>
     </Dimension>
-    <Dimension dwd:design-time-name="12a2f40b-77fc-4da0-94b3-1b07d4587a7a">
+    <Dimension dwd:design-time-name="9be2c03e-6932-491d-8fff-6f167a711454">
       <ID>Dim_Outcome</ID>
       <Name>Dim_Outcome</Name>
       <DimensionID>Dim_Outcome</DimensionID>
       <Attributes>
-        <Attribute dwd:design-time-name="f2197d2f-93f6-47bd-9bff-f317f34caec5">
+        <Attribute dwd:design-time-name="99ccf1dc-a678-4c77-ba38-5204042685e2">
           <AttributeID>Outcome Key</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="3752e0cd-ee02-465b-a790-7013a76461dd">
+        <Attribute dwd:design-time-name="40faa27b-555d-4119-ba5c-c9ec489a8ee5">
           <AttributeID>Failure Reason</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="c4b5a400-ebb4-49bd-8964-713b0c05e713">
+        <Attribute dwd:design-time-name="a6bcb61d-6ed5-4dfa-9224-5a0ed3433711">
           <AttributeID>Outcome 1</AttributeID>
         </Attribute>
-        <Attribute>
-          <AttributeID>Outcome Detail</AttributeID>
-        </Attribute>
-        <Attribute>
+        <Attribute dwd:design-time-name="40751cd4-6d56-4044-9c22-535b947d8f56">
           <AttributeID>Outcome Status</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="8b3eea48-c678-4b41-b4a4-22d1c185a6f5">
+          <AttributeID>Outcome Detail</AttributeID>
         </Attribute>
       </Attributes>
       <Hierarchies>
-        <Hierarchy>
+        <Hierarchy dwd:design-time-name="2a65a213-7eae-4335-a505-1d3462417dd0">
           <HierarchyID>Outcome Breakdown</HierarchyID>
         </Hierarchy>
       </Hierarchies>
     </Dimension>
-    <Dimension dwd:design-time-name="3068aa65-8f36-4b19-bea7-e6a9a6490806">
+    <Dimension dwd:design-time-name="857c8416-7e86-43b3-9c3c-d6ff45d29ad3">
       <ID>Dim_Funding</ID>
       <Name>Dim_Funding</Name>
       <DimensionID>Dim_Funding</DimensionID>
       <Attributes>
-        <Attribute dwd:design-time-name="9169c0aa-cc18-4124-8377-5842b41fae14">
+        <Attribute dwd:design-time-name="ab4b215e-caae-4e68-b883-18d5a1b8d3b0">
           <AttributeID>Funding Key</AttributeID>
         </Attribute>
       </Attributes>
     </Dimension>
-    <Dimension dwd:design-time-name="21b87b67-bb7b-40e5-ad37-754218d55089">
+    <Dimension dwd:design-time-name="3ad40b65-4e54-4138-acfa-c2421c5e4fea">
       <ID>Dim_Time</ID>
       <Name>Dim_Time</Name>
       <DimensionID>Dim_Time</DimensionID>
       <Attributes>
-        <Attribute dwd:design-time-name="55d15e46-c5b7-4386-be79-c25b54ee514c">
+        <Attribute dwd:design-time-name="5741cf7e-d1e0-430f-858f-0cdfa76b44b4">
           <AttributeID>Time Key</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="79d6d912-187a-4fe2-98d7-7291d0c9eedf">
+        <Attribute dwd:design-time-name="64df335f-27da-4e68-aac5-a9b6415ecc43">
           <AttributeID>Founding Year</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="ab15420d-f61b-4f29-b71f-49412faffb1a">
+        <Attribute dwd:design-time-name="61fa389c-bed1-4acc-9244-8d4feb16ba33">
           <AttributeID>Outcome Year</AttributeID>
         </Attribute>
-        <Attribute>
+        <Attribute dwd:design-time-name="30214d98-2f89-4ba3-8880-63a8ab2f6446">
           <AttributeID>Founding Period</AttributeID>
         </Attribute>
       </Attributes>
       <Hierarchies>
-        <Hierarchy>
+        <Hierarchy dwd:design-time-name="17d1cdae-2f4a-462a-a9eb-1d45f3a150d3">
           <HierarchyID>Founding Cohorts</HierarchyID>
         </Hierarchy>
       </Hierarchies>
     </Dimension>
-    <Dimension dwd:design-time-name="def3760d-d1af-4768-9863-68585b210a13">
+    <Dimension dwd:design-time-name="03e53895-4475-4df0-b1cf-3951857742ec">
       <ID>Dim_Founder</ID>
       <Name>Dim_Founder</Name>
       <DimensionID>Dim_Founder</DimensionID>
       <Attributes>
-        <Attribute dwd:design-time-name="c54acfa4-f0f4-4e0b-ba99-4519d4b24e17">
+        <Attribute dwd:design-time-name="bbdf05c7-eea6-43e0-b61c-6d5cc60aa3e6">
           <AttributeID>Founder Key</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="685081e9-78b3-4305-84c1-78a31fc98d10">
+        <Attribute dwd:design-time-name="a77e3040-a733-4841-8064-704afb07d06e">
           <AttributeID>Founder Prior Exits</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="5a525d60-0e92-48dd-b9e1-2681c714b71c">
+        <Attribute dwd:design-time-name="144f2b99-c911-45d2-9914-d71f9d4d432b">
           <AttributeID>Prior Failures</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="d81c098a-0598-42a6-a0d5-485aa620bc63">
+        <Attribute dwd:design-time-name="82d1f9ac-a99f-4be4-ba21-34749a56c48c">
           <AttributeID>Domain Experience Years</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="0a6a1626-1ae8-4a9c-bbb8-250b6e8ab674">
+        <Attribute dwd:design-time-name="f1ce46c6-2c09-4596-8927-8776a2011263">
           <AttributeID>Technical Cofounder</AttributeID>
         </Attribute>
-        <Attribute dwd:design-time-name="ac2cf2f0-6a69-41cb-9506-9481d4843db4">
+        <Attribute dwd:design-time-name="7b078da4-0449-4f2f-a19c-bc9319fa1c6a">
           <AttributeID>Age Of Founder</AttributeID>
         </Attribute>
       </Attributes>
     </Dimension>
   </Dimensions>
   <MeasureGroups>
-    <MeasureGroup dwd:design-time-name="4dc8bebc-e275-464c-82cc-1d72addfcd79">
+    <MeasureGroup dwd:design-time-name="1985da55-80cf-45eb-a3b9-e9488bcfc1d0">
       <ID>Fact Startup</ID>
       <Name>Fact Startup</Name>
       <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
@@ -385,167 +385,167 @@
       <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
       <State>Unprocessed</State>
       <Measures>
-        <Measure dwd:design-time-name="8925cda8-2039-4c4c-9a84-bb132a548510">
+        <Measure dwd:design-time-name="f227a560-7372-4bcf-93f2-16eeb163e464">
           <ID>Total Raised Usd</ID>
           <Name>Total Raised Usd</Name>
-          <Source dwd:design-time-name="6c71afe6-fe18-4f1f-bece-fd0a62220a4c">
+          <Source dwd:design-time-name="6eaa0319-969c-4da1-86c2-27e7d2d9c6f9">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="a28cf9ec-b3a6-46a9-b458-807e378374c3">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="923abf34-aabb-405d-94ae-31ea185d3a1c">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>total_raised_usd</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="1bcb441b-81aa-44da-a874-f3a4dbaf942b">
+        <Measure dwd:design-time-name="d7f060e6-9627-400c-840f-def79908ba53">
           <ID>Monthly Burn Rate</ID>
           <Name>Monthly Burn Rate</Name>
-          <Visible>false</Visible>
-          <Source dwd:design-time-name="873cb2ff-abfb-4148-85ea-4e2cd3444379">
+          <Source dwd:design-time-name="0cc86fff-c196-43b5-9cae-a2436432abb1">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="1768ad23-d613-42b4-b54f-812eda850b8f">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="3df69a7e-f6d1-436f-962e-ce01aa194a62">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>monthly_burn_rate</ColumnID>
             </Source>
           </Source>
+          <Visible>false</Visible>
         </Measure>
-        <Measure dwd:design-time-name="bb9ea556-6537-4b67-a2b8-39b0acdfa5c8">
+        <Measure dwd:design-time-name="fd8c36e4-14c6-4784-91f7-b838b8aa1c92">
           <ID>Runway Months</ID>
           <Name>Runway Months</Name>
-          <Visible>false</Visible>
-          <Source dwd:design-time-name="5dca61fe-5dec-4cb8-8ad6-fc19868d000f">
+          <Source dwd:design-time-name="c8cee66f-2a24-4bca-89d7-8b66951df5d3">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="1511d951-cc68-45a7-b5b2-8babb7cbad31">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="41ecd3e8-d3e9-42d6-82bd-7926cea3ba63">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>runway_months</ColumnID>
             </Source>
           </Source>
+          <Visible>false</Visible>
         </Measure>
-        <Measure dwd:design-time-name="21af5b9a-3e36-44eb-8a18-8d50c9f498e3">
+        <Measure dwd:design-time-name="7cb1c23d-2c8e-490e-ab89-670c05433188">
           <ID>n Cofounders</ID>
           <Name>n Cofounders</Name>
-          <Visible>false</Visible>
-          <Source dwd:design-time-name="dac3379d-244f-41ce-9152-8e53bd094858">
+          <Source dwd:design-time-name="d5f81db5-a850-43b5-806a-916106592a30">
             <DataType>Integer</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="76d342a7-4597-4c1e-b0a7-67aa5f5cb26b">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="b7412de2-2a5f-4231-8ea3-27f4554adbd0">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>n_cofounders</ColumnID>
             </Source>
           </Source>
+          <Visible>false</Visible>
         </Measure>
-        <Measure dwd:design-time-name="91f78ad2-74ad-4e8c-ab40-3cea9daee1af">
+        <Measure dwd:design-time-name="77c78048-5244-417a-94f7-fcc19bc77583">
           <ID>Pivots</ID>
           <Name>Pivots</Name>
-          <Visible>false</Visible>
-          <Source dwd:design-time-name="b188c5e8-fb44-4509-b230-ce41ca8911ad">
+          <Source dwd:design-time-name="6e09eff7-c1b1-436f-895d-a800a313aacd">
             <DataType>Integer</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="23a112c8-c48a-400a-86eb-2d24a80eed14">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="4103a2a4-b770-42e1-9b96-8d8cc3fda7d4">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>pivots</ColumnID>
             </Source>
           </Source>
+          <Visible>false</Visible>
         </Measure>
-        <Measure dwd:design-time-name="fc970aa7-54c8-46d6-b188-cb57a163bc0d">
+        <Measure dwd:design-time-name="1415cac3-bef2-473d-89b4-814331fecd48">
           <ID>Years To Outcome</ID>
           <Name>Years To Outcome</Name>
-          <Visible>false</Visible>
-          <Source dwd:design-time-name="7a7e822a-cf9e-423f-8c82-f811b2e37c8b">
+          <Source dwd:design-time-name="0825c7d7-3601-4295-8098-ee1078fd424d">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="108ef9a1-cca8-47b4-a32b-b28ee022bccf">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="1ebc0012-518e-4a6c-89b5-28f29e13723d">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>years_to_outcome</ColumnID>
             </Source>
           </Source>
+          <Visible>false</Visible>
         </Measure>
-        <Measure dwd:design-time-name="b31273ec-4225-4ae2-982c-9ed9b7379689">
+        <Measure dwd:design-time-name="8d796b80-3213-4a9a-adc1-5c59c9387891">
           <ID>Product Market Fit Score</ID>
           <Name>Product Market Fit Score</Name>
-          <Visible>false</Visible>
-          <Source dwd:design-time-name="3a89dee8-a960-4351-9cd2-a0e5e7c5a7a9">
+          <Source dwd:design-time-name="08fb1840-de38-4dbe-88e9-2376c74269f5">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="0e0fe58a-9af5-4c7d-a895-50bd36964c92">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="1dae53f2-170a-4ead-a83c-146bc2d1f429">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>product_market_fit_score</ColumnID>
             </Source>
           </Source>
+          <Visible>false</Visible>
         </Measure>
-        <Measure dwd:design-time-name="9d4973b3-b7e5-48bf-a904-b947437a3bbe">
+        <Measure dwd:design-time-name="cbcab8a2-6a06-48bc-a833-c89d936f948c">
           <ID>Unit Economics Score</ID>
           <Name>Unit Economics Score</Name>
-          <Visible>false</Visible>
-          <Source dwd:design-time-name="bf1748bf-cc1f-4663-af98-7ee94ab692b0">
+          <Source dwd:design-time-name="7f442086-0fb9-45a3-9745-f6b906cd9289">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="64eaa46f-b42e-41b6-80ab-d733c451662d">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="fdac8af6-d874-43be-b369-256db74598b6">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>unit_economics_score</ColumnID>
             </Source>
           </Source>
+          <Visible>false</Visible>
         </Measure>
-        <Measure dwd:design-time-name="4883e9db-7b21-4eec-b757-cc3ca2491909">
+        <Measure dwd:design-time-name="5e9ac99a-e476-442e-b3d1-dd4a7b4e1080">
           <ID>Marketing Effectiveness</ID>
           <Name>Marketing Effectiveness</Name>
-          <Visible>false</Visible>
-          <Source dwd:design-time-name="55cfba18-0ad8-40a3-8372-c52e65b8c865">
+          <Source dwd:design-time-name="43332c37-5956-4471-b884-ce03a1f4e1a1">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="d4270354-1033-4e46-be56-b89b1a4f5490">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="b2249373-e565-4f3b-8139-7fd94c71b297">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>marketing_effectiveness</ColumnID>
             </Source>
           </Source>
+          <Visible>false</Visible>
         </Measure>
-        <Measure dwd:design-time-name="16015d24-c131-42f6-9158-fe4f0e74a099">
+        <Measure dwd:design-time-name="69bceb35-10b6-4355-89d7-bcb955c51aef">
           <ID>Cofounder Conflict</ID>
           <Name>Cofounder Conflict</Name>
-          <Visible>false</Visible>
-          <Source dwd:design-time-name="835c74f6-3569-4619-bf4e-d6dfc59f7ba8">
+          <Source dwd:design-time-name="7069404a-357f-4288-8a4b-ac622160199e">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="7e5e7f35-20cd-4bf5-ba16-9758e844e191">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="28367d49-dcf4-409f-b544-7d2816b391c3">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>cofounder_conflict</ColumnID>
             </Source>
           </Source>
+          <Visible>false</Visible>
         </Measure>
-        <Measure dwd:design-time-name="6fa93e18-73be-4b3e-bfc3-a006d9ebcf2d">
+        <Measure dwd:design-time-name="57ae9d71-1504-4e41-b9c6-02eaeb3c8dab">
           <ID>Team Completeness</ID>
           <Name>Team Completeness</Name>
-          <Visible>false</Visible>
-          <Source dwd:design-time-name="361418fb-6cf0-40c5-a6ab-933df23c31f6">
+          <Source dwd:design-time-name="c53232b6-ef27-447b-88d2-79a165412bfa">
             <DataType>Double</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="e625eea0-b7c2-46a4-92d8-13233e92262b">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="b9d03f4b-165e-448a-a9dc-d75803508ecf">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>team_completeness</ColumnID>
             </Source>
           </Source>
+          <Visible>false</Visible>
         </Measure>
-        <Measure dwd:design-time-name="570911a6-2f46-4e4f-bd65-9537ccdb71a5">
+        <Measure dwd:design-time-name="bbb9ef4b-103a-4ad4-80e2-6122295065b7">
           <ID>Failed</ID>
           <Name>Failed</Name>
-          <Source dwd:design-time-name="db262cfb-06fb-443b-b0ae-c226b1a0e59c">
+          <Source dwd:design-time-name="d1be423f-03e5-4520-ad66-21ed50270d9b">
             <DataType>Integer</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="7ec8ee4b-f6d8-43a1-b7bc-5bdb31cd85e6">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="a3d300cd-77cf-42e1-be58-aaa0ec7c78ab">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>failed</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="f1107c78-168a-4465-a24b-4789a605d9fc">
+        <Measure dwd:design-time-name="55ea9e78-e35c-4013-97cf-6e5f94bd278f">
           <ID>Survived 5y</ID>
           <Name>Survived 5y</Name>
-          <Source dwd:design-time-name="65dda482-ea22-4d88-a30a-f5ac87a9f685">
+          <Source dwd:design-time-name="8f0ae6c7-c367-453c-9384-66d048a2f338">
             <DataType>Integer</DataType>
-            <Source xsi:type="ColumnBinding" dwd:design-time-name="319a2fde-1a2f-4541-9df2-ae04847f1b6e">
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="b67adc9a-3fc5-4c10-b609-9d69c0b9f4c7">
               <TableID>dbo_Fact_Startup</TableID>
               <ColumnID>survived_5y</ColumnID>
             </Source>
           </Source>
         </Measure>
-        <Measure dwd:design-time-name="e4d81235-62c3-4ef4-a453-2890788a6290">
+        <Measure dwd:design-time-name="8f13b735-3ad4-41b2-8ba6-e13c1ef748d3">
           <ID>Fact Startup Count</ID>
           <Name>Fact Startup Count</Name>
           <AggregateFunction>Count</AggregateFunction>
-          <Source dwd:design-time-name="e52a62cd-ae6b-41dd-ac99-5a3f360c82c2">
+          <Source dwd:design-time-name="eb4f33a2-7ac2-4431-85ab-5a48014fe524">
             <DataType>Integer</DataType>
             <DataSize>4</DataSize>
-            <Source xsi:type="RowBinding" dwd:design-time-name="f657a7ea-e31f-4427-89e8-9a0592bb705c">
+            <Source xsi:type="RowBinding" dwd:design-time-name="9ea36b09-0f73-4c61-90c8-541c8d3b9db6">
               <TableID>dbo_Fact_Startup</TableID>
             </Source>
           </Source>
@@ -554,15 +554,15 @@
       <StorageMode>Molap</StorageMode>
       <ProcessingMode>Regular</ProcessingMode>
       <Dimensions>
-        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="cb0d6b5d-f72d-4325-adfb-a043824ab816">
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="ab95da7b-b5bd-4aa6-bf61-f50b4fadd63a">
           <CubeDimensionID>Dim_Industry</CubeDimensionID>
           <Attributes>
-            <Attribute dwd:design-time-name="7637f1dd-3382-4205-b541-6262e78b8472">
+            <Attribute dwd:design-time-name="716f29bf-b21f-456d-8368-e22a5cb688a8">
               <AttributeID>Industry Key</AttributeID>
               <KeyColumns>
-                <KeyColumn dwd:design-time-name="e8b447f6-ed8c-4ba7-94ae-e30a1c326073">
+                <KeyColumn dwd:design-time-name="19a96ab5-0804-4477-b04c-34709833b8b8">
                   <DataType>Integer</DataType>
-                  <Source xsi:type="ColumnBinding" dwd:design-time-name="dedadd5a-f16a-4dba-b40b-e4a723b4f24d">
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="3615172f-07ae-4378-9278-539306ae72c4">
                     <TableID>dbo_Fact_Startup</TableID>
                     <ColumnID>industry_key</ColumnID>
                   </Source>
@@ -572,15 +572,15 @@
             </Attribute>
           </Attributes>
         </Dimension>
-        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="aa5bb8aa-b755-46b6-a5c1-ef8129b34c8f">
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="bb316da8-b366-4c09-8a4e-f1452a63bfcb">
           <CubeDimensionID>Dim_Execution</CubeDimensionID>
           <Attributes>
-            <Attribute dwd:design-time-name="835ed93f-e421-4099-b711-2709cbb402f6">
+            <Attribute dwd:design-time-name="06205482-355a-4f6e-bb2a-7f8881d5bae0">
               <AttributeID>Execution Key</AttributeID>
               <KeyColumns>
-                <KeyColumn dwd:design-time-name="28e5d3d8-c542-4818-b9f4-3ca59cc6533b">
+                <KeyColumn dwd:design-time-name="a2386205-9a4c-4c6c-84fb-24cda8c8b816">
                   <DataType>Integer</DataType>
-                  <Source xsi:type="ColumnBinding" dwd:design-time-name="f605df8d-3ebe-4e28-a582-2fb8909615ca">
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="70e452b3-de60-481e-9108-973aeae29124">
                     <TableID>dbo_Fact_Startup</TableID>
                     <ColumnID>execution_key</ColumnID>
                   </Source>
@@ -590,15 +590,15 @@
             </Attribute>
           </Attributes>
         </Dimension>
-        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="20666257-8d8f-41d6-acce-71c4ace2f03f">
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="422d074b-f1e9-46f6-9210-9fba2bd8b0ee">
           <CubeDimensionID>Dim_Outcome</CubeDimensionID>
           <Attributes>
-            <Attribute dwd:design-time-name="de1dd19b-276d-4451-9799-1accc8ed4cb7">
+            <Attribute dwd:design-time-name="e97e584f-1aa6-4399-aa70-b39abe382fc0">
               <AttributeID>Outcome Key</AttributeID>
               <KeyColumns>
-                <KeyColumn dwd:design-time-name="27bd1fa5-dbe4-48d1-9286-0fd571be879b">
+                <KeyColumn dwd:design-time-name="9e0a057d-9b7c-4127-a58a-fa2d2d6dd57d">
                   <DataType>Integer</DataType>
-                  <Source xsi:type="ColumnBinding" dwd:design-time-name="4b8abd6d-198f-4736-ba6c-3c5b22f28a01">
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="7a28744d-f2b4-47f7-8e5d-dacab56a0bc5">
                     <TableID>dbo_Fact_Startup</TableID>
                     <ColumnID>outcome_key</ColumnID>
                   </Source>
@@ -608,15 +608,15 @@
             </Attribute>
           </Attributes>
         </Dimension>
-        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="6f4d84a1-e4ba-45bf-8109-222f61d9b604">
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="7d0fa4cc-50c2-42f8-8b66-d09860090c49">
           <CubeDimensionID>Dim_Funding</CubeDimensionID>
           <Attributes>
-            <Attribute dwd:design-time-name="b9fd7cd4-71b1-4556-91a6-4a23a14d322e">
+            <Attribute dwd:design-time-name="ccb79ff6-897f-42cd-aed7-0e8366ecae26">
               <AttributeID>Funding Key</AttributeID>
               <KeyColumns>
-                <KeyColumn dwd:design-time-name="2ec32fb0-ad66-40c5-a560-bd5d94b9d92c">
+                <KeyColumn dwd:design-time-name="7bdff1a5-06a7-4192-a0aa-86689cc4fa17">
                   <DataType>Integer</DataType>
-                  <Source xsi:type="ColumnBinding" dwd:design-time-name="64784ca5-be8f-4fc9-b8c4-a81095508645">
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="0b40f71f-c91f-4e83-9ab4-46bbec9b0efa">
                     <TableID>dbo_Fact_Startup</TableID>
                     <ColumnID>funding_key</ColumnID>
                   </Source>
@@ -626,15 +626,15 @@
             </Attribute>
           </Attributes>
         </Dimension>
-        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="77d98f1f-d652-4742-a7b6-f4841092e370">
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="7c966e12-2e0d-438f-85a4-05cb03744b96">
           <CubeDimensionID>Dim_Time</CubeDimensionID>
           <Attributes>
-            <Attribute dwd:design-time-name="703fb8c9-3aa4-4545-bd3a-c4f30f2e4877">
+            <Attribute dwd:design-time-name="51c0e75e-2fdb-49d7-9fe1-58300fa1fccf">
               <AttributeID>Time Key</AttributeID>
               <KeyColumns>
-                <KeyColumn dwd:design-time-name="f7a5fb47-1215-4f2e-bca9-a4d3f9053535">
+                <KeyColumn dwd:design-time-name="0a623bc0-9027-47be-bbed-55aa46eab298">
                   <DataType>Integer</DataType>
-                  <Source xsi:type="ColumnBinding" dwd:design-time-name="f7109b7b-13e4-4c11-b3cf-ce5a250d5270">
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="f47f3744-e314-43fe-bac3-c0f60407d12b">
                     <TableID>dbo_Fact_Startup</TableID>
                     <ColumnID>time_key</ColumnID>
                   </Source>
@@ -644,15 +644,15 @@
             </Attribute>
           </Attributes>
         </Dimension>
-        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="eca8ed19-0738-4f65-9050-286730d5ae84">
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="d25fd379-4f4c-4dd0-9873-45c7f74b1970">
           <CubeDimensionID>Dim_Founder</CubeDimensionID>
           <Attributes>
-            <Attribute dwd:design-time-name="f2e53b72-18c4-4b14-ae8d-f064f400ae6e">
+            <Attribute dwd:design-time-name="2b247efa-eae1-47a4-8d95-e5d4270ba7a9">
               <AttributeID>Founder Key</AttributeID>
               <KeyColumns>
-                <KeyColumn dwd:design-time-name="eb78711c-6716-407e-9baa-dc9496eed13b">
+                <KeyColumn dwd:design-time-name="14d18787-a19d-420b-ab02-9a9f3f100083">
                   <DataType>Integer</DataType>
-                  <Source xsi:type="ColumnBinding" dwd:design-time-name="dc59d436-dce3-4218-b9c1-66a1b11c81a6">
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="7feda0e7-9f88-4178-b10a-37689b61476d">
                     <TableID>dbo_Fact_Startup</TableID>
                     <ColumnID>founder_key</ColumnID>
                   </Source>
@@ -665,11 +665,11 @@
       </Dimensions>
     </MeasureGroup>
   </MeasureGroups>
-  <Source dwd:design-time-name="12573810-92d1-4a7e-aa2c-545a445a0876">
+  <Source dwd:design-time-name="d46818b3-d483-4abe-93af-86428839d25d">
     <DataSourceViewID>StartupSurvival_DSV</DataSourceViewID>
   </Source>
   <MdxScripts>
-    <MdxScript dwd:design-time-name="8f7fdc95-b4af-4664-b298-bd1b329fab5a">
+    <MdxScript dwd:design-time-name="bfbdb3a3-6268-4035-827b-5c61f909dcc0">
       <ID>MdxScript</ID>
       <Name>MdxScript</Name>
       <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
