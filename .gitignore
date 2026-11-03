@@ -50,3 +50,7 @@ Video/*.mp4
 ~$*
 *.tmp
 
+# Local reporting workspace, snapshots, evidence and QA output
+.local/
+**/.pbi/
+
