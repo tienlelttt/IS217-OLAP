@@ -26,6 +26,8 @@ Kho dữ liệu và phân tích OLAP về Startup Survival: CSV → Python làm 
 
 - PBI02: [PBIX](Reports/PowerBI/PBI02.pbix), [đặc tả và nghiệm thu](Document/Reporting/PBI02.md). Đã mở lại PBIX; 1.652 kiểm tra dữ liệu/DAX và 244 kiểm tra UI đạt. Bố cục xanh lá, căn hai biểu đồ; schema visual 2.14 công khai trả 404 được ghi riêng.
 
+- PBI03: [PBIX](Reports/PowerBI/PBI03.pbix), [nguồn, số đối chứng và nghiệm thu](Document/Reporting/PBI03.md). Runway ban đầu và unit economics: hai biểu đồ cột, heatmap 15 ô, ba slicer. Đã mở lại PBIX; 3.239 kiểm tra dữ liệu/DAX, 398 kiểm tra UI và 165 kiểm tra source đạt. Bài tiếp theo là LS01 trên Looker Studio.
+
 - SSIS: `Source/SSIS_Startup_ETL/StartupSurvival_SSIS/StartupSurvival_SSIS.slnx`.
 - SSAS: `Source/SSAS_Startup_Cube/StartupSurvival_SSAS/StartupSurvival_SSAS.slnx`.
 - MDX: `Source/SSAS_Startup_Cube/Query/MDX`.

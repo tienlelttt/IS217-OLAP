@@ -1,6 +1,6 @@
 # Báo biểu và kế hoạch triển khai
 
-Cập nhật 05/11/2026. Đây là tài liệu chính của phần báo biểu. Yêu cầu triển khai mới nhất giữ ba visual PBI01: failed rate, heatmap ngành × funding và đối chiếu tỷ trọng startup/vốn. Hai visual thất bại là trọng tâm; vốn bổ sung bối cảnh nguồn lực. Đã truy cập DW, xuất snapshot và đối chiếu CSV sạch; PBI01 **đạt nghiệm thu chức năng ngày 05/11/2026**: đã bổ sung kiểm tra slicer hai năm biên và ảnh tooltip, mở lại PBIX; schema visual công khai vẫn trả 404 và được ghi là giới hạn kiểm tra. PBI02 cũng đã đạt nghiệm thu chức năng và lưu/mở lại PBIX; bài tiếp theo là PBI03, các bài còn lại tiếp tục triển khai tuần tự.
+Cập nhật 05/11/2026. Đây là tài liệu chính của phần báo biểu. Yêu cầu triển khai mới nhất giữ ba visual PBI01: failed rate, heatmap ngành × funding và đối chiếu tỷ trọng startup/vốn. Hai visual thất bại là trọng tâm; vốn bổ sung bối cảnh nguồn lực. Đã truy cập DW, xuất snapshot và đối chiếu CSV sạch; **PBI01–03 đã đạt nghiệm thu chức năng**, lưu và mở lại đủ ba PBIX ngày 05/11/2026. Các ca lọc, tooltip, biên nhóm và nhóm rỗng được ghi trong hồ sơ từng bài; schema visual công khai trả 404 được giữ riêng như giới hạn kiểm tra. Bài tiếp theo là LS01 trên Looker Studio; tiếp tục triển khai tuần tự.
 
 ## 1. Yêu cầu và phạm vi
 
@@ -39,7 +39,7 @@ Bộ lọc: ngành, funding và năm thành lập. KPI: N, failed rate, tỷ l�
 
 Phát hiện: PMF dưới 2 có failed rate khoảng 80% ở cả hai trạng thái scaling; PMF 8-10 có 44,04% ở nhóm không scaling và 49,15% ở nhóm scaling. Trong nhóm không scaling, failed rate không validation là 67,13%, có validation là 59,77%. Không suy ra hiệu quả can thiệp từ những chênh lệch này.
 
-**PBI02 đạt nghiệm thu chức năng ngày 05/11:** đã lưu và mở lại [PBIX](../Reports/PowerBI/PBI02.pbix), đủ 48.000 startup; 1.652 kiểm tra SQL/Python/DAX (gồm 18 ca biên), 244 kiểm tra UI và 170 kiểm tra source đạt. Đã kiểm tra ba slicer, click giữ nhóm so sánh, tooltip, reset và phạm vi rỗng. Bố cục xanh lá đồng bộ, hai biểu đồ căn chung tiêu đề/đường đáy, heatmap và ghi chú cùng hàng. Schema bản dựng 19 tệp đạt; bản native cuối dùng visual 2.14 có URL schema công khai trả 404 nên chưa kiểm tra schema đầy đủ, được ghi tách khỏi kết quả chức năng. [Đặc tả và nghiệm thu PBI02](Reporting/PBI02.md). Bài tiếp theo là PBI03.
+**PBI02 đạt nghiệm thu chức năng ngày 05/11:** đã lưu và mở lại [PBIX](../Reports/PowerBI/PBI02.pbix), đủ 48.000 startup; 1.652 kiểm tra SQL/Python/DAX (gồm 18 ca biên), 244 kiểm tra UI và 170 kiểm tra source đạt. Đã kiểm tra ba slicer, click giữ nhóm so sánh, tooltip, reset và phạm vi rỗng. Bố cục xanh lá đồng bộ, hai biểu đồ căn chung tiêu đề/đường đáy, heatmap và ghi chú cùng hàng. Schema bản dựng 19 tệp đạt; bản native cuối dùng visual 2.14 có URL schema công khai trả 404 nên chưa kiểm tra schema đầy đủ, được ghi tách khỏi kết quả chức năng. [Đặc tả và nghiệm thu PBI02](Reporting/PBI02.md).
 
 ### PBI03 Thất bại theo runway ban đầu và unit economics
 
@@ -54,6 +54,8 @@ Phát hiện: PMF dưới 2 có failed rate khoảng 80% ở cả hai trạng th
 Bộ lọc: ngành, funding và năm thành lập. KPI: N, failed rate, runway trung vị và unit economics trung bình. Luôn hiện N cho các ô; không gọi nhóm runway dài là an toàn.
 
 Phát hiện: trong nhóm runway >12 tháng, economics dưới 2 có failed rate 73,91%, economics 8-10 là 53,02%. Bảng có 15 ô, N nhỏ nhất 169. Không dùng scatter vốn/burn/runway làm phân tích chính vì gần 99,7% dòng có runway xấp xỉ vốn chia burn. Giữ runway gốc của nguồn.
+
+**PBI03 đạt nghiệm thu chức năng ngày 05/11:** đã lưu và mở lại [PBIX](../Reports/PowerBI/PBI03.pbix); 3.239 kiểm tra SQL/Python/DAX (bảy phạm vi, 22 ca biên), 398 kiểm tra UI và 165 kiểm tra source đạt. Hai cột tỷ lệ dùng trục 0–100%, heatmap tím hiện đủ 15 ô không cần cuộn, ghi chú chung nằm cuối trang. Đã kiểm tra ba slicer, click giữ nhóm đối chiếu, tooltip, hai năm biên, reset và phạm vi rỗng. Schema bản dựng 19 tệp đạt; schema native visual 2.14 công khai trả 404, được ghi riêng. [Nguồn, nhận xét và nghiệm thu PBI03](Reporting/PBI03.md). Bài tiếp theo là LS01.
 
 ### LS01 Thất bại theo ngành và nguyên nhân được ghi nhận
 
