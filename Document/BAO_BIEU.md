@@ -1,6 +1,6 @@
 # Báo biểu và kế hoạch triển khai
 
-Cập nhật 04/11/2026. Đây là tài liệu chính của phần báo biểu. Yêu cầu triển khai mới nhất giữ ba visual PBI01: failed rate, heatmap ngành × funding và đối chiếu tỷ trọng startup/vốn. Hai visual thất bại là trọng tâm; vốn bổ sung bối cảnh nguồn lực. Đã truy cập DW, xuất snapshot và đối chiếu CSV sạch; PBI01 đã có source native và mở được trong Power BI Desktop nhưng **chưa nghiệm thu**. Các bài còn lại chưa triển khai, thực hiện tuần tự sau khi PBI01 đạt.
+Cập nhật 05/11/2026. Đây là tài liệu chính của phần báo biểu. Yêu cầu triển khai mới nhất giữ ba visual PBI01: failed rate, heatmap ngành × funding và đối chiếu tỷ trọng startup/vốn. Hai visual thất bại là trọng tâm; vốn bổ sung bối cảnh nguồn lực. Đã truy cập DW, xuất snapshot và đối chiếu CSV sạch; PBI01 **đạt nghiệm thu chức năng ngày 05/11/2026**: đã bổ sung kiểm tra slicer hai năm biên và ảnh tooltip, mở lại PBIX; schema visual công khai vẫn trả 404 và được ghi là giới hạn kiểm tra. PBI02 cũng đã đạt nghiệm thu chức năng và lưu/mở lại PBIX; bài tiếp theo là PBI03, các bài còn lại tiếp tục triển khai tuần tự.
 
 ## 1. Yêu cầu và phạm vi
 
@@ -38,6 +38,8 @@ Phát hiện đã đối chiếu DW: VC Series A+ failed 4.683/5.653 =82,84%, bo
 Bộ lọc: ngành, funding và năm thành lập. KPI: N, failed rate, tỷ lệ validation, tỷ lệ premature scaling. Không dùng failed/outcome làm bộ lọc toàn trang.
 
 Phát hiện: PMF dưới 2 có failed rate khoảng 80% ở cả hai trạng thái scaling; PMF 8-10 có 44,04% ở nhóm không scaling và 49,15% ở nhóm scaling. Trong nhóm không scaling, failed rate không validation là 67,13%, có validation là 59,77%. Không suy ra hiệu quả can thiệp từ những chênh lệch này.
+
+**PBI02 đạt nghiệm thu chức năng ngày 05/11:** đã lưu và mở lại [PBIX](../Reports/PowerBI/PBI02.pbix), đủ 48.000 startup; 1.652 kiểm tra SQL/Python/DAX (gồm 18 ca biên), 244 kiểm tra UI và 170 kiểm tra source đạt. Đã kiểm tra ba slicer, click giữ nhóm so sánh, tooltip, reset và phạm vi rỗng. Bố cục xanh lá đồng bộ, hai biểu đồ căn chung tiêu đề/đường đáy, heatmap và ghi chú cùng hàng. Schema bản dựng 19 tệp đạt; bản native cuối dùng visual 2.14 có URL schema công khai trả 404 nên chưa kiểm tra schema đầy đủ, được ghi tách khỏi kết quả chức năng. [Đặc tả và nghiệm thu PBI02](Reporting/PBI02.md). Bài tiếp theo là PBI03.
 
 ### PBI03 Thất bại theo runway ban đầu và unit economics
 
@@ -124,7 +126,7 @@ Số chuẩn toàn mẫu: N=48.000; failed=31.587; failed rate=65,80625%; 48.000
 | 5 | Kiểm tra số mặc định, ít nhất một bộ lọc/report, các biên phân nhóm và mẫu số khi click | Không còn sai khác chưa giải thích; nhóm rỗng xử lý đúng |
 | 6 | Chụp ảnh, viết 2-3 nhận xét có số/report, soạn chương 4 và demo | Bộ bàn giao hoàn chỉnh |
 
-Môi trường đã kiểm tra ngày 03/11/2026: SQL localhost truy cập được bằng Windows Integrated Security; MSSQLSERVER và SSAS đang Running. Power BI Desktop 2.159.1231.0 đã cài theo yêu cầu người dùng và mở được source PBI01. Looker/Data Studio đã vào được trang quản lý sau người dùng cấp quyền; khả năng biên tập chưa kiểm tra. PBI01 đang nạp nguồn, chưa có PBIX nghiệm thu; không coi source hoặc hình minh họa là báo cáo hoàn tất.
+Môi trường đã kiểm tra ngày 03/11/2026: SQL localhost truy cập được bằng Windows Integrated Security; MSSQLSERVER và SSAS đang Running. Power BI Desktop 2.159.1231.0 đã cài theo yêu cầu người dùng và mở được source PBI01. Looker/Data Studio đã vào được trang quản lý sau người dùng cấp quyền; khả năng biên tập chưa kiểm tra. PBI01 đã có PBIX và đạt nghiệm thu chức năng 05/11/2026; DW hiện tại khớp snapshot trên 912.000 giá trị. Có 591 kiểm tra số UI và 1.057 đối chiếu DAX đạt. Giới hạn schema 2.14 được giữ rõ trong hồ sơ.
 
 PBI01 đưa lên GitHub gồm `Reports/PowerBI/PBI01.pbix` và `Document/Reporting/PBI01.md`; PBIX là file chỉnh sửa đầy đủ. Nguồn PBIP, snapshot, SQL, mã kiểm chứng và ảnh giữ tại `.local/Reporting/Workspace`, kết quả kiểm thử tại `.local/Reporting/PBI01/Validation`; `.local/` được Git bỏ qua. Các bài tiếp theo chỉ tạo thư mục sản phẩm khi có file thực. Bàn giao cuối vẫn cần ba PBIX, ba link Looker và DOCX có ảnh theo yêu cầu.
 

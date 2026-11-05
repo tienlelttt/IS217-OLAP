@@ -22,7 +22,9 @@ Kho dữ liệu và phân tích OLAP về Startup Survival: CSV → Python làm 
 
 - Báo biểu: [đặc tả và kế hoạch triển khai](Document/BAO_BIEU.md). Đây là tài liệu chính cho PBI01-03 và LS01-03.
 - PBI01: [file chỉnh sửa PBI01.pbix](Reports/PowerBI/PBI01.pbix) và [nguồn, công thức, số đối chiếu và hướng dẫn làm tiếp](Document/Reporting/PBI01.md).
-- Phần PBI01 chỉ cần hai tệp trên khi đưa lên GitHub. PBIP, snapshot, công cụ và ảnh được giữ cục bộ tại `.local/Reporting/Workspace`; kết quả kiểm thử ở `.local/Reporting/PBI01/Validation`. `.local/` được Git bỏ qua. PBI01 chưa chốt nghiệm thu tổng; xem các mục chưa kiểm tra trong tài liệu.
+- Phần PBI01 chỉ cần hai tệp trên khi đưa lên GitHub. PBIP, snapshot, công cụ và ảnh được giữ cục bộ tại `.local/Reporting/Workspace`; kết quả kiểm thử ở `.local/Reporting/PBI01/Validation`. `.local/` được Git bỏ qua. PBI01 đạt nghiệm thu chức năng ngày 05/11/2026; giới hạn schema công khai được ghi riêng trong tài liệu.
+
+- PBI02: [PBIX](Reports/PowerBI/PBI02.pbix), [đặc tả và nghiệm thu](Document/Reporting/PBI02.md). Đã mở lại PBIX; 1.652 kiểm tra dữ liệu/DAX và 244 kiểm tra UI đạt. Bố cục xanh lá, căn hai biểu đồ; schema visual 2.14 công khai trả 404 được ghi riêng.
 
 - SSIS: `Source/SSIS_Startup_ETL/StartupSurvival_SSIS/StartupSurvival_SSIS.slnx`.
 - SSAS: `Source/SSAS_Startup_Cube/StartupSurvival_SSAS/StartupSurvival_SSAS.slnx`.

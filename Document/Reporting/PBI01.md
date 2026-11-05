@@ -2,7 +2,7 @@
 
 **Báo cáo:** [PBI01.pbix](../../Reports/PowerBI/PBI01.pbix) · **Phạm vi sáu bài:** [BAO_BIEU.md](../BAO_BIEU.md)
 
-**Trạng thái:** Đã triển khai Power BI Import và kiểm tra các tình huống bên dưới; **chưa chốt nghiệm thu PBI01, chưa chuyển PBI02**. Tài liệu này giúp nhóm hiểu, kiểm tra và tiếp tục chỉnh sửa báo cáo.
+**Trạng thái (05/11/2026): Đạt nghiệm thu chức năng PBI01; được chuyển PBI02.** Kiểm tra schema visual 2.14 còn bị giới hạn bởi URL công khai trả HTTP 404, được ghi riêng bên dưới. Tài liệu này giúp nhóm hiểu, kiểm tra và tiếp tục chỉnh sửa báo cáo.
 
 ## 1. Mục đích và nội dung
 
@@ -101,7 +101,7 @@ Bố cục một trang **1280 × 800**, Segoe UI, chữ đen, nền trắng; kh�
 
 ## 7. Kiểm tra và việc còn lại
 
-Kết quả dưới đây lấy từ các lần chạy/ảnh đã lưu, **không phải lần kiểm thử giao diện mới khi sửa Markdown**. Đối chiếu đã lưu: 39 hạng mục dữ liệu, 1.400 giá trị SQL/Python, 1.057 giá trị DAX và 401 hạng mục số đọc từ UI khớp; log UI không thay thế việc thao tác lại sau thay đổi báo cáo.
+Ngày 05/11/2026 đã thao tác lại slicer năm 2008/2021, khôi phục All/All, hiển thị tooltip Bootstrapped và mở lại PBIX. Đối chiếu đạt: 39 hạng mục dữ liệu, 1.400 giá trị SQL/Python, 1.057 giá trị DAX từ model vừa mở và 591 hạng mục số đọc từ UI (gồm bằng chứng cũ và mới). DW hiện tại khớp toàn bộ 48.000 dòng × 19 trường = 912.000 giá trị với snapshot 03/11; không cần xuất bản sao dữ liệu mới.
 
 | Hạng mục | Kỳ vọng | Thực tế | Kết quả | Bằng chứng cục bộ |
 | --- | --- | --- | --- | --- |
@@ -111,13 +111,13 @@ Kết quả dưới đây lấy từ các lần chạy/ảnh đã lưu, **không
 | Xóa lọc | Trở về All/All | Khôi phục KPI mặc định | Đạt | 05_XoaLoc_VeMacDinh.jpg |
 | Không dữ liệu | N/F=0; tỷ lệ/vốn/median trống | Đã thử year=1900, sau đó gỡ lọc kiểm thử | Đạt | 06_KhongCoDuLieu_1900.jpg |
 | Lưu/mở lại, trình bày | Mở được; chữ đen; đủ viền/nhãn | PBIX mở lại; người dùng xác nhận đường kẻ | Đạt | 07_MoLai_PBIX.jpg; xác nhận 04/11/2026 |
-| Tooltip | Đúng N, failed, vốn của nhóm; đọc được | Giá trị đã đọc qua accessibility; chưa có ảnh bong bóng | Chưa kiểm tra đủ | Log UI; cần bổ sung ảnh tooltip |
-| Slicer năm 2008/2021 | Số UI khớp đối chứng | SQL/Python/DAX đã khớp; chưa thao tác hai năm trên slicer | Chưa kiểm tra UI | SQL/Python/DAX hai năm biên |
-| Schema visual 2.14 | Kiểm tra được cấu trúc | URL schema công khai trả 404 trong lần chạy | Chưa kiểm tra đủ | pbir_schema_validation.json |
+| Tooltip | Đúng N, failed, vốn của nhóm; đọc được | Bong bóng Bootstrapped: N=20.318; failed=11.887; vốn=530.359.000 USD; median=20.000 USD | Đạt | 10_Tooltip_Bootstrapped.jpg; tooltip_bootstrapped_AX.txt |
+| Slicer năm 2008/2021 | KPI, bốn funding, 44 ô khớp đối chứng | Đã thao tác từng năm trên slicer; 2008: N=3.332, F=2.165, 64,98%; 2021: N=3.482, F=2.310, 66,34% | Đạt | 08_Nam_2008.jpg; 09_Nam_2021.jpg; log UI hai năm |
+| Schema visual 2.14 | Kiểm tra bằng schema công khai | Chạy lại 05/11: 4 metadata đạt; 11 visual không kiểm tra được vì HTTP 404. PBIX vẫn mở/render; định nghĩa report trong PBIX khớp source | Giới hạn bên ngoài, chưa xác thực schema visual | pbir_schema_validation.json; acceptance_20261105.json |
 
-PBI01 không phân dải điểm nên không có biên phân nhóm cần thử. Các ảnh lọc trước lần sửa viền vẫn chứng minh số liệu ở thời điểm chụp; không coi là ảnh giao diện mới nhất.
+PBI01 không phân dải điểm nên không có biên phân nhóm cần thử. Ảnh 08_Nam_2008.jpg, 09_Nam_2021.jpg, 10_Tooltip_Bootstrapped.jpg và 11_MoLai_SauKiemTra.jpg cùng log mới được lưu tại thư mục bằng chứng cục bộ. Các ảnh lọc cũ vẫn chứng minh số liệu ở thời điểm chụp.
 
-**Làm tiếp:** bổ sung kiểm tra/ảnh tooltip; thử slicer năm 2008 và 2021; chốt bảng nghiệm thu với giới hạn schema ghi rõ. Chỉ chuyển PBI02 khi đạt các điều kiện nghiệm thu đã thống nhất.
+**Kết luận nghiệm thu 05/11/2026:** đủ ba visual, KPI, slicer, đối chứng, tương tác, ảnh, nhận xét và hướng dẫn tái tạo; không còn sai khác ảnh hưởng kết quả trong phạm vi đã thử. Chuyển PBI02 theo kế hoạch. HTTP 404 của schema không được ghi thành lỗi visual hoặc Đạt schema. Đã mở lại PBIX và xác nhận bố cục/KPI. File có lần lưu native sau phiên thử; 15 định nghĩa report trong PBIX vẫn khớp source, hash hiện tại được ghi trong acceptance_20261105.json. Ảnh 08–09 dùng chứng minh bộ lọc; ảnh 10 dùng chứng minh tooltip; ảnh 11 là bố cục gốc sau mở lại.
 
 ## Phần kỹ thuật mở rộng
 
