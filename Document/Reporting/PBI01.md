@@ -1,56 +1,87 @@
-# PBI01 — Vốn tập trung ở đâu và kết quả startup ra sao?
+# PBI01 — Startup capital and outcomes
 
-**Báo cáo:** [PBI01.pbix](../../Reports/PowerBI/PBI01.pbix) · **Phạm vi sáu bài:** [BAO_BIEU.md](../BAO_BIEU.md)
+Cập nhật **17/11/2026** sau nghiệm thu bản PBIX đã lưu, đóng và mở lại. [PBIX](../../Reports/PowerBI/PBI01.pbix) · [Phạm vi sáu báo cáo](../BAO_BIEU.md) · [Biên bản nghiệm thu](../../.local/Reporting/Update_20261116/BAO_CAO_NGHIEM_THU.md).
 
-**Trạng thái (05/11/2026): Đạt nghiệm thu chức năng PBI01; được chuyển PBI02.** Kiểm tra schema visual 2.14 còn bị giới hạn bởi URL công khai trả HTTP 404, được ghi riêng bên dưới. Tài liệu này giúp nhóm hiểu, kiểm tra và tiếp tục chỉnh sửa báo cáo.
+## 1. Nội dung và giao diện
 
-## 1. Mục đích và nội dung
+| Object | Gán trường |
+|---|---|
+| Industry / Founding year | Dim_Industry[industry] / Dim_Time[founding_year] |
+| 5 cards | N; Total capital billion USD; Median capital thousand USD; Failed count; Failure rate |
+| FailureByFunding | Y Dim_Funding[Funding label]; X Failure rate; tooltip N/Failed count/vốn |
+| CapitalVsStartups | Y Dim_Funding[Funding label]; X Startup share, Capital share |
+| IndustryFundingHeatmap | Rows Dim_Industry[H_Industry], lưu ở cấp industry; Columns Dim_Funding[Funding label]; Values Heat cell; không totals |
+| GroupingTotals | Rows H_Industry rồi Dim_Funding[Funding label]; Values N, Failed count, Total capital billion USD, Failure rate; subtotal Sector/Industry và Grand total |
 
-Câu hỏi chính: **Vốn tập trung ở những nguồn tài trợ nào, và tỷ lệ failed khác nhau thế nào giữa các nguồn, kể cả trong cùng ngành?** Người xem là nhóm đồ án và giảng viên; kết quả hỗ trợ nhận diện các nhóm cần tìm hiểu thêm.
+Chỉ tạo **H_Industry: sector_name → industry** trên Dim_Industry, sector_name sắp theo sector_code. Grouping and totals nằm ngay **trang chính**, bên trái; ghi chú ở bên phải. Mặc định ba sector thu gọn và Grand total đều thấy; mở rộng để xem industry/funding trong khung bảng. Heatmap hiện đủ 11 × 4 ô không cuộn, row padding 3. GroupingTotals row padding 5. Không có drill-through ở PBI01; drill-down trên hierarchy là thao tác khác.
 
-| Visual | Nội dung | Vai trò |
-| --- | --- | --- |
-| Thanh tỷ trọng startup và vốn | Hai tỷ trọng theo bốn funding | Đối chiếu quy mô startup với mức tập trung vốn |
-| Thanh tỷ lệ failed | Failed/N của từng funding; tooltip có N và số failed | So sánh kết quả tổng gộp |
-| Heatmap ngành × funding | Mỗi ô hiện tỷ lệ failed và số failed/N | Kiểm tra chênh lệch trong cùng ngành |
+Hai measure tỷ trọng chỉ bỏ lọc `Dim_Funding` ở mẫu số, giữ ngành/năm; mỗi series cộng riêng 100%. Vốn tổng chia 10^9, median chia 10^3. Hai measure cũ Filter context/Data state được giữ trong model, không dùng trên trang.
 
-KPI: **Số startup, Tổng vốn, Vốn trung vị, Số failed, Tỷ lệ failed**. Bộ lọc: **Ngành / Năm thành lập**. Giữ một trang; không đặt failed=1 cho toàn báo cáo. Tỷ trọng vốn được giữ vì bổ sung câu trả lời về phân bổ nguồn lực mà hai visual failure rate không thể hiện.
+Giao diện báo cáo dùng **tiếng Anh**, phông **Segoe UI**, chữ đen #000000, nền trắng, không shadow, lưới Matrix đen 1 px. Giữ bảng màu riêng: PBI01 xanh dương, PBI02 xanh lá, PBI03 tím. Mỗi trang chính có một khung **READING NOTES**, chữ 12 pt, gồm cách tính, biên nhóm/cơ cấu, năm khoảng màu [0–20%) · [20–40%) · [40–60%) · [60–80%) · [80–100%] và giới hạn dữ liệu mô phỏng. Đậm hơn nghĩa là tỷ lệ cao hơn, chỉ là dải mô tả.
 
-## 2. Nguồn dữ liệu và model
+Slicer lọc toàn trang; click chart/heatmap giữ KPI và các nhóm so sánh. Trục tỷ lệ cố định 0–100%. Mẫu số là N của đúng nhóm sau lọc; tổng rate = tổng failed / tổng N. Median/mean tính lại trên startup, không lấy trung bình các median/mean con. N/F trả 0 và tỷ lệ trả BLANK khi không có dữ liệu. Không lưu filter kiểm thử năm 1900 trong bản bàn giao.
 
-- SQL Server `localhost`, database `StartupSurvival_DW`; chế độ **Import**. Phiên bản snapshot: **03/11/2026, 19:51 (UTC+07)**, xuất từ cùng truy vấn trong PBIX.
-- Grain: **một dòng/startup_id**. Nguồn đã kiểm tra có **48.000 dòng, 48.000 ID duy nhất**; JOIN sáu dimension không nhân/mất dòng, không có orphan hoặc startup dùng khóa Unknown (-1), không có NULL trong 19 trường xuất.
-- Trường dùng: `startup_id` (Text), `industry` và `funding_path` (Text), `founding_year` và `failed` (Whole number), `total_raised_usd` (số USD). `failed` là cờ 0/1; `outcome` dùng đối chiếu nhãn.
-- [Dictionary gốc](../../Data/Raw/data_dictionary_startup.csv) là căn cứ diễn giải trường. Truy vấn dùng chung còn giữ các trường cho những bài sau; PBI01 không phân tích toàn bộ các trường đó.
+## 2. Nguồn và model hiện hành
 
-Model có bảng **Startup** và bảng **Funding**. Quan hệ active, hướng Single: `Funding[funding_path]` **(1) → (*)** `Startup[funding_path]`. Sắp `Funding label` theo `Funding order`:
+SQL Server `localhost`, database `StartupSurvival_DW`, **Import**, Windows Authentication. Grain: một dòng/startup_id; 48.000 startup duy nhất. Mỗi PBIX nhập riêng **7 bảng**: `Fact_Startup`, `Dim_Time`, `Dim_Industry`, `Dim_Funding`, `Dim_Founder`, `Dim_Execution`, `Dim_Outcome`.
 
-| funding_path | Funding label | Funding order |
-| --- | --- | ---: |
-| bootstrapped | Bootstrapped | 1 |
-| angel | Angel | 2 |
-| vc_seed | VC Seed | 3 |
-| vc_series_a_plus | VC Series A+ | 4 |
+Sáu quan hệ active **1:* Single** truyền lọc Dim → Fact qua `time_key`, `industry_key`, `funding_key`, `founder_key`, `execution_key`, `outcome_key`; không dùng năm thành lập làm khóa quan hệ. Không còn bảng `Startup`/`Funding` cũ. Home table của mọi measure là `Fact_Startup`. Mỗi slicer, chart và Matrix dùng field Dim có visual filter `[N] > 0`, loại member −1 không có Fact.
 
-Dùng **Funding label từ bảng Funding** trên trục/cột để giữ nhóm tham chiếu. Nếu quan hệ đã tồn tại thì kiểm tra/sửa quan hệ đó, không tạo trùng.
+`Dim_Funding[Funding label]` sắp theo `Funding order`: Bootstrapped → Angel → VC Seed → VC Series A+. Thuộc tính ngành/năm/funding lấy từ Dim tương ứng. Không cộng cờ ở Dim để tính tỷ lệ startup; phải lọc Dim rồi đếm Fact.
 
-## 3. Công thức và mẫu số
+## 3. Công thức đang dùng
 
-| Measure | DAX / cách tính |
-| --- | --- |
-| N | `COALESCE(DISTINCTCOUNT(Startup[startup_id]), 0)` |
-| Failed count | `COALESCE(SUM(Startup[failed]), 0)` |
-| Failure rate | `DIVIDE([Failed count], [N])` |
-| Total capital USD | `SUM(Startup[total_raised_usd])` |
-| Median capital USD | `MEDIAN(Startup[total_raised_usd])` |
-| Startup share | `DIVIDE([N], CALCULATE([N], REMOVEFILTERS(Funding)))` |
-| Capital share | `DIVIDE([Total capital USD], CALCULATE([Total capital USD], REMOVEFILTERS(Funding)))` |
+Mỗi định nghĩa dưới đây là một object riêng trong Power BI; các dòng Sort by mô tả thuộc tính model.
 
-Failure rate dùng **N của đúng nhóm trong phạm vi lọc**, không lấy trung bình các tỷ lệ nhóm con. Median tính trực tiếp từ startup. Mẫu số 0 trả BLANK; nhóm không dữ liệu không hiển thị 0% failed.
+```dax
+// Measure; Home table: Fact_Startup
+N = COALESCE(DISTINCTCOUNT(Fact_Startup[startup_id]), 0)
 
-Hai tỷ trọng chỉ bỏ bộ lọc Funding ở mẫu số, **vẫn giữ ngành/năm**; mỗi series cộng riêng thành 100% khi có mẫu số dương. Không cộng hai series với nhau. KPI tổng vốn chia 1.000.000.000 để hiện tỷ USD; median chia 1.000 để hiện nghìn USD. Tỷ lệ hiện hai số lẻ, ô heatmap một số lẻ; tính toán vẫn dùng số chưa làm tròn.
+// Measure; Home table: Fact_Startup
+Failed count = COALESCE(SUM(Fact_Startup[failed]), 0)
 
-**Tương tác:** slicer lọc các visual; ba visual phân tích được đặt None/NoFilter đối với các visual khác và KPI. Click một funding không làm mất các funding để so sánh. Trục tỷ lệ và thang heatmap cố định **0–100%**.
+// Measure; Home table: Fact_Startup
+Failure rate = DIVIDE([Failed count], [N])
+
+// Measure; Home table: Fact_Startup
+Total capital USD = SUM(Fact_Startup[total_raised_usd])
+
+// Measure; Home table: Fact_Startup
+Median capital USD = MEDIAN(Fact_Startup[total_raised_usd])
+
+// Measure; Home table: Fact_Startup
+Total capital billion USD = DIVIDE([Total capital USD], 1000000000)
+
+// Measure; Home table: Fact_Startup
+Median capital thousand USD = DIVIDE([Median capital USD], 1000)
+
+// Measure; Home table: Fact_Startup
+Startup share = DIVIDE([N], CALCULATE([N], REMOVEFILTERS(Dim_Funding)))
+
+// Measure; Home table: Fact_Startup
+Capital share = DIVIDE([Total capital USD], CALCULATE([Total capital USD], REMOVEFILTERS(Dim_Funding)))
+
+// Measure; Home table: Fact_Startup
+Heat cell = IF([N] = 0, BLANK(), FORMAT([Failure rate], "0.0%") & " | " & FORMAT([Failed count], "0") & "/" & FORMAT([N], "0"))
+
+// Measure; Home table: Fact_Startup
+Heat color = VAR r = [Failure rate] RETURN IF(ISBLANK(r), "#FFFFFF", SWITCH(TRUE(), r < 0.2, "#F1F6FA", r < 0.4, "#E2EDF5", r < 0.6, "#D0E1EE", r < 0.8, "#B7D0E3", "#8FB4CF"))
+
+// Measure; Home table: Fact_Startup
+Heat font = "#000000"
+
+// Calculated column: Dim_Industry
+sector_code = VAR x = Dim_Industry[industry] RETURN SWITCH(TRUE(), Dim_Industry[industry_key] = -1 || ISBLANK(x) || x IN {"Unknown", "Unknown Industry"}, 0, x IN {"tech_saas", "fintech", "healthtech", "biotech", "consumer_app"}, 10, x IN {"ecommerce", "marketplace"}, 20, x IN {"hardware", "food_bev", "agriculture", "services"}, 30, 99)
+
+// Calculated column: Dim_Industry | Sort by: sector_code
+sector_name = SWITCH(Dim_Industry[sector_code], 0, "Unknown", 10, "Technology & Life Sciences", 20, "Commerce & Platforms", 30, "Physical Industries & Services", "Unmapped")
+
+// Calculated column: Dim_Funding
+Funding order = SWITCH(Dim_Funding[funding_path], "bootstrapped", 1, "angel", 2, "vc_seed", 3, "vc_series_a_plus", 4, 5)
+
+// Calculated column: Dim_Funding | Sort by: Funding order
+Funding label = SWITCH(Dim_Funding[funding_path], "bootstrapped", "Bootstrapped", "angel", "Angel", "vc_seed", "VC Seed", "vc_series_a_plus", "VC Series A+", "Unknown")
+```
 
 ## 4. Số đối chứng
 
@@ -87,47 +118,50 @@ Các tỷ lệ đã làm tròn có thể không cộng đúng 100,00%. Bảng đ
 2. **Failure rate khác nhau giữa các nguồn.** Cùng trạng thái không lọc: VC Series A+ failed 4.683/5.653 = 82,84%, Bootstrapped 11.887/20.318 = 58,50%; chênh lệch **24,34 điểm phần trăm**.
 3. **Chênh lệch còn xuất hiện trong cùng ngành.** Lọc tech_saas, không lọc năm: VC Series A+ failed 785/929 = 84,50%, Bootstrapped 1.961/3.268 = 60,01%; chênh lệch **24,49 điểm phần trăm**. Ở trạng thái mặc định, VC Series A+ cao hơn Bootstrapped trong cả 11 ngành; N nhỏ nhất của 44 ô là 270.
 
-Dữ liệu **mô phỏng**, chỉ cho phép mô tả liên hệ; không chứng minh nhân quả, nhu cầu xã hội hay hiệu quả đầu tư ngoài thực tế. Funding_path là nhãn nhóm, không phải lịch sử vòng vốn. Tổng vốn không phải ROI, định giá, vốn mất hoặc dòng tiền phát sinh theo năm thành lập. Lọc năm không có nghĩa các startup đã được theo dõi đủ năm năm; không dùng survived_5y để khẳng định điều đó.
+Dữ liệu **mô phỏng**, chỉ cho phép mô tả liên hệ; không chứng minh nhân quả, nhu cầu xã hội hay hiệu quả đầu tư ngoài thực tế. Funding_path là nhãn nhóm, không phải lịch sử vòng vốn. Tổng vốn không phải ROI, định giá, vốn mất hoặc dòng tiền phát sinh theo năm thành lập. Lọc năm không có nghĩa các startup đã được theo dõi đủ năm năm; không dùng survived_5 y để khẳng định điều đó.
 
-## 6. Cách mở, chỉnh sửa và demo
+## 6. Điều hướng và demo
 
-1. Mở [PBIX](../../Reports/PowerBI/PBI01.pbix) bằng Power BI Desktop. File chứa dữ liệu Import, Power Query, model, DAX và visual; có thể xem/sửa mà không dựng lại.
-2. Nếu cần Refresh, vào **Data source settings**, đổi server đúng máy, giữ database `StartupSurvival_DW`, tự xác thực Windows. Không reset kho hoặc chạy lại ETL chỉ để mở báo cáo.
-3. Kiểm tra KPI All/All: **48.000; 77,164 tỷ USD; 111,0 nghìn USD; 31.587; 65,81%**. Sau đó đọc biểu đồ funding và heatmap trong cùng ngành.
-4. Lọc tech_saas, rồi thêm năm 2017: **N=538, failed=368, rate=68,40%**; vẫn giữ bốn funding. Click thanh/ô heatmap để kiểm tra nhóm tham chiếu, sau đó xóa lọc và đối chiếu mặc định.
-5. Sau chỉnh sửa, lưu vào PBIX chính và mở lại. Khi đổi công thức/nguồn, tính lại bảng đối chứng; chỉ ghi Đạt cho kiểm tra đã thực hiện.
+All → N 48.000, F 31.587, 65,81%, vốn 77,164 tỷ USD, median 111,0 nghìn USD. Slice tech_saas → 7.709/5.139; thêm 2017 → 538/368. Reset, dùng ↑/Drill mode/Expand trên Grouping and totals. Commerce = 6.981/10.148; tech_saas có bốn funding cộng 7.709/5.139. Không có trang drill-through.
 
-Bố cục một trang **1280 × 800**, Segoe UI, chữ đen, nền trắng; không Shadow/khung ngoài visual. Hai màu thanh: startup `#CBDDEB`, vốn và failed `#8FB4CF`. Bảng có lưới đen 1px; các cạnh chung chỉ vẽ một lần. Thiết lập chi tiết nằm trong phần mở rộng cuối tài liệu.
+## 7. Bố cục chính thức
 
-## 7. Kiểm tra và việc còn lại
+Canvas **1280 × 900**; một trang chính **Capital and outcomes**.
 
-Ngày 05/11/2026 đã thao tác lại slicer năm 2008/2021, khôi phục All/All, hiển thị tooltip Bootstrapped và mở lại PBIX. Đối chiếu đạt: 39 hạng mục dữ liệu, 1.400 giá trị SQL/Python, 1.057 giá trị DAX từ model vừa mở và 591 hạng mục số đọc từ UI (gồm bằng chứng cũ và mới). DW hiện tại khớp toàn bộ 48.000 dòng × 19 trường = 912.000 giá trị với snapshot 03/11; không cần xuất bản sao dữ liệu mới.
+| Object | X | Y | Width | Height |
+|---|---:|---:|---:|---:|
+| Title | 32 | 8 | 1216 | 48 |
+| IndustrySlicer | 32 | 64 | 596 | 64 |
+| YearSlicer | 652 | 64 | 596 | 64 |
+| KPI 0 | 32 | 144 | 232 | 60 |
+| KPI 1 | 278 | 144 | 232 | 60 |
+| KPI 2 | 524 | 144 | 232 | 60 |
+| KPI 3 | 770 | 144 | 232 | 60 |
+| KPI 4 | 1016 | 144 | 232 | 60 |
+| FailureByFunding | 32 | 220 | 476 | 208 |
+| CapitalVsStartups | 32 | 444 | 476 | 208 |
+| IndustryFundingHeatmap | 532 | 220 | 716 | 432 |
+| GroupingTotals | 32 | 668 | 780 | 216 |
+| TotalNote | 832 | 668 | 416 | 216 |
 
-| Hạng mục | Kỳ vọng | Thực tế | Kết quả | Bằng chứng cục bộ |
-| --- | --- | --- | --- | --- |
-| KPI, funding, heatmap mặc định | Khớp nguồn; đủ 4 funding, 44 ô | Đã đối chiếu số hiển thị với SQL | Đạt | SQL/Python/DAX; 01_MacDinh.jpg |
-| Lọc đơn và tổ hợp | Khớp mục 4.1; giữ funding | Đã thử tech_saas và tech_saas + 2017 | Đạt | 03_Loc_Nganh_TechSaaS.jpg; 04_Loc_TechSaaS_2017.jpg |
-| Click ba visual | Giữ KPI và các nhóm so sánh | Đã click hai biểu đồ và một ô heatmap | Đạt | Log UI; 02_Click_Bootstrapped.jpg |
-| Xóa lọc | Trở về All/All | Khôi phục KPI mặc định | Đạt | 05_XoaLoc_VeMacDinh.jpg |
-| Không dữ liệu | N/F=0; tỷ lệ/vốn/median trống | Đã thử year=1900, sau đó gỡ lọc kiểm thử | Đạt | 06_KhongCoDuLieu_1900.jpg |
-| Lưu/mở lại, trình bày | Mở được; chữ đen; đủ viền/nhãn | PBIX mở lại; người dùng xác nhận đường kẻ | Đạt | 07_MoLai_PBIX.jpg; xác nhận 04/11/2026 |
-| Tooltip | Đúng N, failed, vốn của nhóm; đọc được | Bong bóng Bootstrapped: N=20.318; failed=11.887; vốn=530.359.000 USD; median=20.000 USD | Đạt | 10_Tooltip_Bootstrapped.jpg; tooltip_bootstrapped_AX.txt |
-| Slicer năm 2008/2021 | KPI, bốn funding, 44 ô khớp đối chứng | Đã thao tác từng năm trên slicer; 2008: N=3.332, F=2.165, 64,98%; 2021: N=3.482, F=2.310, 66,34% | Đạt | 08_Nam_2008.jpg; 09_Nam_2021.jpg; log UI hai năm |
-| Schema visual 2.14 | Kiểm tra bằng schema công khai | Chạy lại 05/11: 4 metadata đạt; 11 visual không kiểm tra được vì HTTP 404. PBIX vẫn mở/render; định nghĩa report trong PBIX khớp source | Giới hạn bên ngoài, chưa xác thực schema visual | pbir_schema_validation.json; acceptance_20261105.json |
+## 8. Nghiệm thu và tái lập
 
-PBI01 không phân dải điểm nên không có biên phân nhóm cần thử. Ảnh 08_Nam_2008.jpg, 09_Nam_2021.jpg, 10_Tooltip_Bootstrapped.jpg và 11_MoLai_SauKiemTra.jpg cùng log mới được lưu tại thư mục bằng chứng cục bộ. Các ảnh lọc cũ vẫn chứng minh số liệu ở thời điểm chụp.
+Chạy lại từ **PBIX chính thức đã mở lại**: 24 truy vấn hồi quy, 201 dòng, **1742 giá trị không sai khác** so với các bảng đối chứng trước đổi model. Toàn bộ ba report: 72 truy vấn hồi quy + 33 truy vấn nghiệm thu; 3.292 giá trị hồi quy và 528 kiểm tra cấu hình/SQL–DAX đạt. Live metadata sau mở lại khớp 81 thuộc tính DAX/sort/format/hierarchy trên cả ba. Đây là kết quả đợt 16–17/11, tách khỏi nghiệm thu lịch sử 05/11.
 
-**Kết luận nghiệm thu 05/11/2026:** đủ ba visual, KPI, slicer, đối chứng, tương tác, ảnh, nhận xét và hướng dẫn tái tạo; không còn sai khác ảnh hưởng kết quả trong phạm vi đã thử. Chuyển PBI02 theo kế hoạch. HTTP 404 của schema không được ghi thành lỗi visual hoặc Đạt schema. Đã mở lại PBIX và xác nhận bố cục/KPI. File có lần lưu native sau phiên thử; 15 định nghĩa report trong PBIX vẫn khớp source, hash hiện tại được ghi trong acceptance_20261105.json. Ảnh 08–09 dùng chứng minh bộ lọc; ảnh 10 dùng chứng minh tooltip; ảnh 11 là bố cục gốc sau mở lại.
+Bằng chứng và mã giữ tại `.local/Reporting/Update_20261116/`: `PBI0x_regression.json`, `PBI0x_acceptance.json`, `PBI0x_reopened_all.json`, `PBI0x_reopened_model.json`, `regression_comparison.json`, `final_audit.json`, `reopened_model_validation.json`, `pbix_manifest.json`, `UI/PBI0x_Reopened_Final.png` và log AX tương ứng. Chạy `runtime.ps1` với QueryBatch `_queries_en.json` / `_acceptance_queries_en.json` khi mỗi report chỉ mở một bản. `compare_regression.py` và `audit_final.py` kiểm kết quả đã xuất, không tự thao tác UI. Snapshot/CSV đối chứng lịch sử vẫn giữ ở `.local/Reporting/Workspace` và các thư mục Validation cũ.
 
-## Phần kỹ thuật mở rộng
+Source chỉnh sửa hiện hành: `.local/Reporting/Workspace/Source/PowerBI/PBI01_v2/PBI01.pbip`; chỉ sửa file dự án khi project đã đóng. PBIX được lưu bằng Save As native của Desktop, có dữ liệu Import. Refresh cần SQL Server; không chạy ETL/deploy Cube để mở file.
 
-<details>
-<summary><strong>SQL nguồn và DAX đang dùng — mở khi cần tái tạo</strong></summary>
+SHA-256 bản bàn giao: `1e292f5e7d09d8935273903e39a76eb4e5f9556972282287a2d794f0cf60453c`. Bản gốc: `.local/Reporting/Backup_20261116/PBI01.pbix`, hash `8774a949295bfb9dfb3f7548042eafb72a49cac7edaebb8095e3b20afd6b33f6`.
 
-Kết nối database `StartupSurvival_DW`, chế độ Import, dùng SELECT sau. Đổi tên query thành `Startup`. Truy vấn giữ 19 trường dùng chung cho sáu bài.
+Giới hạn: schema visualContainer 2.14 công khai từng trả HTTP 404 ở đợt cũ; đợt này **chưa xác thực toàn bộ bằng schema công khai**. Mở/render Desktop, model, DAX và dữ liệu đã kiểm riêng. Dữ liệu mô phỏng; liên hệ không chứng minh nhân quả, runway là ban đầu, vốn không phải khoản lỗ/ROI; không dùng survived_5 y để khẳng định đã quan sát đủ năm năm.
+
+## 9. SQL JOIN tham chiếu cho snapshot/Looker
+
+Giữ truy vấn này để tái lập CSV và các báo cáo Looker đang tham chiếu PBI01. **PBIX hiện tại nhập riêng bảy bảng**, không dùng query JOIN này làm bảng Startup trong model.
 
 ```sql
--- Read-only source query for Power BI Import and Looker snapshot.
+-- Read-only source query for the historical reporting snapshot and Looker.
 -- Connect to StartupSurvival_DW before executing; one row per startup_id.
 -- Check row count and uniqueness after execution before authoring visuals.
 SELECT
@@ -159,65 +193,7 @@ INNER JOIN dbo.Dim_Execution AS e ON e.execution_key = f.execution_key
 INNER JOIN dbo.Dim_Outcome AS o ON o.outcome_key = f.outcome_key;
 ```
 
-Bảng Funding có bốn dòng như mục 2. Tạo từng measure riêng trong Startup; các công thức dưới đây được chép từ model nguồn hiện tại:
 
-```dax
-N = COALESCE(DISTINCTCOUNT(Startup[startup_id]), 0)
+## Bản lưu sau mốc nghiệm thu — kiểm kê18/11/2026
 
-Failed count = COALESCE(SUM(Startup[failed]), 0)
-
-Failure rate = DIVIDE([Failed count], [N])
-
-Total capital USD = SUM(Startup[total_raised_usd])
-
-Median capital USD = MEDIAN(Startup[total_raised_usd])
-
-Total capital billion USD = DIVIDE([Total capital USD], 1000000000)
-
-Median capital thousand USD = DIVIDE([Median capital USD], 1000)
-
-Startup share = DIVIDE([N], CALCULATE([N], REMOVEFILTERS(Funding)))
-
-Capital share = DIVIDE([Total capital USD], CALCULATE([Total capital USD], REMOVEFILTERS(Funding)))
-
-Heat cell = IF([N] = 0, BLANK(), FORMAT([Failure rate], "0.0%") & " | " & FORMAT([Failed count], "0") & "/" & FORMAT([N], "0"))
-
-Heat color = VAR r = [Failure rate] RETURN IF(ISBLANK(r), "#FFFFFF", SWITCH(TRUE(), r < 0.2, "#F1F6FA", r < 0.4, "#E2EDF5", r < 0.6, "#D0E1EE", r < 0.8, "#B7D0E3", "#8FB4CF"))
-
-Heat font = "#000000"
-```
-
-Định dạng N/Failed count là số nguyên; ba tỷ lệ là Percentage hai số lẻ; vốn tỷ USD ba số lẻ, median nghìn USD một số lẻ. Heat cell là văn bản; màu nền/font dùng Field value của Heat color/Heat font. Filter context và Data state còn trong model nhưng không đặt lên trang.
-
-</details>
-
-<details>
-<summary><strong>Gán trường, tọa độ và định dạng — mở khi sửa bố cục</strong></summary>
-
-| Visual | Gán trường |
-| --- | --- |
-| Slicer Dropdown | Startup[industry]; Startup[founding_year] |
-| Năm Card một giá trị | N; Total capital billion USD; Median capital thousand USD; Failed count; Failure rate |
-| Clustered bar failure rate | Y: Funding[Funding label]; X: Failure rate; tooltip N, Failed count, Total capital USD, Median capital USD |
-| Clustered bar hai tỷ trọng | Y: Funding[Funding label]; X: Startup share và Capital share; legend dưới |
-| Matrix | Rows: Startup[industry]; Columns: Funding[Funding label]; Values: Heat cell; tắt subtotals/grand totals |
-
-Chọn visual → **Format visual → General → Properties → Position / Size**. Chọn đối tượng visual, không chọn nền trang.
-
-| Thành phần | X | Y | Width | Height |
-| --- | ---: | ---: | ---: | ---: |
-| Tiêu đề | 32 | 8 | 1216 | 60 |
-| Slicer ngành | 32 | 76 | 596 | 88 |
-| Slicer năm | 652 | 76 | 596 | 88 |
-| KPI N | 32 | 176 | 232 | 72 |
-| KPI tổng vốn | 278 | 176 | 232 | 72 |
-| KPI vốn trung vị | 524 | 176 | 232 | 72 |
-| KPI số failed | 770 | 176 | 232 | 72 |
-| KPI tỷ lệ failed | 1016 | 176 | 232 | 72 |
-| Thanh failure rate | 32 | 264 | 476 | 192 |
-| Thanh hai tỷ trọng | 32 | 472 | 476 | 304 |
-| Heatmap | 532 | 264 | 716 | 512 |
-
-Cỡ chữ: tiêu đề báo cáo 24 Bold; tiêu đề visual 14 Bold; tiêu đề KPI 12 Regular; giá trị KPI 26; nhãn/matrix 12; dropdown 16. Card legacy: Category label Off, Title On, Display units None. Viền matrix: Column headers bỏ Bottom; Row headers bỏ Right; Values giữ cạnh chung để tránh chồng nét.
-
-</details>
+SHA-256 hiện tại `c97084af881731169f45a487ec004e51ef0226be4209b3fab8bf68557bbcb23d`; 1,539,785bytes. Khác hash của mốc nghiệm thu phía trên. ZIP hợp lệ; PBI01 page schema/default binding và khung Reading notes đã đổi (x828.659/y699.695/w419.817/h172.866, title14pt, bullets). DataModel binary đã đổi; chưa requery model của bản lưu này trong đợt Looker. Giữ nguyên PBIX hiện tại; sourcePBIPv2/ảnh và kết quả hồi quy phía trên thuộc mốcQA. Trước sửa tiếp phải export mới từ PBIX, kiểm lại All/model; xem [handoff](HANDOFF_REPORTING.md).
