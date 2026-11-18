@@ -1,56 +1,89 @@
-# PBI02 — PMF và hành vi thực thi
+# PBI02 — Product–market fit and execution
 
-**Câu hỏi:** Failed rate khác nhau thế nào khi xét PMF, premature scaling và customer validation?
+Cập nhật **17/11/2026** sau nghiệm thu bản PBIX đã lưu, đóng và mở lại. [PBIX](../../Reports/PowerBI/PBI02.pbix) · [Phạm vi sáu báo cáo](../BAO_BIEU.md) · [Biên bản nghiệm thu](../../.local/Reporting/Update_20261116/BAO_CAO_NGHIEM_THU.md).
 
-**Trạng thái 05/11/2026: đạt nghiệm thu chức năng.** Đã lưu và mở lại [PBI02.pbix](../../Reports/PowerBI/PBI02.pbix) bằng Power BI Desktop, có model Import 48.000 startup. Đối chiếu SQL/Python/DAX đạt 1.652 kiểm tra; giao diện đạt 244 kiểm tra số hiển thị, đủ lọc đơn/kết hợp, click, reset, tooltip, phạm vi rỗng và mở lại PBIX. Source cuối đạt 170 kiểm tra tham chiếu/cấu hình và TOM đọc được metadata TMDL. Bố cục đã đổi sang xanh lá theo yêu cầu, căn chung đường đáy hai biểu đồ và nới biểu đồ nhóm. Schema visual 2.14 công khai trả HTTP 404; giới hạn này được ghi riêng, không coi là kiểm tra schema đã đạt trên bản native cuối.
+## 1. Nội dung và giao diện
 
-## 1. Phạm vi phân tích
+| Object | Gán trường |
+|---|---|
+| 3 slicers | Dim_Industry[industry]; Dim_Funding[Funding label]; Dim_Time[founding_year] |
+| 4 cards | N; Failure rate; Validation rate; Scaling rate |
+| PMFScaling | X Fact_Startup[PMF band]; Y Failure rate; Legend Dim_Execution[Scaling label] |
+| FailureByPMF | X Fact_Startup[PMF band]; Y Failure rate |
+| ValidationScaling | Rows Dim_Execution[Validation label]; Columns Scaling label; Values Heat cell; không totals |
 
-Người xem là nhóm đồ án và giảng viên. Báo cáo nhận diện những nhóm cần tìm hiểu thêm trong dữ liệu mô phỏng; không ước lượng hiệu quả can thiệp.
+`PMF band/order` trên Fact_Startup; `Validation label/order`, `Scaling label/order` trên Dim_Execution. Nhãn cờ là **No validation / Validation**, **No scaling / Scaling**. Dải PMF [0,2), [2,4), [4,6), [6,8), [8,10]; nhãn sắp theo order. NULL/ngoài miền giữ Unknown. Không tạo hierarchy PMF/founder.
 
-| Thành phần | Trường và công thức | Vai trò |
-| --- | --- | --- |
-| Cột failed rate theo PMF | Năm dải PMF; Y = Failure rate; tooltip N, Failed count | So sánh kết quả tổng gộp theo mức PMF |
-| Cột nhóm PMF × scaling | Cùng năm dải; hai series Không scaling / Có scaling | Kiểm tra chênh lệch scaling trong cùng PMF |
-| Heatmap validation × scaling | Hai trạng thái validation × hai trạng thái scaling; mỗi ô hiện rate và failed/N | So sánh validation trong cùng scaling |
-| KPI | N; Failure rate; Validation rate; Scaling rate | Nêu quy mô và cơ cấu của phạm vi đang lọc |
-| Slicer | Ngành; nguồn tài trợ; năm thành lập | Áp dụng đồng thời lên các visual và KPI |
+Hai biểu đồ cột được kéo cao; vùng vẽ có đường 0%, 50%, 100% căn cùng hàng. Khung trái cao hơn 32 px để dành riêng chỗ cho legend, nên chiều cao vùng vẽ thực tế bằng nhau. Heatmap bên trái và Reading notes bên phải ở hàng dưới.
 
-Ba visual phân tích đặt NoFilter với các visual khác và KPI. Click một cột không làm mất các nhóm so sánh; slicer là cách lọc phạm vi phân tích. Không có slicer failed/outcome toàn trang. Trục tỷ lệ và thang màu heatmap cố định 0–100%; số failed/N luôn truy được trong tooltip hoặc ô heatmap. Biểu đồ PMF dùng xanh đậm; hai series scaling dùng xanh đậm/nhạt nhất quán. Màu heatmap đậm dần biểu thị tỷ lệ failed cao hơn, không mang ý nghĩa đánh giá tốt/xấu. Hai biểu đồ cùng hàng được căn tiêu đề, vạch 100% và đường đáy; phần chú giải dưới biểu đồ nhóm có khoảng riêng. Heatmap và ghi chú bắt đầu cùng hàng bên dưới.
+Giao diện báo cáo dùng **tiếng Anh**, phông **Segoe UI**, chữ đen #000000, nền trắng, không shadow, lưới Matrix đen 1 px. Giữ bảng màu riêng: PBI01 xanh dương, PBI02 xanh lá, PBI03 tím. Mỗi trang chính có một khung **READING NOTES**, chữ 12 pt, gồm cách tính, biên nhóm/cơ cấu, năm khoảng màu [0–20%) · [20–40%) · [40–60%) · [60–80%) · [80–100%] và giới hạn dữ liệu mô phỏng. Đậm hơn nghĩa là tỷ lệ cao hơn, chỉ là dải mô tả.
 
-Phần **Ghi chú chung** trên trang nêu rõ phạm vi từng ý: công thức failed/N áp dụng riêng cho từng cột của hai biểu đồ; heatmap tính failed/N riêng cho từng ô validation × scaling; năm dải PMF áp dụng cho hai biểu đồ cột; giới hạn dữ liệu mô phỏng và không suy ra nhân quả áp dụng cho toàn báo cáo. N là tổng startup trong nhóm tương ứng sau bộ lọc. Ghi chú này không thuộc riêng biểu đồ nằm phía trên nó.
+Slicer lọc toàn trang; click chart/heatmap giữ KPI và các nhóm so sánh. Trục tỷ lệ cố định 0–100%. Mẫu số là N của đúng nhóm sau lọc; tổng rate = tổng failed / tổng N. Median/mean tính lại trên startup, không lấy trung bình các median/mean con. N/F trả 0 và tỷ lệ trả BLANK khi không có dữ liệu. Không lưu filter kiểm thử năm 1900 trong bản bàn giao.
 
-## 2. Nguồn, grain và model
+## 2. Nguồn và model hiện hành
 
-SQL Server `localhost`, database `StartupSurvival_DW`, chế độ **Import**, dùng cùng SELECT 19 trường đã lưu trong hồ sơ [PBI01](PBI01.md). Truy vấn chỉ đọc JOIN fact với sáu dimension. Grain là **một dòng/startup_id**, không phải một founder hay một vòng gọi vốn.
+SQL Server `localhost`, database `StartupSurvival_DW`, **Import**, Windows Authentication. Grain: một dòng/startup_id; 48.000 startup duy nhất. Mỗi PBIX nhập riêng **7 bảng**: `Fact_Startup`, `Dim_Time`, `Dim_Industry`, `Dim_Funding`, `Dim_Founder`, `Dim_Execution`, `Dim_Outcome`.
 
-Ngày 05/11 đã đối chiếu DW hiện tại với snapshot 03/11: 48.000 dòng, 48.000 ID duy nhất, 19 trường/dòng; 912.000 giá trị khớp. Giữ snapshot hiện có vì nội dung không đổi. Các trường chính PBI02: `product_market_fit_score`, `premature_scaling`, `did_customer_validation`, `failed`; các trường lọc là `industry`, `funding_path`, `founding_year`.
+Sáu quan hệ active **1:* Single** truyền lọc Dim → Fact qua `time_key`, `industry_key`, `funding_key`, `founder_key`, `execution_key`, `outcome_key`; không dùng năm thành lập làm khóa quan hệ. Không còn bảng `Startup`/`Funding` cũ. Home table của mọi measure là `Fact_Startup`. Mỗi slicer, chart và Matrix dùng field Dim có visual filter `[N] > 0`, loại member −1 không có Fact.
 
-Model gồm Startup và Funding. Quan hệ active: `Funding[funding_path]` (1) → (*) `Startup[funding_path]`, hướng Single. Funding label có thứ tự Bootstrapped, Angel, VC Seed, VC Series A+. Dải PMF và hai nhãn hành vi là calculated columns của Startup, không làm thay đổi dữ liệu nguồn.
+`Dim_Funding[Funding label]` sắp theo `Funding order`: Bootstrapped → Angel → VC Seed → VC Series A+. Thuộc tính ngành/năm/funding lấy từ Dim tương ứng. Không cộng cờ ở Dim để tính tỷ lệ startup; phải lọc Dim rồi đếm Fact.
 
-| Dải PMF | Điều kiện | Thứ tự |
-| --- | --- | ---: |
-| 0–<2 | 0 ≤ x < 2 | 1 |
-| 2–<4 | 2 ≤ x < 4 | 2 |
-| 4–<6 | 4 ≤ x < 6 | 3 |
-| 6–<8 | 6 ≤ x < 8 | 4 |
-| 8–10 | 8 ≤ x ≤ 10 | 5 |
-| Unknown | NULL hoặc ngoài [0,10] | 6 |
+## 3. Công thức đang dùng
 
-Các cờ 0/1 được đổi thành Không/Có scaling và Không/Có validation. NULL/ngoài miền giữ Unknown; không tự coi là 0. Nguồn hiện tại không có nhóm Unknown trong các trường này. Các khoảng PMF dùng mô tả phân bố, không phải ngưỡng chất lượng đã kiểm định.
-
-## 3. Công thức và mẫu số
+Mỗi định nghĩa dưới đây là một object riêng trong Power BI; các dòng Sort by mô tả thuộc tính model.
 
 ```dax
-N = COALESCE(DISTINCTCOUNT(Startup[startup_id]), 0)
-Failed count = COALESCE(SUM(Startup[failed]), 0)
-Failure rate = DIVIDE([Failed count], [N])
-Validation rate = DIVIDE(SUM(Startup[did_customer_validation]), [N])
-Scaling rate = DIVIDE(SUM(Startup[premature_scaling]), [N])
-Heat cell = IF([N] = 0, BLANK(), FORMAT([Failure rate], "0.0%") & " | " & FORMAT([Failed count], "0") & "/" & FORMAT([N], "0"))
-```
+// Measure; Home table: Fact_Startup
+N = COALESCE(DISTINCTCOUNT(Fact_Startup[startup_id]), 0)
 
-Failure rate tính tổng failed chia N của đúng nhóm sau lọc. Hai tỷ lệ hành vi dùng N của phạm vi hiện tại; nguồn phải vượt kiểm tra cờ 0/1 trước refresh. Không lấy trung bình đơn giản các tỷ lệ nhóm con. Mẫu số 0 trả BLANK, N/Failed count trả 0; không gán 0% cho nhóm rỗng. KPI và cột PMF hiện hai số lẻ; biểu đồ nhóm và heatmap một số lẻ để nhãn không chạm nhau. Số liệu tính không làm tròn trước.
+// Measure; Home table: Fact_Startup
+Failed count = COALESCE(SUM(Fact_Startup[failed]), 0)
+
+// Measure; Home table: Fact_Startup
+Failure rate = DIVIDE([Failed count], [N])
+
+// Measure; Home table: Fact_Startup
+Heat cell = IF([N] = 0, BLANK(), FORMAT([Failure rate], "0.0%") & " | " & FORMAT([Failed count], "0") & "/" & FORMAT([N], "0"))
+
+// Measure; Home table: Fact_Startup
+Heat color = VAR r = [Failure rate] RETURN IF(ISBLANK(r), "#FFFFFF", SWITCH(TRUE(), r < 0.2, "#F1F8F4", r < 0.4, "#E0F0E7", r < 0.6, "#CBE5D6", r < 0.8, "#AAD3BC", "#85B79B"))
+
+// Measure; Home table: Fact_Startup
+Heat font = "#000000"
+
+// Measure; Home table: Fact_Startup
+Validation rate = DIVIDE(CALCULATE([N], KEEPFILTERS(Dim_Execution[did_customer_validation] = 1)), [N])
+
+// Measure; Home table: Fact_Startup
+Scaling rate = DIVIDE(CALCULATE([N], KEEPFILTERS(Dim_Execution[premature_scaling] = 1)), [N])
+
+// Measure; Home table: Fact_Startup
+Failure reason share = DIVIDE([N], CALCULATE([N], REMOVEFILTERS(Dim_Outcome[failure_reason])))
+
+// Calculated column: Fact_Startup | Sort by: PMF order
+PMF band = VAR x = Fact_Startup[product_market_fit_score] RETURN SWITCH(TRUE(), ISBLANK(x) || x < 0 || x > 10, "Unknown", x < 2, "0–<2", x < 4, "2–<4", x < 6, "4–<6", x < 8, "6–<8", "8–10")
+
+// Calculated column: Fact_Startup
+PMF order = VAR x = Fact_Startup[product_market_fit_score] RETURN SWITCH(TRUE(), ISBLANK(x) || x < 0 || x > 10, 6, x < 2, 1, x < 4, 2, x < 6, 3, x < 8, 4, 5)
+
+// Calculated column: Dim_Funding
+Funding order = SWITCH(Dim_Funding[funding_path], "bootstrapped", 1, "angel", 2, "vc_seed", 3, "vc_series_a_plus", 4, 5)
+
+// Calculated column: Dim_Funding | Sort by: Funding order
+Funding label = SWITCH(Dim_Funding[funding_path], "bootstrapped", "Bootstrapped", "angel", "Angel", "vc_seed", "VC Seed", "vc_series_a_plus", "VC Series A+", "Unknown")
+
+// Calculated column: Dim_Execution | Sort by: Scaling order
+Scaling label = IF(ISBLANK(Dim_Execution[premature_scaling]), "Unknown", SWITCH(Dim_Execution[premature_scaling], 0, "No scaling", 1, "Scaling", "Unknown"))
+
+// Calculated column: Dim_Execution
+Scaling order = IF(ISBLANK(Dim_Execution[premature_scaling]), 3, SWITCH(Dim_Execution[premature_scaling], 0, 1, 1, 2, 3))
+
+// Calculated column: Dim_Execution | Sort by: Validation order
+Validation label = IF(ISBLANK(Dim_Execution[did_customer_validation]), "Unknown", SWITCH(Dim_Execution[did_customer_validation], 0, "No validation", 1, "Validation", "Unknown"))
+
+// Calculated column: Dim_Execution
+Validation order = IF(ISBLANK(Dim_Execution[did_customer_validation]), 3, SWITCH(Dim_Execution[did_customer_validation], 0, 1, 1, 2, 3))
+```
 
 ## 4. Số đối chứng
 
@@ -77,10 +110,10 @@ Failure rate tính tổng failed chia N của đúng nhóm sau lọc. Hai tỷ l
 
 | Validation | Scaling | N | Failed | Failure rate |
 | --- | --- | ---: | ---: | ---: |
-| Không | Không | 13.788 | 9.256 | 67,13% |
-| Không | Có | 13.653 | 9.665 | 70,79% |
-| Có | Không | 10.302 | 6.157 | 59,77% |
-| Có | Có | 10.257 | 6.509 | 63,46% |
+| No validation | No scaling | 13.788 | 9.256 | 67,13% |
+| No validation | Scaling | 13.653 | 9.665 | 70,79% |
+| Validation | No scaling | 10.302 | 6.157 | 59,77% |
+| Validation | Scaling | 10.257 | 6.509 | 63,46% |
 
 Bảng đối chứng cục bộ giữ thêm toàn bộ 10 nhóm PMF × scaling cho từng trạng thái, gồm N, failed và ba tỷ lệ; không chỉ giữ các nhóm cực trị.
 
@@ -92,78 +125,52 @@ Bảng đối chứng cục bộ giữ thêm toàn bộ 10 nhóm PMF × scaling 
 
 Dữ liệu mô phỏng, nhãn cờ theo dictionary nguồn. Chia dải làm mất chi tiết điểm liên tục; nhóm nhỏ sau lọc cần đọc kèm N. Không dùng `survived_5y` để khẳng định startup đã được quan sát đủ năm năm. Năm trên slicer là năm thành lập.
 
-## 6. Dựng lại và demo
+## 6. Điều hướng và demo
 
-Bản demo đã hoàn tất: [Reports/PowerBI/PBI02.pbix](../../Reports/PowerBI/PBI02.pbix). Source native cục bộ: `.local/Reporting/Workspace/Source/PowerBI/PBI02/PBI02.pbip`, model hiện lưu theo TMDL sau khi Desktop chuyển đổi từ TMSL. Mở bằng Desktop; model Import có dữ liệu đã lưu. Khi cần dữ liệu mới, Refresh từ DW bằng Windows Authentication đã có; nếu máy khác, thay server theo môi trường. Sau khi nạp thành công, kiểm tra các số ở mục 4. PBIX được tạo qua Save As của Desktop, không đổi tên PBIP thành PBIX.
-
-Kịch bản demo: All/All/All → đọc bốn KPI và năm dải PMF → đối chiếu hai cột scaling trong cùng dải → đọc failed/N trong heatmap → chọn tech_saas → thêm Bootstrapped và 2017 → kiểm tra N=211, failure rate=64,45% → xóa slicer và xác nhận trở về 48.000. Click các visual phải giữ KPI và nhóm tham chiếu. Thử trường hợp rỗng bằng page filter founding_year=1900, rồi gỡ page filter trước khi bàn giao.
-
-## 7. Kết quả kiểm tra
-
-| Hạng mục | Kỳ vọng | Thực tế ngày 05/11 | Kết quả | Bằng chứng cục bộ |
-| --- | --- | --- | --- | --- |
-| Nguồn DW hiện tại | Grain/từng giá trị khớp snapshot | 48.000 ID, 912.000 giá trị khớp | Đạt | PBI01/Validation/dw_current_validation.json |
-| Bảng đối chứng | SQL và Python khớp mọi nhóm/KPI; tổng nhóm bảo toàn N/failed; tỷ lệ đúng mẫu số | 309 đối chiếu + 664 kiểm tra tính hợp lệ = 973 đạt; 4 trạng thái | Đạt | PBI02/Validation/reference_validation.json |
-| Tham chiếu và cấu hình source | Trường tồn tại, đúng nguồn SQL, click giữ nhóm; tọa độ trong canvas và không chồng container | 170 kiểm tra source cuối đạt; các tham chiếu Q&A Desktop sinh lại đều trỏ trường còn tồn tại | Đạt | source_validation.json |
-| Model metadata | Thư viện TOM của Desktop đọc được TMDL và liên kết cột sắp thứ tự | Hai bảng, một quan hệ, 6 calculated columns, 8 measures | Đạt ở metadata | model_metadata_validation.json; model_metadata.json |
-| Biên PMF và cờ hành vi | NULL/ngoài miền giữ Unknown; các mốc PMF đúng | Đã chạy 13 ca PMF và 5 ca cờ trong engine DAX; đúng nhãn và thứ tự | Đạt ở Python/DAX | DAX/boundary_pmf.csv; DAX/boundary_flags.csv |
-| Schema source | Cấu trúc JSON hợp lệ | Bản dựng trước native save: 19 tệp, 12 schema, 0 lỗi. Bản cuối do Desktop lưu visual 2.14: URL schema Microsoft trả 404 | Bản dựng đạt; bản native cuối chưa kiểm tra schema đầy đủ | pbir_schema_validation.json; schema_current_availability.json |
-| Nạp model và DAX đang chạy | Hai bảng Ready; mọi nhóm/KPI khớp đối chứng | Refresh qua TOM API gốc; 1.652 kiểm tra tổng hợp SQL/Python/DAX đạt, gồm bốn phạm vi lọc và 18 ca biên | Đạt ở runtime | model_refresh.json; DAX/manifest.json; reference_validation.json |
-| Visual, slicer, click, reset, tooltip | Khớp số, giữ mẫu số, đọc rõ | 244 kiểm tra UI đạt, không thiếu ca; ảnh cuối xác minh xanh lá, nhãn và các đường trục đã căn | Đạt | ui_numeric_validation.json; UI/*.txt; ảnh ở mục 8 |
-| Không dữ liệu | Rate BLANK, N=0; không hiển thị 0% | Year=1900: UI N=0, ba tỷ lệ BLANK, hai biểu đồ không có cột và heatmap không có ô dữ liệu. Sau thử đã gỡ page filter | Đạt ở dữ liệu và UI | UI/empty_year_1900_AX.txt; 05_KhongDuLieu.jpg |
-| PBIX và mở lại | File thật có model Import, mở được | 1.143.416 byte; DataModel 1.127.894 byte; ZIP không lỗi; 16 JSON báo cáo khớp source; đã đóng/mở lại và chạy lại DAX | Đạt | pbix_validation.json; UI/reopened_pbix_AX.txt; 06_MoLaiPBIX.jpg |
-
-Công cụ tái lập giữ ở `.local/Reporting/Workspace/Source/Reporting/`: `build_pbi02.py`, `style_pbi02.py`, `PBI02_Reference.sql`, `Export_PBI02_Reference.ps1`, `Export_PBI02_DAX.ps1`, `validate_pbi02.py`, `validate_pbi02_ui.py`, `validate_pbir.py`, `audit_pbi02_source.py`, `Validate_PBI02_Model.ps1`, `Refresh_PBI02_Model.ps1`. Đối chứng và kết quả ở `.local/Reporting/PBI02/Validation`. `style_pbi02.py` chỉ chạy khi dự án đã đóng; mặc định gỡ page filter kiểm thử, cờ `--empty-test` chỉ dùng trong QA. Không để bộ lọc thử trong PBIX bàn giao. PBI02 đã đạt chức năng để tiếp tục PBI03.
-
-
-<details>
-<summary><strong>DAX phân nhóm đang dùng trong model</strong></summary>
-
-Tạo từng calculated column riêng. Sắp PMF band theo PMF order, Scaling label theo Scaling order, Validation label theo Validation order.
+Trang **Segment details** được ẩn trong chế độ đọc, bật **Keep all filters**. Nhấp phải một điểm nguồn → Drill through → Segment details. Ba card Startups / Failed startups / Failure rate mô tả toàn phân đoạn; bar **Recorded reasons for failure** dùng `Dim_Outcome[failure_reason]`, sắp giảm dần, trục 0–100%, visual filter `outcome = "failed"` và `[N] > 0`.
 
 ```dax
-PMF band = VAR x = Startup[product_market_fit_score] RETURN SWITCH(TRUE(), ISBLANK(x) || x < 0 || x > 10, "Unknown", x < 2, "0–<2", x < 4, "2–<4", x < 6, "4–<6", x < 8, "6–<8", "8–10")
-
-PMF order = VAR x = Startup[product_market_fit_score] RETURN SWITCH(TRUE(), ISBLANK(x) || x < 0 || x > 10, 6, x < 2, 1, x < 4, 2, x < 6, 3, x < 8, 4, 5)
-
-Scaling label = IF(ISBLANK(Startup[premature_scaling]), "Unknown", SWITCH(Startup[premature_scaling], 0, "Không scaling", 1, "Có scaling", "Unknown"))
-
-Scaling order = IF(ISBLANK(Startup[premature_scaling]), 3, SWITCH(Startup[premature_scaling], 0, 1, 1, 2, 3))
-
-Validation label = IF(ISBLANK(Startup[did_customer_validation]), "Unknown", SWITCH(Startup[did_customer_validation], 0, "Không validation", 1, "Có validation", "Unknown"))
-
-Validation order = IF(ISBLANK(Startup[did_customer_validation]), 3, SWITCH(Startup[did_customer_validation], 0, 1, 1, 2, 3))
+Failure reason share = DIVIDE([N], CALCULATE([N], REMOVEFILTERS(Dim_Outcome[failure_reason])))
 ```
 
-</details>
+Mẫu số vẫn giữ outcome=failed và mọi điều kiện của phân đoạn. Table **Startups in the selected segment** giữ cả failed và outcome khác; gồm startup ID, industry, funding, founding year, outcome, failure reason cùng các trường đặc thù của báo cáo. Nút **Back** trở về trang nguồn (Ctrl+click khi đang chỉnh sửa trong Desktop). Nhấp từ series/ô Matrix nhận thêm scaling/economics nên không đối chiếu nhầm với N của cả band. Trang ẩn phục vụ điều hướng, không phải cơ chế bảo mật.
 
-## 8. Kiểm tra lại và ảnh minh họa
+Drill field **Fact_Startup[PMF band]**; nguồn FailureByPMF hoặc PMFScaling. PMF 0–<2: N=6.025, F=4.858, no_market_need=3.013/4.858=62,02%, ran_out_of_cash=17,60%. PMF 8–10: N=3.440, F=1.605; cash=37,38%, market=21,18%, team=20,31%. Table thêm product_market_fit_score, Validation label, Scaling label.
 
-Các lệnh dưới đây chạy từ thư mục repo. Với source TMDL, chạy trình đọc metadata trước source audit và exporter DAX để có metadata JSON mới nhất:
+Ba slicer tech_saas + Bootstrapped + 2017: N=211, F=136, rate=64,45498%; reset về All trước bàn giao.
 
-```powershell
-& .local/Reporting/Workspace/Source/Reporting/Validate_PBI02_Model.ps1
-python -B .local/Reporting/Workspace/Source/Reporting/audit_pbi02_source.py
-```
+## 7. Bố cục chính thức
 
-Mở đúng PBI02.pbix trong Desktop, tránh mở đồng thời nhiều bản PBI02, rồi đối chiếu DAX và bằng chứng UI:
+Canvas **1280 × 800**; một trang chính **PMF and execution**.
 
-```powershell
-& .local/Reporting/Workspace/Source/Reporting/Export_PBI02_DAX.ps1
-python -B .local/Reporting/Workspace/Source/Reporting/validate_pbi02.py --require-dax
-python -B .local/Reporting/Workspace/Source/Reporting/validate_pbi02_ui.py --require-all
-```
+| Object | X | Y | Width | Height |
+|---|---:|---:|---:|---:|
+| Title | 32 | 8 | 1216 | 60 |
+| IndustrySlicer | 32 | 76 | 400 | 88 |
+| FundingSlicer | 440 | 76 | 400 | 88 |
+| YearSlicer | 848 | 76 | 400 | 88 |
+| KPI 0 | 32 | 176 | 286 | 72 |
+| KPI 1 | 342 | 176 | 286 | 72 |
+| KPI 2 | 652 | 176 | 286 | 72 |
+| KPI 3 | 962 | 176 | 286 | 72 |
+| FailureByPMF | 772 | 264 | 476 | 296 |
+| PMFScaling | 32 | 264 | 716 | 328 |
+| ValidationScaling | 32 | 608 | 716 | 176 |
+| ReadingNote | 772 | 608 | 476 | 176 |
 
-Exporter chỉ đọc model đang chạy, dùng bảng DAX tạm để thử biên; không chèn startup giả vào DW/model. Cờ `--require-dax` trả lỗi nếu thiếu kết quả DAX hoặc chưa chạy hai bộ ca biên. Chế độ offline mặc định vẫn bắt buộc đủ bốn bộ đối chứng Python và SQL; thiếu tệp không được coi là kiểm tra đạt.
+## 8. Nghiệm thu và tái lập
 
-Trình kiểm tra UI đọc các capture đã chụp thực tế; chạy lệnh không tự thao tác lại slicer hoặc chụp ảnh mới. Khi thay đổi công thức, trường hoặc tương tác, phải thực hiện lại các ca ở mục 4 và 6 rồi thay capture tương ứng.
+Chạy lại từ **PBIX chính thức đã mở lại**: 18 truy vấn hồi quy, 79 dòng, **494 giá trị không sai khác** so với các bảng đối chứng trước đổi model. Toàn bộ ba report: 72 truy vấn hồi quy + 33 truy vấn nghiệm thu; 3.292 giá trị hồi quy và 528 kiểm tra cấu hình/SQL–DAX đạt. Live metadata sau mở lại khớp 81 thuộc tính DAX/sort/format/hierarchy trên cả ba. Đây là kết quả đợt 16–17/11, tách khỏi nghiệm thu lịch sử 05/11.
 
-Ảnh ở `.local/Reporting/Workspace/Images/Reporting/PBI02/`:
+Bằng chứng và mã giữ tại `.local/Reporting/Update_20261116/`: `PBI0x_regression.json`, `PBI0x_acceptance.json`, `PBI0x_reopened_all.json`, `PBI0x_reopened_model.json`, `regression_comparison.json`, `final_audit.json`, `reopened_model_validation.json`, `pbix_manifest.json`, `UI/PBI0x_Reopened_Final.png` và log AX tương ứng. Chạy `runtime.ps1` với QueryBatch `_queries_en.json` / `_acceptance_queries_en.json` khi mỗi report chỉ mở một bản. `compare_regression.py` và `audit_final.py` kiểm kết quả đã xuất, không tự thao tác UI. Snapshot/CSV đối chứng lịch sử vẫn giữ ở `.local/Reporting/Workspace` và các thư mục Validation cũ.
 
-- `01_MacDinh.jpg`, `06_MoLaiPBIX.jpg`: bố cục xanh lá cuối, đủ 48.000 startup; bản 06 chụp từ PBIX đã mở lại.
-- `02_Tooltip_PMF.jpg`: tooltip nhóm PMF 0–<2, N=6.025 và failed=4.858.
-- `03_Loc_TechSaaS.jpg`, `04_Loc_KetHop.jpg`: bằng chứng lọc ngành và ba slicer kết hợp; chụp trước lần chỉnh màu cuối. Cấu hình dữ liệu/tương tác giữ nguyên, bố cục và màu cuối xem ảnh 01/06.
-- `07_GhiChuChung.jpg`: ghi chú cuối đã ghi rõ phạm vi hai biểu đồ cột, heatmap, dải PMF và toàn báo cáo; giữ bố cục biểu đồ nhóm bên trái theo điều chỉnh của người dùng.
-- `05_KhongDuLieu.jpg`: page filter năm 1900, N=0 và tỷ lệ BLANK.
+Source chỉnh sửa hiện hành: `.local/Reporting/Workspace/Source/PowerBI/PBI02_v2/PBI02.pbip`; chỉ sửa file dự án khi project đã đóng. PBIX được lưu bằng Save As native của Desktop, có dữ liệu Import. Refresh cần SQL Server; không chạy ETL/deploy Cube để mở file.
 
-PBIX SHA-256 lúc bàn giao: `a547d451a5c8149bc945155c149e433bcc3e2334c5d43c350bb1cc6d5bc47638`. Các capture cũ còn phục vụ đối chiếu số liệu được giữ làm bằng chứng; không phải tệp tạm.
+SHA-256 bản bàn giao: `20f22f06df9b0572f376cdb33ed1088226f25b6ee96aa5a9eba740a5c5765ac7`. Bản gốc: `.local/Reporting/Backup_20261116/PBI02.pbix`, hash `a547d451a5c8149bc945155c149e433bcc3e2334c5d43c350bb1cc6d5bc47638`.
+
+Giới hạn: schema visualContainer 2.14 công khai từng trả HTTP 404 ở đợt cũ; đợt này **chưa xác thực toàn bộ bằng schema công khai**. Mở/render Desktop, model, DAX và dữ liệu đã kiểm riêng. Dữ liệu mô phỏng; liên hệ không chứng minh nhân quả, runway là ban đầu, vốn không phải khoản lỗ/ROI; không dùng survived_5 y để khẳng định đã quan sát đủ năm năm.
+
+
+## Bản lưu sau mốc nghiệm thu — kiểm kê18/11/2026
+
+SHA-256 hiện tại `2ffaab6765e72157e83032c91619c208a97418e27469a466d46b15f8d0e37d25`; 1,563,344bytes. Khác hash của mốc nghiệm thu phía trên. ZIP hợp lệ; Report/theme JSON không khác source mốcQA. DataModel binary đã đổi; chưa requery model của bản lưu này trong đợt Looker. Giữ nguyên PBIX hiện tại; sourcePBIPv2/ảnh và kết quả hồi quy phía trên thuộc mốcQA. Trước sửa tiếp phải export mới từ PBIX, kiểm lại All/model; xem [handoff](HANDOFF_REPORTING.md).
