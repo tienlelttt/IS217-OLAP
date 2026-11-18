@@ -23,7 +23,7 @@ Giữ DW/ETL/SSAS/MDX/Chương 1–3; không đổi ownership/sharing/dataset. �
 
 ## Nguồn và công thức hiện hành
 
-Embedded source `Startup Survival_DW_20261103`, CSV Upload, snapshot một dòng mỗi startup_id, 48.000 ID không rỗng/duy nhất, 19 trường gốc. CSV SHA-256 `3e1eb02e137c2c64ca502a5eb6dc264605b2f2f3a3c4c78a23fa67231003fb0b`. Mỗi nguồn embedded giữ 35 trường gồm raw fields, Record Count và calculated fields dùng chung. Không upload nối thêm, đổi quyền/chủ sở hữu hay sửa DW. Snapshot không tự refresh theo DW.
+Embedded source `Startup Survival_DW_20261103`, CSV Upload, snapshot một dòng mỗi startup_id, 48.000 ID không rỗng/duy nhất, 19 trường gốc. CSV SHA-256 `3e1eb02e137c2c64ca502a5eb6dc264605b2f2f3a3c4c78a23fa67231003fb0b`. Mỗi nguồn embedded giữ 36 trường gồm raw fields, Record Count và calculated fields dùng chung. Không upload nối thêm, đổi quyền/chủ sở hữu hay sửa DW. Snapshot không tự refresh theo DW.
 
 | Metric | Công thức |
 |---|---|
@@ -35,7 +35,7 @@ Embedded source `Startup Survival_DW_20261103`, CSV Upload, snapshot một dòng
 
 **Điều chỉnh sau thử native:** COUNT_DISTINCT tạo cảnh báo “bad reaggregation” với CSV Upload; đổi COUNT loại được cảnh báo, giữ mọi số. COUNT bằng COUNT_DISTINCT trong mọi tập con vì grain đã được kiểm. Validator phải chặn ID thiếu/trùng trước khi thay snapshot; không dùng COUNT nếu nguồn đổi grain. Không bình quân tỷ lệ nhóm con. Các means tính lại trên dòng startup sau lọc.
 
-`founding_year`: Number, Default aggregation None. Ba controls Industry / Funding source / Founding year, sort dimension Ascending, metric N. Không failed-only ở cấp trang. Cross-filtering OFF trên cả ba chart; dùng controls để Slice/Dice. N/F rỗng hiện 0, rate/mean hiện No data. Filter QA năm 1900 đã gỡ trước bàn giao.
+`founding_year`: Number, Default aggregation None. Ba controls Industry / Funding source / Founding year, sort dimension Ascending, metric N. Control Funding source dùng trường tính `Funding source label` (CASE WHEN funding_path = … → Bootstrapped / Angel / VC Seed / VC Series A+, ELSE Unknown), tên hiển thị Funding source; lọc theo nhãn tương đương lọc mã gốc. Không failed-only ở cấp trang. Cross-filtering OFF trên cả ba chart; dùng controls để Slice/Dice. N/F rỗng hiện 0, rate/mean hiện No data. Filter QA năm 1900 đã gỡ trước bàn giao.
 
 ## Phong cách đã chốt
 
