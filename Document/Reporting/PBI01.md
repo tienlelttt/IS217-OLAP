@@ -1,6 +1,6 @@
 # PBI01 — Startup capital and outcomes
 
-Cập nhật **17/11/2026** sau nghiệm thu bản PBIX đã lưu, đóng và mở lại. [PBIX](../../Reports/PowerBI/PBI01.pbix) · [Phạm vi sáu báo cáo](../BAO_BIEU.md) · [Biên bản nghiệm thu](../../.local/Reporting/Update_20261116/BAO_CAO_NGHIEM_THU.md).
+Cập nhật **18/11/2026**: bản PBIX hiện hành đã sửa trình bày, model không đổi (mục cuối). [PBIX](../../Reports/PowerBI/PBI01.pbix) · [Phạm vi sáu báo cáo](../BAO_BIEU.md) · Biên bản nghiệm thu cục bộ, không có trong Git: `.local/Reporting/Update_20261116/BAO_CAO_NGHIEM_THU.md`.
 
 ## 1. Nội dung và giao diện
 
@@ -152,7 +152,7 @@ Bằng chứng và mã giữ tại `.local/Reporting/Update_20261116/`: `PBI0x_r
 
 Source chỉnh sửa hiện hành: `.local/Reporting/Workspace/Source/PowerBI/PBI01_v2/PBI01.pbip`; chỉ sửa file dự án khi project đã đóng. PBIX được lưu bằng Save As native của Desktop, có dữ liệu Import. Refresh cần SQL Server; không chạy ETL/deploy Cube để mở file.
 
-SHA-256 bản bàn giao: `1e292f5e7d09d8935273903e39a76eb4e5f9556972282287a2d794f0cf60453c`. Bản gốc: `.local/Reporting/Backup_20261116/PBI01.pbix`, hash `8774a949295bfb9dfb3f7548042eafb72a49cac7edaebb8095e3b20afd6b33f6`.
+SHA-256 tại mốc nghiệm thu 17/11: `1e292f5e7d09d8935273903e39a76eb4e5f9556972282287a2d794f0cf60453c`; bản hiện hành 18/11: `f6ce78bb5b75e5ce9c9dadbad1eab724eaa1f11b87c0aeb19f055559c9873c61` (mục cuối). Bản gốc: `.local/Reporting/Backup_20261116/PBI01.pbix`, hash `8774a949295bfb9dfb3f7548042eafb72a49cac7edaebb8095e3b20afd6b33f6`.
 
 Giới hạn: schema visualContainer 2.14 công khai từng trả HTTP 404 ở đợt cũ; đợt này **chưa xác thực toàn bộ bằng schema công khai**. Mở/render Desktop, model, DAX và dữ liệu đã kiểm riêng. Dữ liệu mô phỏng; liên hệ không chứng minh nhân quả, runway là ban đầu, vốn không phải khoản lỗ/ROI; không dùng survived_5 y để khẳng định đã quan sát đủ năm năm.
 
@@ -196,6 +196,6 @@ INNER JOIN dbo.Dim_Outcome AS o ON o.outcome_key = f.outcome_key;
 
 ## Sửa trình bày và kiểm lại model — 18/11/2026
 
-Bản hiện hành SHA-256 `f6ce78bb5b75e5ce9c9dadbad1eab724eaa1f11b87c0aeb19f055559c9873c61`. So với bản lưu 17/11 (`c97084af…bcb23d`) chỉ đổi ba visual: Reading notes về đúng khung 832/668/416/216, thẳng hàng với Grouping and totals; FailureByFunding cao 188, CapitalVsStartups y424/cao 228, nhãn dữ liệu 10 pt và khoảng cách nhóm 10% để nhãn Startup share không đè thanh Capital share. Gỡ tab DAX query view "Query 1" còn lại từ kiểm thử. Model không đổi.
+Bản hiện hành SHA-256 `f6ce78bb5b75e5ce9c9dadbad1eab724eaa1f11b87c0aeb19f055559c9873c61`. So với bản lưu 17/11 (`c97084af…bcb23d`) chỉ đổi ba visual: Reading notes về đúng khung 832/668/416/216, thẳng hàng với Grouping and totals; FailureByFunding cao 188, CapitalVsStartups y 424/cao 228, nhãn dữ liệu 10 pt và khoảng cách nhóm 10% để nhãn Startup share không đè thanh Capital share. Gỡ tab DAX query view "Query 1" còn lại từ kiểm thử. Model không đổi.
 
 Đã mở bản lưu mới và requery chỉ đọc: 7 bảng Import, 6 quan hệ một chiều; All 48.000/31.587/65,80625%; tech_saas+2017 538/368; vốn 77.163.873.000 USD, median 111.000; heatmap 44 ô, N nhỏ nhất 270; Grand total 48.000/31.587. Bản trước sửa giữ cục bộ tại `.local/Reporting/Fix_P2_20261118/Backup`.

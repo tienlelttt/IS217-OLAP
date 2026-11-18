@@ -1,6 +1,6 @@
 # PBI02 — Product–market fit and execution
 
-Cập nhật **17/11/2026** sau nghiệm thu bản PBIX đã lưu, đóng và mở lại. [PBIX](../../Reports/PowerBI/PBI02.pbix) · [Phạm vi sáu báo cáo](../BAO_BIEU.md) · [Biên bản nghiệm thu](../../.local/Reporting/Update_20261116/BAO_CAO_NGHIEM_THU.md).
+Cập nhật **18/11/2026**: bản PBIX hiện hành đã sửa trình bày, model không đổi (mục cuối). [PBIX](../../Reports/PowerBI/PBI02.pbix) · [Phạm vi sáu báo cáo](../BAO_BIEU.md) · Biên bản nghiệm thu cục bộ, không có trong Git: `.local/Reporting/Update_20261116/BAO_CAO_NGHIEM_THU.md`.
 
 ## 1. Nội dung và giao diện
 
@@ -133,7 +133,7 @@ Trang **Segment details** được ẩn trong chế độ đọc, bật **Keep a
 Failure reason share = DIVIDE([N], CALCULATE([N], REMOVEFILTERS(Dim_Outcome[failure_reason])))
 ```
 
-Mẫu số vẫn giữ outcome=failed và mọi điều kiện của phân đoạn. Table **Startups in the selected segment** giữ cả failed và outcome khác; gồm startup ID, industry, funding, founding year, outcome, failure reason cùng các trường đặc thù của báo cáo. Nút **Back** trở về trang nguồn (Ctrl+click khi đang chỉnh sửa trong Desktop). Nhấp từ series/ô Matrix nhận thêm scaling/economics nên không đối chiếu nhầm với N của cả band. Trang ẩn phục vụ điều hướng, không phải cơ chế bảo mật.
+Mẫu số vẫn giữ outcome=failed và mọi điều kiện của phân đoạn. Table **Startups in the selected segment** giữ cả failed và outcome khác; gồm startup ID, industry, funding, founding year, outcome, failure reason cùng các trường đặc thù của báo cáo. Nút **Back** trở về trang nguồn (Ctrl+click khi đang chỉnh sửa trong Desktop). Nhấp từ một series của PMFScaling nhận thêm điều kiện scaling nên không đối chiếu nhầm với N của cả band. Trang ẩn phục vụ điều hướng, không phải cơ chế bảo mật.
 
 Drill field **Fact_Startup[PMF band]**; nguồn FailureByPMF hoặc PMFScaling. PMF 0–<2: N=6.025, F=4.858, no_market_need=3.013/4.858=62,02%, ran_out_of_cash=17,60%. PMF 8–10: N=3.440, F=1.605; cash=37,38%, market=21,18%, team=20,31%. Table thêm product_market_fit_score, Validation label, Scaling label.
 
@@ -166,7 +166,7 @@ Bằng chứng và mã giữ tại `.local/Reporting/Update_20261116/`: `PBI0x_r
 
 Source chỉnh sửa hiện hành: `.local/Reporting/Workspace/Source/PowerBI/PBI02_v2/PBI02.pbip`; chỉ sửa file dự án khi project đã đóng. PBIX được lưu bằng Save As native của Desktop, có dữ liệu Import. Refresh cần SQL Server; không chạy ETL/deploy Cube để mở file.
 
-SHA-256 bản bàn giao: `20f22f06df9b0572f376cdb33ed1088226f25b6ee96aa5a9eba740a5c5765ac7`. Bản gốc: `.local/Reporting/Backup_20261116/PBI02.pbix`, hash `a547d451a5c8149bc945155c149e433bcc3e2334c5d43c350bb1cc6d5bc47638`.
+SHA-256 tại mốc nghiệm thu 17/11: `20f22f06df9b0572f376cdb33ed1088226f25b6ee96aa5a9eba740a5c5765ac7`; bản hiện hành 18/11: `844b90a400998c3d5ecc1a1ec2114ab5e033b9870e2199c84a76370c051a9f69` (mục cuối). Bản gốc: `.local/Reporting/Backup_20261116/PBI02.pbix`, hash `a547d451a5c8149bc945155c149e433bcc3e2334c5d43c350bb1cc6d5bc47638`.
 
 Giới hạn: schema visualContainer 2.14 công khai từng trả HTTP 404 ở đợt cũ; đợt này **chưa xác thực toàn bộ bằng schema công khai**. Mở/render Desktop, model, DAX và dữ liệu đã kiểm riêng. Dữ liệu mô phỏng; liên hệ không chứng minh nhân quả, runway là ban đầu, vốn không phải khoản lỗ/ROI; không dùng survived_5 y để khẳng định đã quan sát đủ năm năm.
 

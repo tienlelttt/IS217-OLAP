@@ -280,10 +280,14 @@ Bảng ma trận dưới đây đối chiếu các câu hỏi truy vấn nghiệ
 | **Q13 / MDX 13** | Top 3/Bottom 3 tăng trưởng số startup theo năm hợp lệ | `Fact Startup Count`, `Prev Year Startups`, `YoY Growth %` | `Dim_Time.Founding Year` | Lọc prior count rỗng/0 trước `TopCount`, `BottomCount`, `Union`; kiểm tra lịch năm liên tục. |
 | **Q14 / MDX 14** | Drilldown cohort thành lập xuống từng năm | `Fact Startup Count`, `Total Raised Usd`, `Avg Years To Outcome` | `Dim_Time.Founding Cohorts` (`Founding Period` → `Founding Year`) | `DrilldownLevel`; Time Hierarchy cũ đã được xóa. |
 | **Q15 / MDX 15** | Top 5 ngành có runway bình quân dưới ngưỡng phân tích `< 19`, xếp theo burn rate | `Fact Startup Count`, `Avg Monthly Burn Rate`, `Avg Runway Months`, `Total Raised Usd` | `Dim_Industry.Industry` | `Filter`, `Order(..., BDESC)`, `Head(..., 5)`. |
-| **Power BI Dash 1** | Executive Overview & Survival Rate | `survived_5y`, `total_raised_usd`, `years_to_outcome` | `Dim_Time`, `Dim_Industry`, `Dim_Outcome` | Biểu đồ Column, Donut, Treemap [cite: 26]. |
-| **Power BI Dash 2** | Financial Health & Burn Rate | `monthly_burn_rate`, `runway_months`, `total_raised_usd`, `unit_economics_score` | `Dim_Funding`, `Dim_Industry`, `Dim_Outcome` | Biểu đồ Scatter Plot, Matrix, Bar chart [cite: 26]. |
-| **Power BI Dash 3** | Execution Risk Diagnostics | `product_market_fit_score`, `cofounder_conflict`, `failed` | `Dim_Execution`, `Dim_Outcome`, `Dim_Founder` | Biểu đồ Matrix Heatmap, Pareto Chart [cite: 26]. |
-| **Looker Reports 1-3** | Industry, Investor, Founder Reports | Tất cả các Measures & Thang điểm | Tất cả 6 Bảng Chiều | Tabular Benchmark, Risk Matrix, Scorecards [cite: 27]. |
+| **PBI01** | Startup capital and outcomes | `startup_id` (N), `failed`, `total_raised_usd` (tổng, median, tỷ trọng) | `Dim_Industry` (Sector → Industry), `Dim_Funding`, `Dim_Time.Founding Year` | KPI cards, bar, heatmap ngành × funding, Matrix Grouping and Totals có subtotal/Grand total. |
+| **PBI02** | Product–market fit and execution | `startup_id`, `failed`, `product_market_fit_score` (chia dải) | `Dim_Execution` (Validation, Scaling), `Dim_Industry`, `Dim_Funding`, `Dim_Time`, `Dim_Outcome` | Cột theo PMF band, heatmap Validation × Scaling, drill-through Segment details theo PMF band. |
+| **PBI03** | Initial runway and unit economics | `startup_id`, `failed`, `runway_months`, `unit_economics_score` (chia dải) | `Dim_Industry`, `Dim_Funding`, `Dim_Time`, `Dim_Outcome` | Cột theo runway/economics band, heatmap 15 ô, drill-through Segment details theo runway band. |
+| **LS01** | Industry outcomes and recorded failure reasons | `startup_id`, `failed` | `Dim_Industry`, `Dim_Outcome.failure_reason`, `Dim_Funding`, `Dim_Time` | Table with bars, Pareto combo hai trục, stacked 100%. |
+| **LS02** | Founder experience and outcomes | `startup_id`, `failed` | `Dim_Founder` (`founder_prior_exits`, `domain_experience_years`), `Dim_Industry`, `Dim_Funding`, `Dim_Time` | Hai bar và pivot 3 × 3 rate + N. |
+| **LS03** | Team conflict and completeness | `startup_id`, `failed`, `cofounder_conflict`, `team_completeness` (chia dải, mean) | `Dim_Industry`, `Dim_Funding`, `Dim_Time` | Hai bar và pivot 5 × 5 rate + N. |
+
+Failure rate trên báo biểu = `SUM(failed) / số startup`, cùng định nghĩa với measure `Failure Rate %` của Cube. Các dải PMF, runway, economics, conflict, completeness là nhóm mô tả tính từ cột Fact, không phải attribute có sẵn trong Dimension. Báo biểu không dùng `survived_5y` và `monthly_burn_rate`. Đặc tả chi tiết ở `Document/BAO_BIEU.md` và `Document/Reporting/`.
 
 ---
 

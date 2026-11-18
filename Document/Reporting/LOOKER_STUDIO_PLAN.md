@@ -7,19 +7,19 @@ Cập nhật 18/11/2026. **LS01–03 đã triển khai live và nghiệm thu**, 
 | Vấn đề | Quyết định đã áp dụng |
 |---|---|
 | Lặp PBI funding/PMF/runway | LS01 ngành/lý do, LS02 hai loại kinh nghiệm founder, LS03 conflict/completeness |
-| Tám màu/88nhãn stackedLS01 | Ba nhãn cố định+Other gộp5 nhãn; Pareto đủ8; màu theo giá trị, không Top3 động |
-| Mẫu số failed-only | Chỉ2 chart reasonLS01 có failed=1; mọi KPI/rate và LS02/03 giữ toàn outcome |
-| COUNT_DISTINCT cảnh báoCSVUpload | COUNT sau kiểm grain1:1; sửa cả source, chart-local và hidden sort; không đổi dữ liệu ép baseline |
-| Segoe UI không có | Người dùng chọn Arial cho3 Looker; PBIX giữ Segoe UI |
-| Ba màu PBI đã dùng | Theo người dùng đổi LS01cam đào, LS02vàng kem, LS03hồng phấn |
-| Khoảng trắng/font nhỏ | Một trang1280×960; hai chart căn đều, khối dưới trái860/notes phải340; không full ngang |
-| Pivot không có chuỗi DAX | Numeric Failure rate+N;9ô/25ô; native resize đủ cột, không bỏ nhóm |
-| Heatmap tương đối/copy refs | Năm khoảng rate cố định0–100%; chỉ rate được tô; rebind2 conditions và appearance sau copy |
-| Profile/score | Mã2=Prior successful exit; scorebiên2/4/6/8/10; experiencebiên5/10; Unknown ngoài miền/NULL |
-| Rỗng và tương tác | Filter1900 thử thật rồi gỡ; không coi bỏ chọn tất cả là rỗng; cross-filterOFF |
-| Kết luận | Dữ liệu mô phỏng chỉ mô tả liên hệ, không nhân quả/đầu tư; không thêm burn/survived5Y/gauge/pie |
+| Tám màu/88 nhãn stacked LS01 | Ba nhãn cố định+Other gộp 5 nhãn; Pareto đủ 8; màu theo giá trị, không Top 3 động |
+| Mẫu số failed-only | Chỉ 2 chart reason LS01 có failed=1; mọi KPI/rate và LS02/03 giữ toàn outcome |
+| COUNT_DISTINCT cảnh báo CSV Upload | COUNT sau kiểm grain 1:1; sửa cả source, chart-local và hidden sort; không đổi dữ liệu ép baseline |
+| Segoe UI không có | Người dùng chọn Arial cho 3 Looker; PBIX giữ Segoe UI |
+| Ba màu PBI đã dùng | Theo người dùng đổi LS01 cam đào, LS02 vàng kem, LS03 hồng phấn |
+| Khoảng trắng/font nhỏ | Một trang 1280 × 960; hai chart căn đều, khối dưới trái 860/notes phải 340; không full ngang |
+| Pivot không có chuỗi DAX | Numeric Failure rate+N; 9 ô/25 ô; native resize đủ cột, không bỏ nhóm |
+| Heatmap tương đối/copy refs | Năm khoảng rate cố định 0–100%; chỉ rate được tô; rebind 2 conditions và appearance sau copy |
+| Profile/score | Mã 2=Prior successful exit; score biên 2/4/6/8/10; experience biên 5/10; Unknown ngoài miền/NULL |
+| Rỗng và tương tác | Filter 1900 thử thật rồi gỡ; không coi bỏ chọn tất cả là rỗng; cross-filter OFF |
+| Kết luận | Dữ liệu mô phỏng chỉ mô tả liên hệ, không nhân quả/đầu tư; không thêm burn/survived 5Y/gauge/pie |
 
-Giữ DW/ETL/SSAS/MDX/Chương 1–3; không đổi ownership/sharing/dataset. Đã làm LS01→LS02→LS03. Named version trước sửa LS01 được giữ. Đợt dựng ban đầu chưa commit/push; ngày18/11 người dùng đã yêu cầu công bố các phần quan trọng theo8nhóm trong HANDOFF_REPORTING.md, giữ Word/PDF ở máy.
+Giữ DW/ETL/SSAS/MDX/Chương 1–3; không đổi ownership/sharing/dataset. Đã làm LS01→LS02→LS03. Named version trước sửa LS01 được giữ. Đợt dựng ban đầu chưa commit/push; ngày 18/11 người dùng đã yêu cầu công bố các phần quan trọng theo 8 nhóm trong HANDOFF_REPORTING.md, giữ Word/PDF ở máy.
 
 ## Nguồn và công thức hiện hành
 
@@ -51,17 +51,17 @@ Link `?hl=en` mở UI tiếng Anh; chrome dịch vụ còn phụ thuộc locale 
 | LS02 | #E6CF82 | #FFFCF0;#FAF3D9;#F3E5B5;#E6CF82;#D9B95F |
 | LS03 | #DCA4BC | #FCF5F8;#F5E5ED;#EBC7D7;#DCA4BC;#CB88A6 |
 
-Khoảng[0,.2),[.2,.4),[.4,.6),[.6,.8),[.8,1]; thiếu trắng, N trắng. Customcolor cần nhập hex rồi Tab để commit RGB. Tọa độ actual trong LS01–03.md. LS01 hai chart 600 ×430 tại y 220, khối dưới 860 ×270/notes 340 ×270 tại y 670. LS02/03 hai chart 600 ×380 tại y 220; pivot 860 ×320(LS02)/330(LS03), notes 340 ×320 tại y 620. Cả ba title/controls/KPI tại y 10/70/140; cặp chartx 30/650, khối dướix 30/910. Đây là cấu hình đã lưu, không prototype.
+Khoảng[0,.2),[.2,.4),[.4,.6),[.6,.8),[.8,1]; thiếu trắng, N trắng. Customcolor cần nhập hex rồi Tab để commit RGB. Tọa độ actual trong LS01–03.md. LS01 hai chart 600 × 430 tại y 220, khối dưới 860 × 270/notes 340 × 270 tại y 670. LS02/03 hai chart 600 × 380 tại y 220; pivot 860 × 320(LS02)/330(LS03), notes 340 × 320 tại y 620. Cả ba title/controls/KPI tại y 10/70/140; cặp chartx 30/650, khối dướix 30/910. Đây là cấu hình đã lưu, không prototype.
 
 ## Tái lập và giới hạn
 
-Chạy từ repo: `python -X utf8 Source/Reporting/validate_looker_source.py --csv .local/Reporting/Workspace/Data/Reporting/StartupReporting_DW_20261103.csv --output-dir .local/Reporting/Handoff_20261117`. Python stdlib, chỉ đọcCSV, không Google/DW. ID thiếu/trùng hay baseline khác trả lỗi; phải tìm nguyên nhân/version trước đổi công thức. Mọi tập con của grain1:1 giữ COUNT=COUNT_DISTINCT.
+Chạy từ repo: `python -X utf8 Source/Reporting/validate_looker_source.py --csv .local/Reporting/Workspace/Data/Reporting/StartupReporting_DW_20261103.csv --output-dir .local/Reporting/Handoff_20261117`. Python stdlib, chỉ đọc CSV, không Google/DW. ID thiếu/trùng hay baseline khác trả lỗi; phải tìm nguyên nhân/version trước đổi công thức. Mọi tập con của grain 1:1 giữ COUNT=COUNT_DISTINCT.
 
-Calculated dimensions: Founder profile CASE mã 0/1/2; Industry experience CASE0≤x<5/5≤x<10/x≥10; hai score CASE0≤x<2/2≤x<4/4≤x<6/6≤x<8/8≤x≤10; ELSEUnknown. Numeric order fields default aggregationNone. LS02 sort MIN raw numericASC; LS03 displayed bandASC; LS01 industry sort common source rateDESC. Không AVG các phần trăm. Pareto Percent of total+RunningSUM, Ignore canvas filtersOFF, phải đổi thứ tự theo count sau lọc.
+Calculated dimensions: Founder profile CASE mã 0/1/2; Industry experience CASE 0≤x<5/5≤x<10/x≥10; hai score CASE 0≤x<2/2≤x<4/4≤x<6/6≤x<8/8≤x≤10; ELSE Unknown. Numeric order fields default aggregation None. LS02 sort MIN raw numeric ASC; LS03 displayed band ASC; LS01 industry sort common source rate DESC. Không AVG các phần trăm. Pareto Percent of total+RunningSUM, Ignore canvas filters OFF, phải đổi thứ tự theo count sau lọc.
 
 ## Nghiệm thu 17–18/11/2026
 
-Đã chạy UI All, tech_saas, bootstrapped, tổ hợp ba controls, năm2008, năm2021 và filter tạm1900; click chart giữ KPI; Reset/mở lại All. Cả ba chart và các KPI không còn cảnh báo dữ liệu trong Edit. Bộ đối chiếu native UI đạt **1.177 kiểm tra cho cả ba report**; validator nguồn đạt **76 kiểm tra offline/7 phạm vi**. Offline `ui_verified=false` giữ riêng với live manifest `ui_verified=true`.
+Đã chạy UI All, tech_saas, bootstrapped, tổ hợp ba controls, năm 2008, năm 2021 và filter tạm 1900; click chart giữ KPI; Reset/mở lại All. Cả ba chart và các KPI không còn cảnh báo dữ liệu trong Edit. Bộ đối chiếu native UI đạt **1.177 kiểm tra cho cả ba report**; validator nguồn đạt **76 kiểm tra offline/7 phạm vi**. Offline `ui_verified=false` giữ riêng với live manifest `ui_verified=true`.
 
 | Ca | N | Failed | Rate hiển thị |
 |---|---:|---:|---:|
@@ -75,4 +75,4 @@ Calculated dimensions: Founder profile CASE mã 0/1/2; Industry experience CASE0
 
 LS03 không có card Failed riêng; số đó thuộc đối chứng nguồn. Bằng chứng: `.local/Reporting/Update_Looker_20261117/UI`, các `<report>_<scope>.json`, AX, ảnh, ConfigAudit và Before/AfterFormula. Manifest `live_ui_validation.json` và script `verify_delivery.py` chỉ đọc bằng chứng, không tự truy cập dịch vụ. PDF xuất native mỗi report đúng một trang, đã render/kiểm hình. Không coi snapshot này là bằng chứng DW hiện tại đã refresh cùng phiên bản; chưa kiểm mobile vì đây là fixed canvas desktop.
 
-Tài liệu Google: [calculated fields](https://docs.cloud.google.com/data-studio/about-calculated-fields), [running calculations](https://docs.cloud.google.com/data-studio/add-comparison-metrics-and-running-totals), [pivot](https://docs.cloud.google.com/data-studio/pivot-table-reference), [ratio aggregation](https://docs.cloud.google.com/data-studio/what-does-the-unable-to-aggregate-ratio-metrics-error-mean), [UI language](https://docs.cloud.google.com/data-studio/change-user-interface-language). COUNT/CSVUpload là chẩn đoán A/B trong phiên, không suy Google khẳng định mọi connector gặp lỗi đó. PDF là snapshotAll, không thay tương tác; cần quyền editor Google riêng cho người nhận, chưa thay quyền trong đợt này.
+Tài liệu Google: [calculated fields](https://docs.cloud.google.com/data-studio/about-calculated-fields), [running calculations](https://docs.cloud.google.com/data-studio/add-comparison-metrics-and-running-totals), [pivot](https://docs.cloud.google.com/data-studio/pivot-table-reference), [ratio aggregation](https://docs.cloud.google.com/data-studio/what-does-the-unable-to-aggregate-ratio-metrics-error-mean), [UI language](https://docs.cloud.google.com/data-studio/change-user-interface-language). COUNT/CSV Upload là chẩn đoán A/B trong phiên, không suy Google khẳng định mọi connector gặp lỗi đó. PDF là snapshot All, không thay tương tác; cần quyền editor Google riêng cho người nhận, chưa thay quyền trong đợt này.

@@ -96,15 +96,17 @@ Sử dụng **Lược đồ Hình sao (Star Schema)** thuần túy với trung t
 
 Xây dựng mạch kể chuyện dữ liệu (**Data Storytelling**) qua **3 tầng trải nghiệm**:
 
-### A. 3 Báo cáo trên Power BI
-1. **Executive Survival & Market Landscape Dashboard:** Toàn cảnh thị trường Startup, KPI số lượng, tỷ lệ sống sót 5 năm (`survived_5y`), phân bổ theo Ngành nghề và Năm thành lập.
-2. **Financial Health & Burn Rate Diagnostics Dashboard:** Mổ xẻ Nguồn vốn gọi được, Burn rate hàng tháng, Runway và tương quan vốn đầu tư.
-3. **Execution Risk & Founder Profile Diagnostics:** Chẩn đoán rủi ro thất bại, phân tích điểm PMF, mâu thuẫn đồng sáng lập (`cofounder_conflict`), Premature Scaling và nguyên nhân thất bại (`failure_reason`).
+Phương án đã triển khai thay cho phác thảo ban đầu; đặc tả chính thức ở `Document/BAO_BIEU.md`. Báo biểu không dùng `survived_5y` làm KPI sống đủ 5 năm và không dùng burn rate.
 
-### B. 3 Báo cáo trên Looker Studio (hoặc SSRS)
-1. **Industry Benchmark & Operating Efficiency Report:** Báo cáo so sánh định mức trung bình (PMF, Unit Economics, Burn Rate) giữa các ngành.
-2. **Investor Portfolio Risk Matrix Report:** Báo cáo phân loại danh mục rủi ro theo Runway (< 6 tháng: Red, 6–12 tháng: Yellow, > 12 tháng: Green) và Nguồn vốn.
-3. **Founder Profile & Team Dynamics Scorecard:** Báo cáo chi tiết về năng lực Founder, kinh nghiệm thực chiến và tác động tới khả năng sống sót.
+### A. 3 Báo cáo trên Power BI
+1. **PBI01 — Startup capital and outcomes:** KPI số startup, tổng/median vốn, số và tỷ lệ thất bại; tỷ lệ thất bại theo nguồn vốn, tỷ trọng startup và vốn, heatmap ngành × nguồn vốn, Matrix Grouping and Totals Sector → Industry → Funding.
+2. **PBI02 — Product–market fit and execution:** Tỷ lệ thất bại theo dải PMF, theo premature scaling và customer validation; drill-through Segment details theo PMF band.
+3. **PBI03 — Initial runway and unit economics:** Tỷ lệ thất bại theo runway ban đầu (<6, 6–12, >12 tháng) và dải unit economics; heatmap 15 ô; drill-through Segment details theo runway band.
+
+### B. 3 Báo cáo trên Looker Studio
+1. **LS01 — Industry outcomes and recorded failure reasons:** Tỷ lệ thất bại theo ngành, Pareto 8 lý do thất bại, cơ cấu lý do trong từng ngành.
+2. **LS02 — Founder experience and outcomes:** Tỷ lệ thất bại theo hồ sơ khởi nghiệp (`founder_prior_exits`) và số năm kinh nghiệm ngành; pivot 3 × 3.
+3. **LS03 — Team conflict and completeness:** Tỷ lệ thất bại theo mức xung đột đồng sáng lập và mức hoàn thiện đội ngũ; pivot 5 × 5.
 
 ---
 

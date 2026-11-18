@@ -22,12 +22,12 @@ Kho dữ liệu và phân tích OLAP về Startup Survival: CSV → Python làm 
 
 - Báo biểu: [đặc tả và kế hoạch triển khai](Document/BAO_BIEU.md). Đây là tài liệu chính cho PBI01-03 và LS01-03.
 - Chuyển giao phần báo biểu: [đã làm, việc tiếp theo, tệp Git và nội dung commit](Document/Reporting/HANDOFF_REPORTING.md). [LS01–03 đã triển khai theo plan phản biện](Document/Reporting/LOOKER_STUDIO_PLAN.md), giữ bố cục trắng/đen, Arial và ba màu pastel mới. [Validator snapshot](Source/Reporting/validate_looker_source.py) chạy offline bằng Python standard library; chưa thay cho nghiệm thu UI Looker.
-- Power BI cập nhật 17/11/2026: [PBI01.pbix](Reports/PowerBI/PBI01.pbix), [PBI02.pbix](Reports/PowerBI/PBI02.pbix), [PBI03.pbix](Reports/PowerBI/PBI03.pbix). Mỗi file một trang chính tiếng Anh, SegoeUI; PBI02/PBI03 có drill-through ẩn. Model 7 bảng Import/6 quan hệ Single; PBI01 có Grouping and totals ngay trang chính.
-- Hồ sơ [PBI01](Document/Reporting/PBI01.md), [PBI02](Document/Reporting/PBI02.md), [PBI03](Document/Reporting/PBI03.md) ghi công thức, field binding, tọa độ, số đối chứng và hash. Đã đóng/mở lại cả ba;3.292 giá trị hồi quy không lệch và 528 kiểm tra cấu hình/SQL–DAX đạt. Biên bản nghiệm thu cục bộ: `.local/Reporting/Update_20261116/BAO_CAO_NGHIEM_THU.md`; bản PBIX hiện hành đã sửa trình bày và requery model ngày 18/11 (hash trong HANDOFF_REPORTING).
-- PBIP snapshot tại mốc nghiệm thu ở `.local/Reporting/Workspace/Source/PowerBI/PBI0x_v2`; backup ở `.local/Reporting/Backup_20261116`; bằng chứng/mã ở `.local/Reporting/Update_20261116`. Các thư mục này bị Git ignore nhưng cần giữ khi chuyển máy. Word/PDF/ảnhQA và bộ cục bộ không đưa vào Git theo phạm vi người dùng chốt.
+- Power BI cập nhật 18/11/2026: [PBI01.pbix](Reports/PowerBI/PBI01.pbix), [PBI02.pbix](Reports/PowerBI/PBI02.pbix), [PBI03.pbix](Reports/PowerBI/PBI03.pbix). Mỗi file một trang chính tiếng Anh, Segoe UI; PBI02/PBI03 có drill-through ẩn. Model 7 bảng Import/6 quan hệ Single; PBI01 có Grouping and totals ngay trang chính.
+- Hồ sơ [PBI01](Document/Reporting/PBI01.md), [PBI02](Document/Reporting/PBI02.md), [PBI03](Document/Reporting/PBI03.md) ghi công thức, field binding, tọa độ, số đối chứng và hash. Đã đóng/mở lại cả ba; 3.292 giá trị hồi quy không lệch và 528 kiểm tra cấu hình/SQL–DAX đạt. Biên bản nghiệm thu cục bộ: `.local/Reporting/Update_20261116/BAO_CAO_NGHIEM_THU.md`; bản PBIX hiện hành đã sửa trình bày và requery model ngày 18/11 (hash trong HANDOFF_REPORTING).
+- PBIP snapshot tại mốc nghiệm thu ở `.local/Reporting/Workspace/Source/PowerBI/PBI0x_v2`; backup ở `.local/Reporting/Backup_20261116`; bằng chứng/mã ở `.local/Reporting/Update_20261116`. Các thư mục này bị Git ignore nhưng cần giữ khi chuyển máy. Word/PDF/ảnh QA và bộ cục bộ không đưa vào Git theo phạm vi người dùng chốt.
 
-- Looker hoàn tất 18/11/2026: [LS01](Document/Reporting/LS01.md) cam đào, [LS02](Document/Reporting/LS02.md) vàng kem, [LS03](Document/Reporting/LS03.md) hồng phấn. Một trang 1280 ×960/report, tiếng Anh/Arial; chart cân đối, notes phải. 1.177 kiểm UI/76 kiểm nguồn đạt. PDF native mỗi report một trang được giữ cục bộ; URL live và cấu hình trong từng hồ sơ.
-- Bản Word tổng hợp cục bộ đã bổ sung Chương4sáureport; người dùng chọn kiểm dàn trang sau và không commit thay đổi Word. Bản clone Git chưa có phần chèn này. Bộ bàn giao/hướng tiếp tục ở HANDOFF_REPORTING.
+- Looker hoàn tất 18/11/2026: [LS01](Document/Reporting/LS01.md) cam đào, [LS02](Document/Reporting/LS02.md) vàng kem, [LS03](Document/Reporting/LS03.md) hồng phấn. Một trang 1280 × 960/report, tiếng Anh/Arial; chart cân đối, notes phải. 1.177 kiểm UI/76 kiểm nguồn đạt. PDF native mỗi report một trang được giữ cục bộ; URL live và cấu hình trong từng hồ sơ.
+- Bản Word tổng hợp cục bộ đã bổ sung Chương 4 sáu report; người dùng chọn kiểm dàn trang sau và không commit thay đổi Word. Bản clone Git chưa có phần chèn này. Bộ bàn giao/hướng tiếp tục ở HANDOFF_REPORTING.
 
 - SSIS: `Source/SSIS_Startup_ETL/StartupSurvival_SSIS/StartupSurvival_SSIS.slnx`.
 - SSAS: `Source/SSAS_Startup_Cube/StartupSurvival_SSAS/StartupSurvival_SSAS.slnx`.
@@ -52,6 +52,6 @@ powershell.exe -NoProfile -File Source/SSAS_Startup_Cube/Tests/validate_metadata
 
 Hai kiểm tra trên đọc metadata/CSV và không deploy hoặc process cube. Tài liệu học, project tham khảo và video cục bộ nằm ngoài repo tại `../NgoaiRepo`; xem `../README.md` để tìm vị trí.
 
-Chương4Word cục bộ, không đưa vào Git, đã chèn đủ sáu báo cáo nhưng **chưa kiểm dàn trang**, theo lựa chọn bàn giao của người dùng. Ba PBIX hiện hành đã requery model ngày18/11 sau đợt sửa trình bày; hash và kết quả trong HANDOFF_REPORTING.
+Chương 4 Word cục bộ, không đưa vào Git, đã chèn đủ sáu báo cáo nhưng **chưa kiểm dàn trang**, theo lựa chọn bàn giao của người dùng. Ba PBIX hiện hành đã requery model ngày 18/11 sau đợt sửa trình bày; hash và kết quả trong HANDOFF_REPORTING.
 
 Kiểm tra độc lập cả sáu báo biểu: [prompt audit](Document/Reporting/PROMPT_KIEM_TRA_6_BAO_BIEU.md).

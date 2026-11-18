@@ -1,6 +1,6 @@
 # PBI03 — Initial runway and unit economics
 
-Cập nhật **17/11/2026** sau nghiệm thu bản PBIX đã lưu, đóng và mở lại. [PBIX](../../Reports/PowerBI/PBI03.pbix) · [Phạm vi sáu báo cáo](../BAO_BIEU.md) · [Biên bản nghiệm thu](../../.local/Reporting/Update_20261116/BAO_CAO_NGHIEM_THU.md).
+Cập nhật **18/11/2026**: bản PBIX hiện hành đã sửa trình bày, model không đổi (mục cuối). [PBIX](../../Reports/PowerBI/PBI03.pbix) · [Phạm vi sáu báo cáo](../BAO_BIEU.md) · Biên bản nghiệm thu cục bộ, không có trong Git: `.local/Reporting/Update_20261116/BAO_CAO_NGHIEM_THU.md`.
 
 ## 1. Nội dung và giao diện
 
@@ -79,7 +79,7 @@ Funding order = SWITCH(Dim_Funding[funding_path], "bootstrapped", 1, "angel", 2,
 Funding label = SWITCH(Dim_Funding[funding_path], "bootstrapped", "Bootstrapped", "angel", "Angel", "vc_seed", "VC Seed", "vc_series_a_plus", "VC Series A+", "Unknown")
 ```
 
-## 4. Số đối chứng và nhận xét
+## 4. Số đối chứng
 
 Mặc định: **48.000 startup, 31.587 failed, tỷ lệ 65,80625%, runway trung vị 18,8 tháng, economics trung bình 5,16446/10**.
 
@@ -96,6 +96,8 @@ Mặc định: **48.000 startup, 31.587 failed, tỷ lệ 65,80625%, runway trun
 | 4–<6 | 16.242 | 10.877 | 66,97% |
 | 6–<8 | 12.154 | 7.384 | 60,75% |
 | 8–10 | 5.366 | 3.022 | 56,32% |
+
+## 5. Nhận xét và giới hạn
 
 Ba nhận xét để dùng trong báo cáo/demo:
 
@@ -115,7 +117,7 @@ Trang **Segment details** được ẩn trong chế độ đọc, bật **Keep a
 Failure reason share = DIVIDE([N], CALCULATE([N], REMOVEFILTERS(Dim_Outcome[failure_reason])))
 ```
 
-Mẫu số vẫn giữ outcome=failed và mọi điều kiện của phân đoạn. Table **Startups in the selected segment** giữ cả failed và outcome khác; gồm startup ID, industry, funding, founding year, outcome, failure reason cùng các trường đặc thù của báo cáo. Nút **Back** trở về trang nguồn (Ctrl+click khi đang chỉnh sửa trong Desktop). Nhấp từ series/ô Matrix nhận thêm scaling/economics nên không đối chiếu nhầm với N của cả band. Trang ẩn phục vụ điều hướng, không phải cơ chế bảo mật.
+Mẫu số vẫn giữ outcome=failed và mọi điều kiện của phân đoạn. Table **Startups in the selected segment** giữ cả failed và outcome khác; gồm startup ID, industry, funding, founding year, outcome, failure reason cùng các trường đặc thù của báo cáo. Nút **Back** trở về trang nguồn (Ctrl+click khi đang chỉnh sửa trong Desktop). Nhấp từ một ô Matrix RunwayEconomics nhận thêm điều kiện economics nên không đối chiếu nhầm với N của cả band. Trang ẩn phục vụ điều hướng, không phải cơ chế bảo mật.
 
 Drill field **Fact_Startup[Runway band]**; nguồn FailureByRunway hoặc RunwayEconomics. Runway <6 months: N=2.770, F=2.151, cash=51,88%. >12 months: N=37.449, F=23.752; market=41,64%, cash=21,33%. Table thêm runway_months, unit_economics_score. Pivot Rows ↔ Columns trong Desktop để demo, rồi Undo: ô >12 months / 8–10 vẫn 2.145/4.046.
 
@@ -148,7 +150,7 @@ Bằng chứng và mã giữ tại `.local/Reporting/Update_20261116/`: `PBI0x_r
 
 Source chỉnh sửa hiện hành: `.local/Reporting/Workspace/Source/PowerBI/PBI03_v2/PBI03.pbip`; chỉ sửa file dự án khi project đã đóng. PBIX được lưu bằng Save As native của Desktop, có dữ liệu Import. Refresh cần SQL Server; không chạy ETL/deploy Cube để mở file.
 
-SHA-256 bản bàn giao: `691810bcf9629155c19d3a6eb1766bb9649837a95d7bac5f9162a4af98f8f0f8`. Bản gốc: `.local/Reporting/Backup_20261116/PBI03.pbix`, hash `746d35fcef3676499307521679d1e61c577aeeea25e832d08a24f1a54658d384`.
+SHA-256 tại mốc nghiệm thu 17/11: `691810bcf9629155c19d3a6eb1766bb9649837a95d7bac5f9162a4af98f8f0f8`; bản hiện hành 18/11: `fbe82d1ea8f7b0d9533165d01be37b1b92d5abaf19d66f92b72cacbe821918e9` (mục cuối). Bản gốc: `.local/Reporting/Backup_20261116/PBI03.pbix`, hash `746d35fcef3676499307521679d1e61c577aeeea25e832d08a24f1a54658d384`.
 
 Giới hạn: schema visualContainer 2.14 công khai từng trả HTTP 404 ở đợt cũ; đợt này **chưa xác thực toàn bộ bằng schema công khai**. Mở/render Desktop, model, DAX và dữ liệu đã kiểm riêng. Dữ liệu mô phỏng; liên hệ không chứng minh nhân quả, runway là ban đầu, vốn không phải khoản lỗ/ROI; không dùng survived_5 y để khẳng định đã quan sát đủ năm năm.
 

@@ -1,23 +1,23 @@
 # Chuyển giao báo biểu Power BI và Looker Studio
 
-Cập nhật **18/11/2026**. Đây là điểm bắt đầu hiện hành; HANDOFF gốc giữ lịch sử. Đã triển khai cả sáu báo cáo. Ngày18/11 người dùng yêu cầu commit và push theo8nhóm nhỏ bên dưới. Chỉ đưa phần quan trọng vào Git; Word/PDF/ảnhQA/ZIP và thay đổi ngoài phạm vi giữ ở máy. Quyền chia sẻ Google không thay đổi.
+Cập nhật **18/11/2026**. Đây là điểm bắt đầu hiện hành; HANDOFF gốc giữ lịch sử. Đã triển khai cả sáu báo cáo. Ngày 18/11 người dùng yêu cầu commit và push theo 8 nhóm nhỏ bên dưới. Chỉ đưa phần quan trọng vào Git; Word/PDF/ảnh QA/ZIP và thay đổi ngoài phạm vi giữ ở máy. Quyền chia sẻ Google không thay đổi.
 
 ## Sản phẩm và kết quả
 
 | Báo cáo | Đã làm |
 |---|---|
-| [PBI01](PBI01.md) | 7 bảng Import/6 quan hệ Single; hierarchy Sector→Industry; Grouping and totals ngay trang chính; heatmap11×4, notes phải; không drill-through |
+| [PBI01](PBI01.md) | 7 bảng Import/6 quan hệ Single; hierarchy Sector→Industry; Grouping and totals ngay trang chính; heatmap 11 × 4, notes phải; không drill-through |
 | [PBI02](PBI02.md) | Validation/Scaling lọc Dim rồi đếm Fact; chart căn vùng vẽ; Segment details ẩn theo PMF, reason bar/Back |
-| [PBI03](PBI03.md) | Chart cân đối, heatmap15ô/notes phải; Segment details theo runway; giữ initial runway |
-| [LS01](LS01.md) | Ngành/Pareto8lý do/stacked4nhóm cố định, cam đào; bảo toàn failed từng ngành; lũy kế động kết thúc100% |
-| [LS02](LS02.md) | Founder profile × industry experience;2bar/pivot9ôrate+N, vàng kem; đúng mã0/1/2 |
-| [LS03](LS03.md) | Conflict × completeness;2bar/pivot25ôrate+N, hồng phấn; đủ cột/nhãn, means theo dòng startup |
+| [PBI03](PBI03.md) | Chart cân đối, heatmap 15 ô/notes phải; Segment details theo runway; giữ initial runway |
+| [LS01](LS01.md) | Ngành/Pareto 8 lý do/stacked 4 nhóm cố định, cam đào; bảo toàn failed từng ngành; lũy kế động kết thúc 100% |
+| [LS02](LS02.md) | Founder profile × industry experience; 2 bar/pivot 9 ô rate+N, vàng kem; đúng mã 0/1/2 |
+| [LS03](LS03.md) | Conflict × completeness; 2 bar/pivot 25 ô rate+N, hồng phấn; đủ cột/nhãn, means theo dòng startup |
 
-PBIX: tiếng Anh/Segoe UI, một trang chính; PBI02/03 cho phép drill-through ẩn. Looker: tiếng Anh/**Arial do người dùng chọn**, một trang1280×960/report, notesbên phải khối dưới, pastel mới không lặp xanh dương/xanh lá/tím của PBI. [Plan sau phản biện](LOOKER_STUDIO_PLAN.md) ghi các quyết định đã áp, không còn backlog dựng LS02/03.
+PBIX: tiếng Anh/Segoe UI, một trang chính; PBI02/03 cho phép drill-through ẩn. Looker: tiếng Anh/**Arial do người dùng chọn**, một trang 1280 × 960/report, notesbên phải khối dưới, pastel mới không lặp xanh dương/xanh lá/tím của PBI. [Plan sau phản biện](LOOKER_STUDIO_PLAN.md) ghi các quyết định đã áp, không còn backlog dựng LS02/03.
 
-Looker đã thử7phạm vi, click chart/cross-filterOFF, ca rỗng1900, reset/mở lại. **1.177 kiểm UI** và **76 kiểm nguồn** đạt; không còn cảnh báo dữ liệu ở chart/KPI. PDF native LS01, LS02, LS03 đều một trang, đã render/kiểm hình; các PDF chỉ giữ cục bộ. [Biên bản Looker](LOOKER_ACCEPTANCE.md).
+Looker đã thử 7 phạm vi, click chart/cross-filter OFF, ca rỗng 1900, reset/mở lại. **1.177 kiểm UI** và **76 kiểm nguồn** đạt; không còn cảnh báo dữ liệu ở chart/KPI. PDF native LS01, LS02, LS03 đều một trang, đã render/kiểm hình; các PDF chỉ giữ cục bộ. [Biên bản Looker](LOOKER_ACCEPTANCE.md).
 
-Power BI có bằng chứng mốc16–17/11:72truy vấn hồi quy/3.292giá trị không lệch,33truy vấn nghiệm thu,528kiểm cấu hình/SQL–DAX,81thuộc tính model và68JSON nhúng đạt; UI Slice/Dice/Roll-up/Drill-down/Pivot/Drill-through/Back đã thử theo từng report. **Các hash đã nghiệm thu khác bản lưu hiện tại**, xem mục dưới; không báo kết quả cũ là kiểm model mới.
+Power BI có bằng chứng mốc 16–17/11: 72 truy vấn hồi quy/3.292 giá trị không lệch, 33 truy vấn nghiệm thu, 528 kiểm cấu hình/SQL–DAX, 81 thuộc tính model và 68 JSON nhúng đạt; UI Slice/Dice/Roll-up/Drill-down/Pivot/Drill-through/Back đã thử theo từng report. **Các hash đã nghiệm thu khác bản lưu hiện tại**, xem mục dưới; không báo kết quả cũ là kiểm model mới.
 
 ## Hash và bản lưu Power BI hiện tại
 
@@ -39,40 +39,40 @@ Backup `.local/Reporting/Backup_20261116` đã giữ nguyên. Source `.local/Rep
 
 ## Nguồn Looker và cách kiểm lại
 
-CSV `.local/Reporting/Workspace/Data/Reporting/StartupReporting_DW_20261103.csv`, SHA-256 `3e1eb02e137c2c64ca502a5eb6dc264605b2f2f3a3c4c78a23fa67231003fb0b`. Mỗi ID không thiếu/trùng. Google embedded source cùng snapshot; không tự refresh DW và không upload nối trùng48.000dòng.
+CSV `.local/Reporting/Workspace/Data/Reporting/StartupReporting_DW_20261103.csv`, SHA-256 `3e1eb02e137c2c64ca502a5eb6dc264605b2f2f3a3c4c78a23fa67231003fb0b`. Mỗi ID không thiếu/trùng. Google embedded source cùng snapshot; không tự refresh DW và không upload nối trùng 48.000 dòng.
 
-Native N dùng COUNT(startup_id), rate SUM(failed)/COUNT(startup_id), vì COUNT_DISTINCT tạo cảnh báo reaggregation trong CSV Upload. COUNT bằng distinct ở mọi tập con của grain1:1; validator chặn IDthiếu/trùng. Giữ grain check trước mọi lần thay snapshot. Không AVG rate nhóm con. Hai chart reasonLS01 mới có failed=1. MeanLS03 AVG trên mọi startup sau lọc.
+Native N dùng COUNT(startup_id), rate SUM(failed)/COUNT(startup_id), vì COUNT_DISTINCT tạo cảnh báo reaggregation trong CSV Upload. COUNT bằng distinct ở mọi tập con của grain 1:1; validator chặn ID thiếu/trùng. Giữ grain check trước mọi lần thay snapshot. Không AVG rate nhóm con. Hai chart reason LS01 mới có failed=1. Mean LS03 AVG trên mọi startup sau lọc.
 
-Chạy từ repo bằng Python3 standard library:
+Chạy từ repo bằng Python 3 standard library:
 
 ```powershell
 python -X utf8 Source/Reporting/validate_looker_source.py --csv .local/Reporting/Workspace/Data/Reporting/StartupReporting_DW_20261103.csv --output-dir .local/Reporting/Handoff_20261117
 ```
 
-76 kiểm offline/7 phạm vi, `ui_verified=false`. Script `.local/Reporting/Update_Looker_20261117/verify_delivery.py` đối chiếu bằng chứng native với tham chiếu, tạo live manifest `ui_verified=true`/1.177checks. Hai trạng thái độc lập. Cấu hình nguồn/calculated dimensions/sort/rules/locale nằm trong LS01–03.md. UI kiểm desktop; chưa kiểm mobile/responsive. Link `?hl=en` hỗ trợ UI tiếng Anh, quyền tài khoản vẫn cần cấp riêng.
+76 kiểm offline/7 phạm vi, `ui_verified=false`. Script `.local/Reporting/Update_Looker_20261117/verify_delivery.py` đối chiếu bằng chứng native với tham chiếu, tạo live manifest `ui_verified=true`/1.177 checks. Hai trạng thái độc lập. Cấu hình nguồn/calculated dimensions/sort/rules/locale nằm trong LS01–03.md. UI kiểm desktop; chưa kiểm mobile/responsive. Link `?hl=en` hỗ trợ UI tiếng Anh, quyền tài khoản vẫn cần cấp riêng.
 
 ## Chương 4 và việc tiếp theo
 
-Bản DOCX tổng hợp **cục bộ, không đưa thay đổi Word vào Git** (`Reports/IS217.R11_24521769_24521776.docx`) đã chèn Chương4 gồm sáu report, hình thật, công thức/nhận xét/demo/nghiệm thu. Kiểm cấu trúc xác nhận **1.234 body elements cũ giữ nguyên thứ tự/nội dung**, gồm Chương1–3 và các phần khác. Backup trước chèn ở `.local/Reporting/Update_Looker_20261117/Backup/Report_before_chapter4.docx`.
+Bản DOCX tổng hợp **cục bộ, không đưa thay đổi Word vào Git** (`Reports/IS217.R11_24521769_24521776.docx`) đã chèn Chương 4 gồm sáu report, hình thật, công thức/nhận xét/demo/nghiệm thu. Kiểm cấu trúc xác nhận **1.234 body elements cũ giữ nguyên thứ tự/nội dung**, gồm Chương 1–3 và các phần khác. Backup trước chèn ở `.local/Reporting/Update_Looker_20261117/Backup/Report_before_chapter4.docx`.
 
-**Chưa nghiệm thu dàn trang Word.** Renderer thiếu LibreOffice; không mở được Word qua Computer Use. Người dùng đã chọn ngày18/11 **giữ bản Chương4 để bàn giao kiểm tra sau**. Không coi việc chèn OOXML thành công là đã xem bản in. Người dùng đã yêu cầu không commit báo cáo Word; chỉ bàn giao bản cục bộ để kiểm dàn trang sau. Clone Git không chứa phần Chương4 mới của bản cục bộ này.
+**Chưa nghiệm thu dàn trang Word.** Renderer thiếu LibreOffice; không mở được Word qua Computer Use. Người dùng đã chọn ngày 18/11 **giữ bản Chương 4 để bàn giao kiểm tra sau**. Không coi việc chèn OOXML thành công là đã xem bản in. Người dùng đã yêu cầu không commit báo cáo Word; chỉ bàn giao bản cục bộ để kiểm dàn trang sau. Clone Git không chứa phần Chương 4 mới của bản cục bộ này.
 
 | Ưu tiên | Người tiếp nhận làm | Xong khi |
 |---|---|---|
-| 1 | Mở DOCX, xuất PDF, kiểm mọi trang mới, caption/hình/ngắt trang/mục lục | Dàn trang sạch; xem lại phần trước/sau Chương4, lưu bản cuối |
-| 2 | Đã requery 3 PBIX ngày18/11; còn chụp lại ảnh PBI01–03 cho Chương4 Word nếu cần khớp bố cục mới | Ảnh trong Word thống nhất với bản đang nộp |
-| 3 | Kiểm quyền editor của người nhận trên3URL, thử máy demo; xác nhận snapshot | Report mở được, controls/Reset đúng; không cần đổi quyền nếu đã có |
+| 1 | Mở DOCX, xuất PDF, kiểm mọi trang mới, caption/hình/ngắt trang/mục lục | Dàn trang sạch; xem lại phần trước/sau Chương 4, lưu bản cuối |
+| 2 | Đã requery 3 PBIX ngày 18/11; còn chụp lại ảnh PBI01–03 cho Chương 4 Word nếu cần khớp bố cục mới | Ảnh trong Word thống nhất với bản đang nộp |
+| 3 | Kiểm quyền editor của người nhận trên 3 URL, thử máy demo; xác nhận snapshot | Report mở được, controls/Reset đúng; không cần đổi quyền nếu đã có |
 | 4 | Hoàn thiện Mining, SSAS/Word tổng và bộ nộp theo kế hoạch chung | Có kết quả thật, không dùng báo biểu đã xong để suy toàn đồ án xong |
 
 Không còn việc “dựng LS02/LS03”. Các thay đổi tiếp theo phải giữ Arial, pastel riêng từng Looker, một trang, chart căn đều, notes phải, rate/N và grain/mẫu số đã chốt. Không thêm feature ngoài câu hỏi phân tích khi chưa cần.
 
 ## Bộ cục bộ và dọn tệp
 
-`.local` và `NgoaiRepo` không theo clone Git. Gói bổ sung `.local/Reporting/Handoff_20261117/REPORTING_LOCAL_HANDOFF.zip`, manifest/hash sidecar cùng thư mục; giải nén tại workspace có IS217-OLAP/NgoaiRepo. Gói giữ PBIP source mốcQA, backup, snapshot/SQL/mã tái lập, bằng chứngPBI/Looker, Chương4/demo/DAX và ghi chú giới hạn. Cache `.pbi`, Temp và preview dư không đóng gói. ZIP không chuyển quyền Google; PBIX có dữ liệu Import, PBIP có thể cần Refresh từ DW.
+`.local` và `NgoaiRepo` không theo clone Git. Gói bổ sung `.local/Reporting/Handoff_20261117/REPORTING_LOCAL_HANDOFF.zip`, manifest/hash sidecar cùng thư mục; giải nén tại workspace có IS217-OLAP/NgoaiRepo. Gói giữ PBIP source mốc QA, backup, snapshot/SQL/mã tái lập, bằng chứng PBI/Looker, Chương 4/demo/DAX và ghi chú giới hạn. Cache `.pbi`, Temp và preview dư không đóng gói. ZIP không chuyển quyền Google; PBIX có dữ liệu Import, PBIP có thể cần Refresh từ DW.
 
-Đợt Power BI đã dọn23preview và đợt bàn giao trước dọn10output thừa. Đợt Looker có cleanup manifest riêng; giữ ảnh/bằng chứng cuối, source và dữ liệu. Không coi mọi untracked/ignored là rác. Chỉ xóa tệp tạm đã xác minh, dùng đường dẫn tuyệt đối.
+Đợt Power BI đã dọn 23 preview và đợt bàn giao trước dọn 10 output thừa. Đợt Looker có cleanup manifest riêng; giữ ảnh/bằng chứng cuối, source và dữ liệu. Không coi mọi untracked/ignored là rác. Chỉ xóa tệp tạm đã xác minh, dùng đường dẫn tuyệt đối.
 
-## Phạm vi commit được người dùng chốt ngày18/11
+## Phạm vi commit được người dùng chốt ngày 18/11
 
 | Nhóm | Nội dung | Tệp |
 |---|---|---|
@@ -83,11 +83,11 @@ Không còn việc “dựng LS02/LS03”. Các thay đổi tiếp theo phải g
 | 5 | docs(looker): document founder experience report | LS02.md |
 | 6 | docs(looker): document team conflict report | LS03.md |
 | 7 | test(looker): add snapshot grain and metric validation | Source/Reporting/validate_looker_source.py |
-| 8 | docs(reporting): consolidate specifications and handoff | README.md, Document/BAO_BIEU.md, HANDOFF_REPORTING.md, LOOKER_STUDIO_PLAN.md, LOOKER_ACCEPTANCE.md, PROMPT_KIEM_TRA_6_BAO_BIEU.md; xóa2đặc tả cũ |
+| 8 | docs(reporting): consolidate specifications and handoff | README.md, Document/BAO_BIEU.md, HANDOFF_REPORTING.md, LOOKER_STUDIO_PLAN.md, LOOKER_ACCEPTANCE.md, PROMPT_KIEM_TRA_6_BAO_BIEU.md; xóa 2 đặc tả cũ |
 
-PBIX nằm trong Reports/PowerBI; các hồ sơ nằm trong Document/Reporting. Nhóm8gỡ `Document/3 Báo cáo trên Power BI.md` và `Document/3 Báo cáo trên Looker Studio (hoặc SSRS).md`, đã thay bằng đặc tả canonical. Các giới hạn model tại bản lưu mới được giữ rõ trong hồ sơ và commit body, không tuyên bố đã requery.
+PBIX nằm trong Reports/PowerBI; các hồ sơ nằm trong Document/Reporting. Nhóm 8 gỡ `Document/3 Báo cáo trên Power BI.md` và `Document/3 Báo cáo trên Looker Studio (hoặc SSRS).md`, đã thay bằng đặc tả canonical. Các giới hạn model tại bản lưu mới được giữ rõ trong hồ sơ và commit body, không tuyên bố đã requery.
 
-**Không commit:** Word/DOCX, PDF xuất Looker, ảnhQA, ZIP, .local, NgoaiRepo, bản tổng hợp đồ án đang sửa, Reports/.gitkeep và7deletion SSIS/SSAS có sẵn của đợt khác. Giữ nguyên chúng ở máy, không tự restore hoặc xóa.
+**Không commit:** Word/DOCX, PDF xuất Looker, ảnh QA, ZIP, .local, NgoaiRepo, bản tổng hợp đồ án đang sửa, Reports/.gitkeep và 7 deletion SSIS/SSAS có sẵn của đợt khác. Giữ nguyên chúng ở máy, không tự restore hoặc xóa.
 
 Prompt kiểm tra độc lập sáu báo biểu: [PROMPT_KIEM_TRA_6_BAO_BIEU.md](PROMPT_KIEM_TRA_6_BAO_BIEU.md). Prompt phân biệt yêu cầu đồ án, quyết định người dùng và khuyến nghị; không tự sửa/lưu sản phẩm trong lúc audit.
 
