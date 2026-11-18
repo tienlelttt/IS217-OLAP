@@ -138,8 +138,8 @@ Canvas **1280 × 900**; một trang chính **Capital and outcomes**.
 | KPI 2 | 524 | 144 | 232 | 60 |
 | KPI 3 | 770 | 144 | 232 | 60 |
 | KPI 4 | 1016 | 144 | 232 | 60 |
-| FailureByFunding | 32 | 220 | 476 | 208 |
-| CapitalVsStartups | 32 | 444 | 476 | 208 |
+| FailureByFunding | 32 | 220 | 476 | 188 |
+| CapitalVsStartups | 32 | 424 | 476 | 228 |
 | IndustryFundingHeatmap | 532 | 220 | 716 | 432 |
 | GroupingTotals | 32 | 668 | 780 | 216 |
 | TotalNote | 832 | 668 | 416 | 216 |
@@ -194,6 +194,8 @@ INNER JOIN dbo.Dim_Outcome AS o ON o.outcome_key = f.outcome_key;
 ```
 
 
-## Bản lưu sau mốc nghiệm thu — kiểm kê18/11/2026
+## Sửa trình bày và kiểm lại model — 18/11/2026
 
-SHA-256 hiện tại `c97084af881731169f45a487ec004e51ef0226be4209b3fab8bf68557bbcb23d`; 1,539,785bytes. Khác hash của mốc nghiệm thu phía trên. ZIP hợp lệ; PBI01 page schema/default binding và khung Reading notes đã đổi (x828.659/y699.695/w419.817/h172.866, title14pt, bullets). DataModel binary đã đổi; chưa requery model của bản lưu này trong đợt Looker. Giữ nguyên PBIX hiện tại; sourcePBIPv2/ảnh và kết quả hồi quy phía trên thuộc mốcQA. Trước sửa tiếp phải export mới từ PBIX, kiểm lại All/model; xem [handoff](HANDOFF_REPORTING.md).
+Bản hiện hành SHA-256 `f6ce78bb5b75e5ce9c9dadbad1eab724eaa1f11b87c0aeb19f055559c9873c61`. So với bản lưu 17/11 (`c97084af…bcb23d`) chỉ đổi ba visual: Reading notes về đúng khung 832/668/416/216, thẳng hàng với Grouping and totals; FailureByFunding cao 188, CapitalVsStartups y424/cao 228, nhãn dữ liệu 10 pt và khoảng cách nhóm 10% để nhãn Startup share không đè thanh Capital share. Gỡ tab DAX query view "Query 1" còn lại từ kiểm thử. Model không đổi.
+
+Đã mở bản lưu mới và requery chỉ đọc: 7 bảng Import, 6 quan hệ một chiều; All 48.000/31.587/65,80625%; tech_saas+2017 538/368; vốn 77.163.873.000 USD, median 111.000; heatmap 44 ô, N nhỏ nhất 270; Grand total 48.000/31.587. Bản trước sửa giữ cục bộ tại `.local/Reporting/Fix_P2_20261118/Backup`.
