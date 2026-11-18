@@ -1,6 +1,6 @@
 # Báo biểu và kế hoạch triển khai
 
-Cập nhật 18/11/2026. Cả sáu báo cáo đã triển khai. Looker live đã nghiệm thu17–18/11; các PBIX hiện tại có lần lưu sau mốcQA, cần kiểm lại model theo hash trong handoff. Power BI dùng Segoe UI; Looker dùng Arial và màu pastel. [Handoff](Reporting/HANDOFF_REPORTING.md) ghi tệpGit, commit và việc tiếp theo; [plan đã phản biện](Reporting/LOOKER_STUDIO_PLAN.md) ghi quyết định triển khai.
+Cập nhật 18/11/2026. Cả sáu báo cáo đã triển khai. Looker live đã nghiệm thu17–18/11; ba PBIX hiện hành đã sửa trình bày và requery model ngày18/11, hash trong handoff. Power BI dùng Segoe UI; Looker dùng Arial và màu pastel. [Handoff](Reporting/HANDOFF_REPORTING.md) ghi tệpGit, commit và việc tiếp theo; [plan đã phản biện](Reporting/LOOKER_STUDIO_PLAN.md) ghi quyết định triển khai.
 
 ## 1. Yêu cầu và phạm vi
 
@@ -89,6 +89,6 @@ Mỗi report được nghiệm thu khi có file/link mở được, số khớp 
 - [Power BI SSAS Multidimensional](https://learn.microsoft.com/en-us/power-bi/connect-data/desktop-ssas-multidimensional): live connection chỉ dùng measure đã có trong Cube; chọn Import từ DW để tạo các nhóm của báo cáo.
 - [Looker pivot/heatmap](https://docs.cloud.google.com/data-studio/pivot-table-reference), [combo chart](https://docs.cloud.google.com/data-studio/line-chart-and-combo-chart-reference), [running calculations](https://docs.cloud.google.com/data-studio/add-comparison-metrics-and-running-totals).
 
-Chương4Word **cục bộ, không đưa vào Git** đã chèn đủ sáu báo cáo nhưng **chưa kiểm dàn trang**, theo lựa chọn bàn giao của người dùng. BaPBIX hiện tại có lần lưu sau mốcQA; kết quả kiểm trước gắn với hash lịch sử, xem HANDOFF_REPORTING.
+Chương4Word **cục bộ, không đưa vào Git** đã chèn đủ sáu báo cáo nhưng **chưa kiểm dàn trang**, theo lựa chọn bàn giao của người dùng. Ba PBIX hiện hành đã requery model ngày18/11 sau đợt sửa trình bày; hash và kết quả trong HANDOFF_REPORTING.
 
 Prompt kiểm tra độc lập: [Kiểm tra6báo biểu](Reporting/PROMPT_KIEM_TRA_6_BAO_BIEU.md).

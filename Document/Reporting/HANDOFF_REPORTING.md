@@ -23,11 +23,11 @@ Power BI có bằng chứng mốc16–17/11:72truy vấn hồi quy/3.292giá tr�
 
 | File | SHA-256 hiện tại |
 |---|---|
-| PBI01 | `c97084af881731169f45a487ec004e51ef0226be4209b3fab8bf68557bbcb23d` |
-| PBI02 | `2ffaab6765e72157e83032c91619c208a97418e27469a466d46b15f8d0e37d25` |
-| PBI03 | `938ff58e122b340d6c664c915ea0f7ea51042719df18ed05d839d94423a9f02c` |
+| PBI01 | `f6ce78bb5b75e5ce9c9dadbad1eab724eaa1f11b87c0aeb19f055559c9873c61` |
+| PBI02 | `844b90a400998c3d5ecc1a1ec2114ab5e033b9870e2199c84a76370c051a9f69` |
+| PBI03 | `fbe82d1ea8f7b0d9533165d01be37b1b92d5abaf19d66f92b72cacbe821918e9` |
 
-Rà cuối18/11: cả ba ZIP hợp lệ. So JSON với source đã nghiệm thu: PBI02 không khác; PBI01 khác page schema2.1/default pageBinding và Reading notes (title14pt, bullets, khungx828.659/y699.695/w419.817/h172.866); PBI03 trang ẩn lưu filter Runway band `>12 months`. DataModel binary cũng thay đổi; **chưa mở lại/requery model của các bản lưu này trong đợt Looker**. Giữ nguyên chúng, không phục hồi đè thay đổi mới. Chi tiết `.local/Reporting/Update_Looker_20261117/pbix_delivery_validation.json`.
+Sửa trình bày và kiểm lại 18/11 (sau audit độc lập): PBI01 Reading notes về khung 832/668/416/216, nhãn Startup share không đè thanh Capital share; PBI02/03 thêm card band đang drill trên Segment details; gỡ tab DAX query "Query 1" ở cả ba. Model không đổi. Đã mở bản lưu mới và **requery chỉ đọc**: 7 bảng Import/6 quan hệ một chiều, 24/24 số baseline khớp (All, tech_saas, 1900, vốn, 44 ô, Grand total, Validation/Scaling, drill PMF/runway, Pivot 2.145/4.046). Filter `>12 months` lưu trên trang ẩn PBI03 không giữ lọc sai khi drill từ dải khác. Bản lưu 17/11 (`c97084af…`, `2ffaab67…`, `938ff58e…`) giữ tại `.local/Reporting/Fix_P2_20261118/Backup`; bằng chứng `.local/Reporting/Fix_P2_20261118/requery` và `.local/Reporting/Audit_20261118`.
 
 | File | Hash backup trước sửa | Hash tại mốc nghiệm thu |
 |---|---|---|
@@ -60,7 +60,7 @@ Bản DOCX tổng hợp **cục bộ, không đưa thay đổi Word vào Git** (
 | Ưu tiên | Người tiếp nhận làm | Xong khi |
 |---|---|---|
 | 1 | Mở DOCX, xuất PDF, kiểm mọi trang mới, caption/hình/ngắt trang/mục lục | Dàn trang sạch; xem lại phần trước/sau Chương4, lưu bản cuối |
-| 2 | Mở3 PBIX hiện tại, kiểm ghi chúPBI01 và trạng thái drillPBI03, requery All/model rồi export source mới | Hash/model/layout mới có bằng chứng; tài liệuPBI/ảnh thống nhất với bản đang nộp |
+| 2 | Đã requery 3 PBIX ngày18/11; còn chụp lại ảnh PBI01–03 cho Chương4 Word nếu cần khớp bố cục mới | Ảnh trong Word thống nhất với bản đang nộp |
 | 3 | Kiểm quyền editor của người nhận trên3URL, thử máy demo; xác nhận snapshot | Report mở được, controls/Reset đúng; không cần đổi quyền nếu đã có |
 | 4 | Hoàn thiện Mining, SSAS/Word tổng và bộ nộp theo kế hoạch chung | Có kết quả thật, không dùng báo biểu đã xong để suy toàn đồ án xong |
 
@@ -90,3 +90,5 @@ PBIX nằm trong Reports/PowerBI; các hồ sơ nằm trong Document/Reporting. 
 **Không commit:** Word/DOCX, PDF xuất Looker, ảnhQA, ZIP, .local, NgoaiRepo, bản tổng hợp đồ án đang sửa, Reports/.gitkeep và7deletion SSIS/SSAS có sẵn của đợt khác. Giữ nguyên chúng ở máy, không tự restore hoặc xóa.
 
 Prompt kiểm tra độc lập sáu báo biểu: [PROMPT_KIEM_TRA_6_BAO_BIEU.md](PROMPT_KIEM_TRA_6_BAO_BIEU.md). Prompt phân biệt yêu cầu đồ án, quyết định người dùng và khuyến nghị; không tự sửa/lưu sản phẩm trong lúc audit.
+
+Looker 18/11: control Funding source của LS01–03 dùng trường tính `Funding source label` (Bootstrapped/Angel/VC Seed/VC Series A+); notes LS01 thêm `Rivals = outcompeted`. Kiểm View lọc Bootstrapped 20,318/11,887/58.50%, Reset về All.
