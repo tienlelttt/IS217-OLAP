@@ -109,7 +109,7 @@ Dữ liệu mô phỏng; đây là liên hệ mô tả trong mẫu, không phả
 
 ## 6. Điều hướng và demo
 
-Trang **Segment details** được ẩn trong chế độ đọc, bật **Keep all filters**. Nhấp phải một điểm nguồn → Drill through → Segment details. Ba card Startups / Failed startups / Failure rate mô tả toàn phân đoạn; bar **Recorded reasons for failure** dùng `Dim_Outcome[failure_reason]`, sắp giảm dần, trục 0–100%, visual filter `outcome = "failed"` và `[N] > 0`.
+Trang **Segment details** được ẩn trong chế độ đọc, bật **Keep all filters**. Nhấp phải một điểm nguồn → Drill through → Segment details. Card **Runway band** cho biết dải đang xem, tiếp theo ba card Startups / Failed startups / Failure rate mô tả toàn phân đoạn; bar **Recorded reasons for failure** dùng `Dim_Outcome[failure_reason]`, sắp giảm dần, trục 0–100%, visual filter `outcome = "failed"` và `[N] > 0`.
 
 ```dax
 Failure reason share = DIVIDE([N], CALCULATE([N], REMOVEFILTERS(Dim_Outcome[failure_reason])))
@@ -153,6 +153,8 @@ SHA-256 bản bàn giao: `691810bcf9629155c19d3a6eb1766bb9649837a95d7bac5f9162a4
 Giới hạn: schema visualContainer 2.14 công khai từng trả HTTP 404 ở đợt cũ; đợt này **chưa xác thực toàn bộ bằng schema công khai**. Mở/render Desktop, model, DAX và dữ liệu đã kiểm riêng. Dữ liệu mô phỏng; liên hệ không chứng minh nhân quả, runway là ban đầu, vốn không phải khoản lỗ/ROI; không dùng survived_5 y để khẳng định đã quan sát đủ năm năm.
 
 
-## Bản lưu sau mốc nghiệm thu — kiểm kê18/11/2026
+## Sửa trình bày và kiểm lại model — 18/11/2026
 
-SHA-256 hiện tại `938ff58e122b340d6c664c915ea0f7ea51042719df18ed05d839d94423a9f02c`; 1,567,268bytes. Khác hash của mốc nghiệm thu phía trên. ZIP hợp lệ; Trang Segment details lưu filter Runway band >12 months. DataModel binary đã đổi; chưa requery model của bản lưu này trong đợt Looker. Giữ nguyên PBIX hiện tại; sourcePBIPv2/ảnh và kết quả hồi quy phía trên thuộc mốcQA. Trước sửa tiếp phải export mới từ PBIX, kiểm lại All/model; xem [handoff](HANDOFF_REPORTING.md).
+Bản hiện hành SHA-256 `fbe82d1ea8f7b0d9533165d01be37b1b92d5abaf19d66f92b72cacbe821918e9`. So với bản lưu 17/11 (`938ff58e…3f02c`) chỉ thêm card `DetailBand` (MIN của Fact_Startup[Runway band], tiêu đề "Runway band") ở góc trái trang Segment details và co ba card còn lại thành 265 px (x 397/682/967), để người xem thấy dải đang drill mà không cần mở Filter pane. Gỡ tab DAX query view "Query 1" còn lại từ kiểm thử. Model không đổi. Trang ẩn vẫn lưu filter `>12 months` từ lần drill trước; khi drill từ dải khác Power BI thay đúng giá trị (đã thử từ `<6 months`).
+
+Đã mở bản lưu mới và requery chỉ đọc: 7 bảng Import, 6 quan hệ một chiều; All 48.000/31.587/65,80625%; năm 1900 N/F 0, rate BLANK; median runway 18,8, mean economics 5,16446; ô >12 months/8–10 2.145/4.046 ở cả hai chiều Pivot; drill <6 months 2.770/2.151, cash 51,88%. Card band chỉ có nghĩa khi vào trang qua drill-through (trang ẩn trong chế độ đọc). Bản trước sửa giữ cục bộ tại `.local/Reporting/Fix_P2_20261118/Backup`.

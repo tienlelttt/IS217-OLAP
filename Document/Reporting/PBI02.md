@@ -127,7 +127,7 @@ Dữ liệu mô phỏng, nhãn cờ theo dictionary nguồn. Chia dải làm m�
 
 ## 6. Điều hướng và demo
 
-Trang **Segment details** được ẩn trong chế độ đọc, bật **Keep all filters**. Nhấp phải một điểm nguồn → Drill through → Segment details. Ba card Startups / Failed startups / Failure rate mô tả toàn phân đoạn; bar **Recorded reasons for failure** dùng `Dim_Outcome[failure_reason]`, sắp giảm dần, trục 0–100%, visual filter `outcome = "failed"` và `[N] > 0`.
+Trang **Segment details** được ẩn trong chế độ đọc, bật **Keep all filters**. Nhấp phải một điểm nguồn → Drill through → Segment details. Card **PMF band** cho biết dải đang xem, tiếp theo ba card Startups / Failed startups / Failure rate mô tả toàn phân đoạn; bar **Recorded reasons for failure** dùng `Dim_Outcome[failure_reason]`, sắp giảm dần, trục 0–100%, visual filter `outcome = "failed"` và `[N] > 0`.
 
 ```dax
 Failure reason share = DIVIDE([N], CALCULATE([N], REMOVEFILTERS(Dim_Outcome[failure_reason])))
@@ -171,6 +171,8 @@ SHA-256 bản bàn giao: `20f22f06df9b0572f376cdb33ed1088226f25b6ee96aa5a9eba740
 Giới hạn: schema visualContainer 2.14 công khai từng trả HTTP 404 ở đợt cũ; đợt này **chưa xác thực toàn bộ bằng schema công khai**. Mở/render Desktop, model, DAX và dữ liệu đã kiểm riêng. Dữ liệu mô phỏng; liên hệ không chứng minh nhân quả, runway là ban đầu, vốn không phải khoản lỗ/ROI; không dùng survived_5 y để khẳng định đã quan sát đủ năm năm.
 
 
-## Bản lưu sau mốc nghiệm thu — kiểm kê18/11/2026
+## Sửa trình bày và kiểm lại model — 18/11/2026
 
-SHA-256 hiện tại `2ffaab6765e72157e83032c91619c208a97418e27469a466d46b15f8d0e37d25`; 1,563,344bytes. Khác hash của mốc nghiệm thu phía trên. ZIP hợp lệ; Report/theme JSON không khác source mốcQA. DataModel binary đã đổi; chưa requery model của bản lưu này trong đợt Looker. Giữ nguyên PBIX hiện tại; sourcePBIPv2/ảnh và kết quả hồi quy phía trên thuộc mốcQA. Trước sửa tiếp phải export mới từ PBIX, kiểm lại All/model; xem [handoff](HANDOFF_REPORTING.md).
+Bản hiện hành SHA-256 `844b90a400998c3d5ecc1a1ec2114ab5e033b9870e2199c84a76370c051a9f69`. So với bản lưu 17/11 (`2ffaab67…0d37d25`) chỉ thêm card `DetailBand` (MIN của Fact_Startup[PMF band], tiêu đề "PMF band") ở góc trái trang Segment details và co ba card còn lại thành 265 px (x 397/682/967), để người xem thấy dải đang drill mà không cần mở Filter pane. Gỡ tab DAX query view "Query 1" còn lại từ kiểm thử. Model không đổi.
+
+Đã mở bản lưu mới và requery chỉ đọc: 7 bảng Import, 6 quan hệ một chiều; All 48.000/31.587/65,80625%; năm 1900 N/F 0, rate BLANK; Validation/Scaling 42,83125%/49,8125%; tổ hợp 3 slicer 211/136; drill PMF 0–<2 6.025/4.858, market 62,02%, cash 17,60%. Card band chỉ có nghĩa khi vào trang qua drill-through (trang ẩn trong chế độ đọc). Bản trước sửa giữ cục bộ tại `.local/Reporting/Fix_P2_20261118/Backup`.
