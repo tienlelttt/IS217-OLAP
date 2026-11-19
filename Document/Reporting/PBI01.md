@@ -1,16 +1,16 @@
 # PBI01 — Startup capital and outcomes
 
-Cập nhật **18/11/2026**: bản PBIX hiện hành đã sửa trình bày, model không đổi (mục cuối). [PBIX](../../Reports/PowerBI/PBI01.pbix) · [Phạm vi sáu báo cáo](../BAO_BIEU.md) · Biên bản nghiệm thu cục bộ, không có trong Git: `.local/Reporting/Update_20261116/BAO_CAO_NGHIEM_THU.md`.
+Cập nhật **19/11/2026**: nhãn tiếng Anh cho ngành, dải KEY TAKEAWAY / NEXT CHECK ở đáy trang chính, card vốn 0.00 (mục cuối). [PBIX](../../Reports/PowerBI/PBI01.pbix) · [Phạm vi sáu báo cáo](../BAO_BIEU.md) · Biên bản nghiệm thu cục bộ, không có trong Git: `.local/Reporting/Update_20261116/BAO_CAO_NGHIEM_THU.md`.
 
 ## 1. Nội dung và giao diện
 
 | Object | Gán trường |
 |---|---|
-| Industry / Founding year | Dim_Industry[industry] / Dim_Time[founding_year] |
+| Industry / Founding year | Dim_Industry[Industry label] / Dim_Time[founding_year] |
 | 5 cards | N; Total capital billion USD; Median capital thousand USD; Failed count; Failure rate |
 | FailureByFunding | Y Dim_Funding[Funding label]; X Failure rate; tooltip N/Failed count/vốn |
 | CapitalVsStartups | Y Dim_Funding[Funding label]; X Startup share, Capital share |
-| IndustryFundingHeatmap | Rows Dim_Industry[H_Industry], lưu ở cấp industry; Columns Dim_Funding[Funding label]; Values Heat cell; không totals |
+| IndustryFundingHeatmap | Rows Dim_Industry[H_Industry], lưu ở cấp industry (level này lấy cột Industry label); Columns Dim_Funding[Funding label]; Values Heat cell; không totals |
 | GroupingTotals | Rows H_Industry rồi Dim_Funding[Funding label]; Values N, Failed count, Total capital billion USD, Failure rate; subtotal Sector/Industry và Grand total |
 
 Chỉ tạo **H_Industry: sector_name → industry** trên Dim_Industry, sector_name sắp theo sector_code. Grouping and totals nằm ngay **trang chính**, bên trái; ghi chú ở bên phải. Mặc định ba sector thu gọn và Grand total đều thấy; mở rộng để xem industry/funding trong khung bảng. Heatmap hiện đủ 11 × 4 ô không cuộn, row padding 3. GroupingTotals row padding 5. Không có drill-through ở PBI01; drill-down trên hierarchy là thao tác khác.
@@ -122,11 +122,11 @@ Dữ liệu **mô phỏng**, chỉ cho phép mô tả liên hệ; không chứng
 
 ## 6. Điều hướng và demo
 
-All → N 48.000, F 31.587, 65,81%, vốn 77,164 tỷ USD, median 111,0 nghìn USD. Slice tech_saas → 7.709/5.139; thêm 2017 → 538/368. Reset, dùng ↑/Drill mode/Expand trên Grouping and totals. Commerce = 6.981/10.148; tech_saas có bốn funding cộng 7.709/5.139. Không có trang drill-through.
+All → N 48.000, F 31.587, 65,81%, vốn 77,16 tỷ USD, median 111,0 nghìn USD. Slice Tech / SaaS (tech_saas) → 7.709/5.139; thêm 2017 → 538/368. Reset, dùng ↑/Drill mode/Expand trên Grouping and totals. Commerce = 6.981/10.148; tech_saas có bốn funding cộng 7.709/5.139. Không có trang drill-through.
 
 ## 7. Bố cục chính thức
 
-Canvas **1280 × 900**; một trang chính **Capital and outcomes**.
+Canvas **1280 × 972**; một trang chính **Capital and outcomes**.
 
 | Object | X | Y | Width | Height |
 |---|---:|---:|---:|---:|
@@ -143,6 +143,7 @@ Canvas **1280 × 900**; một trang chính **Capital and outcomes**.
 | IndustryFundingHeatmap | 532 | 220 | 716 | 432 |
 | GroupingTotals | 32 | 668 | 780 | 216 |
 | TotalNote | 832 | 668 | 416 | 216 |
+| Takeaway | 32 | 896 | 1216 | 64 |
 
 ## 8. Nghiệm thu và tái lập
 
@@ -150,9 +151,9 @@ Chạy lại từ **PBIX chính thức đã mở lại**: 24 truy vấn hồi qu
 
 Bằng chứng và mã giữ tại `.local/Reporting/Update_20261116/`: `PBI0x_regression.json`, `PBI0x_acceptance.json`, `PBI0x_reopened_all.json`, `PBI0x_reopened_model.json`, `regression_comparison.json`, `final_audit.json`, `reopened_model_validation.json`, `pbix_manifest.json`, `UI/PBI0x_Reopened_Final.png` và log AX tương ứng. Chạy `runtime.ps1` với QueryBatch `_queries_en.json` / `_acceptance_queries_en.json` khi mỗi report chỉ mở một bản. `compare_regression.py` và `audit_final.py` kiểm kết quả đã xuất, không tự thao tác UI. Snapshot/CSV đối chứng lịch sử vẫn giữ ở `.local/Reporting/Workspace` và các thư mục Validation cũ.
 
-Source chỉnh sửa hiện hành: `.local/Reporting/Workspace/Source/PowerBI/PBI01_v2/PBI01.pbip`; chỉ sửa file dự án khi project đã đóng. PBIX được lưu bằng Save As native của Desktop, có dữ liệu Import. Refresh cần SQL Server; không chạy ETL/deploy Cube để mở file.
+Source chỉnh sửa hiện hành: `.local/Reporting/Fix_20261119/PBI01/PBI01.pbip` (từ 19/11; `apply_pbip_fixes.py` cùng thư mục tái lập các sửa); chỉ sửa file dự án khi project đã đóng. PBIX được lưu bằng Save As native của Desktop, có dữ liệu Import. Refresh cần SQL Server; không chạy ETL/deploy Cube để mở file.
 
-SHA-256 tại mốc nghiệm thu 17/11: `1e292f5e7d09d8935273903e39a76eb4e5f9556972282287a2d794f0cf60453c`; bản hiện hành 18/11: `f6ce78bb5b75e5ce9c9dadbad1eab724eaa1f11b87c0aeb19f055559c9873c61` (mục cuối). Bản gốc: `.local/Reporting/Backup_20261116/PBI01.pbix`, hash `8774a949295bfb9dfb3f7548042eafb72a49cac7edaebb8095e3b20afd6b33f6`.
+SHA-256 tại mốc nghiệm thu 17/11: `1e292f5e7d09d8935273903e39a76eb4e5f9556972282287a2d794f0cf60453c`; bản 18/11: `f6ce78bb5b75e5ce9c9dadbad1eab724eaa1f11b87c0aeb19f055559c9873c61`; bản hiện hành 19/11: `e45fce5f42c13a7e16e543f841b74b0c982873ae6c23f14f857bcc44f2df991d` (mục cuối). Bản gốc: `.local/Reporting/Backup_20261116/PBI01.pbix`, hash `8774a949295bfb9dfb3f7548042eafb72a49cac7edaebb8095e3b20afd6b33f6`.
 
 Giới hạn: schema visualContainer 2.14 công khai từng trả HTTP 404 ở đợt cũ; đợt này **chưa xác thực toàn bộ bằng schema công khai**. Mở/render Desktop, model, DAX và dữ liệu đã kiểm riêng. Dữ liệu mô phỏng; liên hệ không chứng minh nhân quả, runway là ban đầu, vốn không phải khoản lỗ/ROI; không dùng survived_5 y để khẳng định đã quan sát đủ năm năm.
 
@@ -196,6 +197,19 @@ INNER JOIN dbo.Dim_Outcome AS o ON o.outcome_key = f.outcome_key;
 
 ## Sửa trình bày và kiểm lại model — 18/11/2026
 
-Bản hiện hành SHA-256 `f6ce78bb5b75e5ce9c9dadbad1eab724eaa1f11b87c0aeb19f055559c9873c61`. So với bản lưu 17/11 (`c97084af…bcb23d`) chỉ đổi ba visual: Reading notes về đúng khung 832/668/416/216, thẳng hàng với Grouping and totals; FailureByFunding cao 188, CapitalVsStartups y 424/cao 228, nhãn dữ liệu 10 pt và khoảng cách nhóm 10% để nhãn Startup share không đè thanh Capital share. Gỡ tab DAX query view "Query 1" còn lại từ kiểm thử. Model không đổi.
+Bản 18/11 SHA-256 `f6ce78bb5b75e5ce9c9dadbad1eab724eaa1f11b87c0aeb19f055559c9873c61`. So với bản lưu 17/11 (`c97084af…bcb23d`) chỉ đổi ba visual: Reading notes về đúng khung 832/668/416/216, thẳng hàng với Grouping and totals; FailureByFunding cao 188, CapitalVsStartups y 424/cao 228, nhãn dữ liệu 10 pt và khoảng cách nhóm 10% để nhãn Startup share không đè thanh Capital share. Gỡ tab DAX query view "Query 1" còn lại từ kiểm thử. Model không đổi.
 
 Đã mở bản lưu mới và requery chỉ đọc: 7 bảng Import, 6 quan hệ một chiều; All 48.000/31.587/65,80625%; tech_saas+2017 538/368; vốn 77.163.873.000 USD, median 111.000; heatmap 44 ô, N nhỏ nhất 270; Grand total 48.000/31.587. Bản trước sửa giữ cục bộ tại `.local/Reporting/Fix_P2_20261118/Backup`.
+
+## Sửa theo rà soát — 19/11/2026
+
+Bản hiện hành SHA-256 `e45fce5f42c13a7e16e543f841b74b0c982873ae6c23f14f857bcc44f2df991d`. Bản 18/11 giữ cục bộ tại `.local/Reporting/Fix_20261119/Backup/PBI01.pbix`.
+
+1. **Nhãn tiếng Anh.** Thêm cột tính `Dim_Industry[Industry label]` (SWITCH từ mã: tech_saas → Tech / SaaS, consumer_app → Consumer app, ecommerce → E-commerce, food_bev → Food & beverage…, mã lạ → Unknown), `Dim_Outcome[Failure reason label]` (no_market_need → No market need, ran_out_of_cash → Ran out of cash, survived → Not failed…) và `Dim_Outcome[Outcome label]` (Failed / Still operating / Acquired / IPO). Level `industry` của H_Industry giữ tên, chỉ đổi cột nguồn sang Industry label. Cột mã gốc giữ nguyên để lọc và đối chiếu SQL/CSV.
+2. **Visual dùng nhãn.** Slicer ngành, heatmap và Grouping and totals. `Total capital billion USD` đổi format 0.000 → 0.00 (card 77,16).
+3. **KEY TAKEAWAY / NEXT CHECK.** Text box x 32, y 896, 1216 × 64, Segoe UI 12 pt, nhãn in đậm; trang chính cao 972.
+   - KEY TAKEAWAY: VC Series A+ has the highest failure rate (82.84% vs 58.50% for Bootstrapped) and the gap holds in all 11 industries, while it holds 72.66% of capital.
+   - NEXT CHECK: Review late-stage funded startups first, then check their product–market fit and runway.
+4. **Kiểm tra.** Mở lại trong Desktop: slicer ngành hiện Tech / SaaS, E-commerce, Food & beverage…; heatmap 11 × 4 và Grouping and totals mở rộng hiện nhãn mới; card vốn 77,16; All vẫn 48.000/31.587/65,81%. Không refresh: Desktop đòi cho phép kết nối SQL không mã hóa nên đã từ chối; dữ liệu Import giữ nguyên bản 18/11.
+
+Dấu thập phân hiển thị theo ngôn ngữ của Desktop (máy tiếng Việt: 65,81%; máy tiếng Anh: 65.81%). Khi quay video, dùng một ngôn ngữ cho Desktop suốt buổi quay (xem `../BAO_BIEU.md`, mục 7).

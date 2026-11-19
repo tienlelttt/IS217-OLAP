@@ -1,11 +1,12 @@
 # Chuyển giao báo biểu Power BI và Looker Studio
 
-Cập nhật **18/11/2026**. Đây là điểm bắt đầu hiện hành; HANDOFF gốc giữ lịch sử. Đã triển khai cả sáu báo cáo. Ngày 18/11 người dùng yêu cầu commit và push theo 8 nhóm nhỏ bên dưới. Chỉ đưa phần quan trọng vào Git; Word/PDF/ảnh QA/ZIP và thay đổi ngoài phạm vi giữ ở máy. Quyền chia sẻ Google không thay đổi.
+Cập nhật **19/11/2026** (thêm PBI00 live Cube, nhãn tiếng Anh, ô KEY TAKEAWAY / NEXT CHECK, drill LS01). Đây là điểm bắt đầu hiện hành; HANDOFF gốc giữ lịch sử. Đã triển khai cả sáu báo cáo. Ngày 18/11 người dùng yêu cầu commit và push theo 8 nhóm nhỏ bên dưới. Chỉ đưa phần quan trọng vào Git; Word/PDF/ảnh QA/ZIP và thay đổi ngoài phạm vi giữ ở máy. Quyền chia sẻ Google không thay đổi.
 
 ## Sản phẩm và kết quả
 
 | Báo cáo | Đã làm |
 |---|---|
+| [PBI00](PBI00.md) | Live connection tới Startup Cube; 4 card measure Cube, Failure Rate % theo Analysis Sector, drill Founding Period → Founding Year, donut Outcome Status |
 | [PBI01](PBI01.md) | 7 bảng Import/6 quan hệ Single; hierarchy Sector→Industry; Grouping and totals ngay trang chính; heatmap 11 × 4, notes phải; không drill-through |
 | [PBI02](PBI02.md) | Validation/Scaling lọc Dim rồi đếm Fact; chart căn vùng vẽ; Segment details ẩn theo PMF, reason bar/Back |
 | [PBI03](PBI03.md) | Chart cân đối, heatmap 15 ô/notes phải; Segment details theo runway; giữ initial runway |
@@ -13,7 +14,7 @@ Cập nhật **18/11/2026**. Đây là điểm bắt đầu hiện hành; HANDOF
 | [LS02](LS02.md) | Founder profile × industry experience; 2 bar/pivot 9 ô rate+N, vàng kem; đúng mã 0/1/2 |
 | [LS03](LS03.md) | Conflict × completeness; 2 bar/pivot 25 ô rate+N, hồng phấn; đủ cột/nhãn, means theo dòng startup |
 
-PBIX: tiếng Anh/Segoe UI, một trang chính; PBI02/03 cho phép drill-through ẩn. Looker: tiếng Anh/**Arial do người dùng chọn**, một trang 1280 × 960/report, notesbên phải khối dưới, pastel mới không lặp xanh dương/xanh lá/tím của PBI. [Plan sau phản biện](LOOKER_STUDIO_PLAN.md) ghi các quyết định đã áp, không còn backlog dựng LS02/03.
+PBIX: tiếng Anh/Segoe UI, một trang chính; PBI02/03 cho phép drill-through ẩn. Looker: tiếng Anh/**Arial do người dùng chọn**, một trang 1280 × 1060/report, notes bên phải khối dưới, ô KEY TAKEAWAY / NEXT CHECK ở đáy; LS01 drill Sector → Industry, pastel mới không lặp xanh dương/xanh lá/tím của PBI. [Plan sau phản biện](LOOKER_STUDIO_PLAN.md) ghi các quyết định đã áp, không còn backlog dựng LS02/03.
 
 Looker đã thử 7 phạm vi, click chart/cross-filter OFF, ca rỗng 1900, reset/mở lại. **1.177 kiểm UI** và **76 kiểm nguồn** đạt; không còn cảnh báo dữ liệu ở chart/KPI. PDF native LS01, LS02, LS03 đều một trang, đã render/kiểm hình; các PDF chỉ giữ cục bộ. [Biên bản Looker](LOOKER_ACCEPTANCE.md).
 
@@ -23,9 +24,12 @@ Power BI có bằng chứng mốc 16–17/11: 72 truy vấn hồi quy/3.292 giá
 
 | File | SHA-256 hiện tại |
 |---|---|
-| PBI01 | `f6ce78bb5b75e5ce9c9dadbad1eab724eaa1f11b87c0aeb19f055559c9873c61` |
-| PBI02 | `844b90a400998c3d5ecc1a1ec2114ab5e033b9870e2199c84a76370c051a9f69` |
-| PBI03 | `fbe82d1ea8f7b0d9533165d01be37b1b92d5abaf19d66f92b72cacbe821918e9` |
+| PBI01 | `e45fce5f42c13a7e16e543f841b74b0c982873ae6c23f14f857bcc44f2df991d` |
+| PBI02 | `840e4e69e049a188e7f9c9f4330ad34a2392c9a2726027d15aebc4e3f613255d` |
+| PBI03 | `7380e0fed5ebe697f8c345511e3f62b75444955cb7ea825351d04f10cf10dd9b` |
+| PBI00 (live cube) | `c8896f9015b80ea790f58cdd7a828be407099538c9818661885753d76046ddcf` |
+
+Bản 19/11: nhãn tiếng Anh, ô KEY TAKEAWAY / NEXT CHECK, PBI01 card vốn 0.00, PBI00 mới (chi tiết ở mục cuối PBI01–03.md và PBI00.md). Bản 18/11 (`f6ce78bb…`, `844b90a4…`, `fbe82d1e…`) giữ tại `.local/Reporting/Fix_20261119/Backup`; PBIP và script sửa ở `.local/Reporting/Fix_20261119`.
 
 Sửa trình bày và kiểm lại 18/11 (sau audit độc lập): PBI01 Reading notes về khung 832/668/416/216, nhãn Startup share không đè thanh Capital share; PBI02/03 thêm card band đang drill trên Segment details; gỡ tab DAX query "Query 1" ở cả ba. Model không đổi. Đã mở bản lưu mới và **requery chỉ đọc**: 7 bảng Import/6 quan hệ một chiều, 24/24 số baseline khớp (All, tech_saas, 1900, vốn, 44 ô, Grand total, Validation/Scaling, drill PMF/runway, Pivot 2.145/4.046). Filter `>12 months` lưu trên trang ẩn PBI03 không giữ lọc sai khi drill từ dải khác. Bản lưu 17/11 (`c97084af…`, `2ffaab67…`, `938ff58e…`) giữ tại `.local/Reporting/Fix_P2_20261118/Backup`; bằng chứng `.local/Reporting/Fix_P2_20261118/requery` và `.local/Reporting/Audit_20261118`.
 

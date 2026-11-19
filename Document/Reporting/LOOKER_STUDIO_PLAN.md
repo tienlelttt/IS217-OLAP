@@ -12,7 +12,7 @@ Cập nhật 18/11/2026. **LS01–03 đã triển khai live và nghiệm thu**, 
 | COUNT_DISTINCT cảnh báo CSV Upload | COUNT sau kiểm grain 1:1; sửa cả source, chart-local và hidden sort; không đổi dữ liệu ép baseline |
 | Segoe UI không có | Người dùng chọn Arial cho 3 Looker; PBIX giữ Segoe UI |
 | Ba màu PBI đã dùng | Theo người dùng đổi LS01 cam đào, LS02 vàng kem, LS03 hồng phấn |
-| Khoảng trắng/font nhỏ | Một trang 1280 × 960; hai chart căn đều, khối dưới trái 860/notes phải 340; không full ngang |
+| Khoảng trắng/font nhỏ | Một trang 1280 × 1060 (từ 19/11, thêm ô KEY TAKEAWAY ở đáy); hai chart căn đều, khối dưới trái 860/notes phải 340; không full ngang |
 | Pivot không có chuỗi DAX | Numeric Failure rate+N; 9 ô/25 ô; native resize đủ cột, không bỏ nhóm |
 | Heatmap tương đối/copy refs | Năm khoảng rate cố định 0–100%; chỉ rate được tô; rebind 2 conditions và appearance sau copy |
 | Profile/score | Mã 2=Prior successful exit; score biên 2/4/6/8/10; experience biên 5/10; Unknown ngoài miền/NULL |
@@ -39,7 +39,7 @@ Embedded source `Startup Survival_DW_20261103`, CSV Upload, snapshot một dòng
 
 ## Phong cách đã chốt
 
-Một trang 1280 × 960, tiếng Anh, **Arial do người dùng chọn** vì Looker không có Segoe UI; PBIX giữ Segoe UI. Nền trắng, chữ đen, không shadow/bo góc. Title 32 px bold; chart title 18 px; control/axis/label/pivot/notes 16 px (bảng ngành LS01 dùng 14 px); KPI title 18 px/value 36 px. Trục rate 0–100%; hai chart LS02/03 cùng kích thước và vùng vẽ. Notes bên phải khối dưới. Classic charts, Modern charts OFF vì bản modern không render ổn định trong trình duyệt nghiệm thu. Không có drill-through Looker.
+Một trang 1280 × 1060, tiếng Anh, **Arial do người dùng chọn** vì Looker không có Segoe UI; PBIX giữ Segoe UI. Nền trắng, chữ đen, không shadow/bo góc. Title 32 px bold; chart title 18 px; control/axis/label/pivot/notes 16 px (bảng ngành LS01 dùng 14 px); KPI title 18 px/value 36 px. Trục rate 0–100%; hai chart LS02/03 cùng kích thước và vùng vẽ. Notes bên phải khối dưới. Classic charts, Modern charts OFF vì bản modern không render ổn định trong trình duyệt nghiệm thu. Không có drill-through Looker.
 
 Link `?hl=en` mở UI tiếng Anh; chrome dịch vụ còn phụ thuộc locale người xem. Mọi chữ do báo cáo biên soạn là tiếng Anh. Link không tự cấp quyền editor; quyền chia sẻ giữ nguyên.
 
@@ -47,11 +47,11 @@ Link `?hl=en` mở UI tiếng Anh; chrome dịch vụ còn phụ thuộc locale 
 
 | Report | Bar/line/category | Nền rate thấp đến cao |
 |---|---|---|
-| LS01 | #E7AB8F;line#C98262;Cash#F2C6AC;Team#D99578;Other#F9E7DC | Category không phải thang rủi ro |
+| LS01 | Bar #E7AB8F; line #C98262; Cash #F2C6AC; Team #D99578; Other #F9E7DC | Category không phải thang rủi ro |
 | LS02 | #E6CF82 | #FFFCF0;#FAF3D9;#F3E5B5;#E6CF82;#D9B95F |
 | LS03 | #DCA4BC | #FCF5F8;#F5E5ED;#EBC7D7;#DCA4BC;#CB88A6 |
 
-Khoảng[0,.2),[.2,.4),[.4,.6),[.6,.8),[.8,1]; thiếu trắng, N trắng. Customcolor cần nhập hex rồi Tab để commit RGB. Tọa độ actual trong LS01–03.md. LS01 hai chart 600 × 430 tại y 220, khối dưới 860 × 270/notes 340 × 270 tại y 670. LS02/03 hai chart 600 × 380 tại y 220; pivot 860 × 320(LS02)/330(LS03), notes 340 × 320 tại y 620. Cả ba title/controls/KPI tại y 10/70/140; cặp chartx 30/650, khối dướix 30/910. Đây là cấu hình đã lưu, không prototype.
+Khoảng [0,.2),[.2,.4),[.4,.6),[.6,.8),[.8,1]; thiếu trắng, N trắng. Custom color cần nhập hex rồi Tab để commit RGB. Tọa độ actual trong LS01–03.md. LS01 hai chart 600 × 430 tại y 220, khối dưới 860 × 270/notes 340 × 270 tại y 670. LS02/03 hai chart 600 × 380 tại y 220; pivot 860 × 320(LS02)/330(LS03), notes 340 × 320 tại y 620. Cả ba title/controls/KPI tại y 10/70/140; cặp chart x 30/650, khối dưới x 30/910. Đây là cấu hình đã lưu, không prototype.
 
 ## Tái lập và giới hạn
 

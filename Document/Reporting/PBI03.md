@@ -1,12 +1,12 @@
 # PBI03 — Initial runway and unit economics
 
-Cập nhật **18/11/2026**: bản PBIX hiện hành đã sửa trình bày, model không đổi (mục cuối). [PBIX](../../Reports/PowerBI/PBI03.pbix) · [Phạm vi sáu báo cáo](../BAO_BIEU.md) · Biên bản nghiệm thu cục bộ, không có trong Git: `.local/Reporting/Update_20261116/BAO_CAO_NGHIEM_THU.md`.
+Cập nhật **19/11/2026**: nhãn tiếng Anh cho ngành, lý do thất bại và outcome, dải KEY TAKEAWAY / NEXT CHECK ở đáy trang chính (mục cuối). [PBIX](../../Reports/PowerBI/PBI03.pbix) · [Phạm vi sáu báo cáo](../BAO_BIEU.md) · Biên bản nghiệm thu cục bộ, không có trong Git: `.local/Reporting/Update_20261116/BAO_CAO_NGHIEM_THU.md`.
 
 ## 1. Nội dung và giao diện
 
 | Object | Gán trường |
 |---|---|
-| 3 slicers | Dim_Industry[industry]; Dim_Funding[Funding label]; Dim_Time[founding_year] |
+| 3 slicers | Dim_Industry[Industry label]; Dim_Funding[Funding label]; Dim_Time[founding_year] |
 | 4 cards | N; Failure rate; Median runway months; Mean economics score |
 | FailureByRunway | X Fact_Startup[Runway band]; Y Failure rate |
 | FailureByEconomics | X Fact_Startup[Economics band]; Y Failure rate |
@@ -58,7 +58,7 @@ Median runway months = MEDIAN(Fact_Startup[runway_months])
 Mean economics score = AVERAGE(Fact_Startup[unit_economics_score])
 
 // Measure; Home table: Fact_Startup
-Failure reason share = DIVIDE([N], CALCULATE([N], REMOVEFILTERS(Dim_Outcome[failure_reason])))
+Failure reason share = DIVIDE([N], CALCULATE([N], REMOVEFILTERS(Dim_Outcome[failure_reason], Dim_Outcome[Failure reason label])))
 
 // Calculated column: Fact_Startup | Sort by: Runway order
 Runway band = VAR x = Fact_Startup[runway_months] RETURN SWITCH(TRUE(), ISBLANK(x) || x < 0, "Unknown", x < 6, "<6 months", x <= 12, "6–12 months", ">12 months")
@@ -103,7 +103,7 @@ Ba nhận xét để dùng trong báo cáo/demo:
 
 1. Không lọc ngành/funding/năm, nhóm runway <6 months có 2.151/2.770 failed (77,65%); >12 months có 23.752/37.449 (63,42%), chênh **14,23 điểm phần trăm** tính từ số chưa làm tròn. Cơ cấu startup giữa các nhóm có thể khác nhau; không kết luận kéo dài runway sẽ làm giảm thất bại.
 2. Ngay trong nhóm runway >12 months, economics 0–<2 có 2.246/3.039 failed (73,91%), economics 8–10 có 2.145/4.046 (53,02%), chênh **20,89 điểm phần trăm**. Khác biệt theo economics vẫn hiện diện khi giữ cùng nhóm runway; runway dài không đồng nghĩa với an toàn.
-3. 15 ô mặc định đều có dữ liệu, N nhỏ nhất 169. Khi lọc tech_saas + Bootstrapped + 2017, còn **211 startup, 136 failed (64,45%)**; ô runway <6/economics <2 rỗng, một số ô chỉ có N=2. Cần đọc kèm N và tránh diễn giải mạnh từ nhóm nhỏ.
+3. 15 ô mặc định đều có dữ liệu, N nhỏ nhất 169. Khi lọc Tech / SaaS + Bootstrapped + 2017, còn **211 startup, 136 failed (64,45%)**; ô runway <6/economics <2 rỗng, một số ô chỉ có N=2. Cần đọc kèm N và tránh diễn giải mạnh từ nhóm nhỏ.
 
 Dữ liệu mô phỏng; đây là liên hệ mô tả trong mẫu, không phải quan hệ nhân quả, hiệu quả can thiệp hoặc khuyến nghị đầu tư. Chia dải làm mất chi tiết điểm liên tục. Không sử dụng `survived_5y` để khẳng định đã theo dõi đủ năm năm.
 
@@ -111,21 +111,21 @@ Dữ liệu mô phỏng; đây là liên hệ mô tả trong mẫu, không phả
 
 ## 6. Điều hướng và demo
 
-Trang **Segment details** được ẩn trong chế độ đọc, bật **Keep all filters**. Nhấp phải một điểm nguồn → Drill through → Segment details. Card **Runway band** cho biết dải đang xem, tiếp theo ba card Startups / Failed startups / Failure rate mô tả toàn phân đoạn; bar **Recorded reasons for failure** dùng `Dim_Outcome[failure_reason]`, sắp giảm dần, trục 0–100%, visual filter `outcome = "failed"` và `[N] > 0`.
+Trang **Segment details** được ẩn trong chế độ đọc, bật **Keep all filters**. Nhấp phải một điểm nguồn → Drill through → Segment details. Card **Runway band** cho biết dải đang xem, tiếp theo ba card Startups / Failed startups / Failure rate mô tả toàn phân đoạn; bar **Recorded reasons for failure** dùng `Dim_Outcome[Failure reason label]`, sắp giảm dần, trục 0–100%, visual filter `outcome = "failed"` (giữ trên cột mã) và `[N] > 0`.
 
 ```dax
-Failure reason share = DIVIDE([N], CALCULATE([N], REMOVEFILTERS(Dim_Outcome[failure_reason])))
+Failure reason share = DIVIDE([N], CALCULATE([N], REMOVEFILTERS(Dim_Outcome[failure_reason], Dim_Outcome[Failure reason label])))
 ```
 
 Mẫu số vẫn giữ outcome=failed và mọi điều kiện của phân đoạn. Table **Startups in the selected segment** giữ cả failed và outcome khác; gồm startup ID, industry, funding, founding year, outcome, failure reason cùng các trường đặc thù của báo cáo. Nút **Back** trở về trang nguồn (Ctrl+click khi đang chỉnh sửa trong Desktop). Nhấp từ một ô Matrix RunwayEconomics nhận thêm điều kiện economics nên không đối chiếu nhầm với N của cả band. Trang ẩn phục vụ điều hướng, không phải cơ chế bảo mật.
 
 Drill field **Fact_Startup[Runway band]**; nguồn FailureByRunway hoặc RunwayEconomics. Runway <6 months: N=2.770, F=2.151, cash=51,88%. >12 months: N=37.449, F=23.752; market=41,64%, cash=21,33%. Table thêm runway_months, unit_economics_score. Pivot Rows ↔ Columns trong Desktop để demo, rồi Undo: ô >12 months / 8–10 vẫn 2.145/4.046.
 
-Ba slicer tech_saas + Bootstrapped + 2017: N=211, F=136, rate=64,45498%; reset về All trước bàn giao.
+Ba slicer Tech / SaaS + Bootstrapped + 2017: N=211, F=136, rate=64,45498%; reset về All trước bàn giao.
 
 ## 7. Bố cục chính thức
 
-Canvas **1280 × 900**; một trang chính **Runway and economics**.
+Canvas **1280 × 972**; một trang chính **Runway and economics**.
 
 | Object | X | Y | Width | Height |
 |---|---:|---:|---:|---:|
@@ -141,6 +141,7 @@ Canvas **1280 × 900**; một trang chính **Runway and economics**.
 | FailureByEconomics | 652 | 264 | 596 | 340 |
 | RunwayEconomics | 32 | 632 | 852 | 252 |
 | ReadingNote | 908 | 632 | 340 | 252 |
+| Takeaway | 32 | 896 | 1216 | 64 |
 
 ## 8. Nghiệm thu và tái lập
 
@@ -148,15 +149,28 @@ Chạy lại từ **PBIX chính thức đã mở lại**: 30 truy vấn hồi qu
 
 Bằng chứng và mã giữ tại `.local/Reporting/Update_20261116/`: `PBI0x_regression.json`, `PBI0x_acceptance.json`, `PBI0x_reopened_all.json`, `PBI0x_reopened_model.json`, `regression_comparison.json`, `final_audit.json`, `reopened_model_validation.json`, `pbix_manifest.json`, `UI/PBI0x_Reopened_Final.png` và log AX tương ứng. Chạy `runtime.ps1` với QueryBatch `_queries_en.json` / `_acceptance_queries_en.json` khi mỗi report chỉ mở một bản. `compare_regression.py` và `audit_final.py` kiểm kết quả đã xuất, không tự thao tác UI. Snapshot/CSV đối chứng lịch sử vẫn giữ ở `.local/Reporting/Workspace` và các thư mục Validation cũ.
 
-Source chỉnh sửa hiện hành: `.local/Reporting/Workspace/Source/PowerBI/PBI03_v2/PBI03.pbip`; chỉ sửa file dự án khi project đã đóng. PBIX được lưu bằng Save As native của Desktop, có dữ liệu Import. Refresh cần SQL Server; không chạy ETL/deploy Cube để mở file.
+Source chỉnh sửa hiện hành: `.local/Reporting/Fix_20261119/PBI03/PBI03.pbip` (từ 19/11; `apply_pbip_fixes.py` cùng thư mục tái lập các sửa); chỉ sửa file dự án khi project đã đóng. PBIX được lưu bằng Save As native của Desktop, có dữ liệu Import. Refresh cần SQL Server; không chạy ETL/deploy Cube để mở file.
 
-SHA-256 tại mốc nghiệm thu 17/11: `691810bcf9629155c19d3a6eb1766bb9649837a95d7bac5f9162a4af98f8f0f8`; bản hiện hành 18/11: `fbe82d1ea8f7b0d9533165d01be37b1b92d5abaf19d66f92b72cacbe821918e9` (mục cuối). Bản gốc: `.local/Reporting/Backup_20261116/PBI03.pbix`, hash `746d35fcef3676499307521679d1e61c577aeeea25e832d08a24f1a54658d384`.
+SHA-256 tại mốc nghiệm thu 17/11: `691810bcf9629155c19d3a6eb1766bb9649837a95d7bac5f9162a4af98f8f0f8`; bản 18/11: `fbe82d1ea8f7b0d9533165d01be37b1b92d5abaf19d66f92b72cacbe821918e9`; bản hiện hành 19/11: `7380e0fed5ebe697f8c345511e3f62b75444955cb7ea825351d04f10cf10dd9b` (mục cuối). Bản gốc: `.local/Reporting/Backup_20261116/PBI03.pbix`, hash `746d35fcef3676499307521679d1e61c577aeeea25e832d08a24f1a54658d384`.
 
 Giới hạn: schema visualContainer 2.14 công khai từng trả HTTP 404 ở đợt cũ; đợt này **chưa xác thực toàn bộ bằng schema công khai**. Mở/render Desktop, model, DAX và dữ liệu đã kiểm riêng. Dữ liệu mô phỏng; liên hệ không chứng minh nhân quả, runway là ban đầu, vốn không phải khoản lỗ/ROI; không dùng survived_5 y để khẳng định đã quan sát đủ năm năm.
 
 
 ## Sửa trình bày và kiểm lại model — 18/11/2026
 
-Bản hiện hành SHA-256 `fbe82d1ea8f7b0d9533165d01be37b1b92d5abaf19d66f92b72cacbe821918e9`. So với bản lưu 17/11 (`938ff58e…3f02c`) chỉ thêm card `DetailBand` (MIN của Fact_Startup[Runway band], tiêu đề "Runway band") ở góc trái trang Segment details và co ba card còn lại thành 265 px (x 397/682/967), để người xem thấy dải đang drill mà không cần mở Filter pane. Gỡ tab DAX query view "Query 1" còn lại từ kiểm thử. Model không đổi. Trang ẩn vẫn lưu filter `>12 months` từ lần drill trước; khi drill từ dải khác Power BI thay đúng giá trị (đã thử từ `<6 months`).
+Bản 18/11 SHA-256 `fbe82d1ea8f7b0d9533165d01be37b1b92d5abaf19d66f92b72cacbe821918e9`. So với bản lưu 17/11 (`938ff58e…3f02c`) chỉ thêm card `DetailBand` (MIN của Fact_Startup[Runway band], tiêu đề "Runway band") ở góc trái trang Segment details và co ba card còn lại thành 265 px (x 397/682/967), để người xem thấy dải đang drill mà không cần mở Filter pane. Gỡ tab DAX query view "Query 1" còn lại từ kiểm thử. Model không đổi. Trang ẩn vẫn lưu filter `>12 months` từ lần drill trước; khi drill từ dải khác Power BI thay đúng giá trị (đã thử từ `<6 months`).
 
 Đã mở bản lưu mới và requery chỉ đọc: 7 bảng Import, 6 quan hệ một chiều; All 48.000/31.587/65,80625%; năm 1900 N/F 0, rate BLANK; median runway 18,8, mean economics 5,16446; ô >12 months/8–10 2.145/4.046 ở cả hai chiều Pivot; drill <6 months 2.770/2.151, cash 51,88%. Card band chỉ có nghĩa khi vào trang qua drill-through (trang ẩn trong chế độ đọc). Bản trước sửa giữ cục bộ tại `.local/Reporting/Fix_P2_20261118/Backup`.
+
+## Sửa theo rà soát — 19/11/2026
+
+Bản hiện hành SHA-256 `7380e0fed5ebe697f8c345511e3f62b75444955cb7ea825351d04f10cf10dd9b`. Bản 18/11 giữ cục bộ tại `.local/Reporting/Fix_20261119/Backup/PBI03.pbix`.
+
+1. **Nhãn tiếng Anh.** Thêm cột tính `Dim_Industry[Industry label]` (SWITCH từ mã: tech_saas → Tech / SaaS, consumer_app → Consumer app, ecommerce → E-commerce, food_bev → Food & beverage…, mã lạ → Unknown), `Dim_Outcome[Failure reason label]` (no_market_need → No market need, ran_out_of_cash → Ran out of cash, survived → Not failed…) và `Dim_Outcome[Outcome label]` (Failed / Still operating / Acquired / IPO). Cột mã gốc giữ nguyên để lọc và đối chiếu SQL/CSV. `Failure reason share` bỏ lọc cả `failure_reason` và `Failure reason label` ở mẫu số; nếu chỉ bỏ một cột, mỗi lý do sẽ hiện 100%.
+2. **Visual dùng nhãn.** Slicer ngành; trang Segment details: bar lý do thất bại và bảng chi tiết (Industry, Outcome, Failure reason).
+3. **KEY TAKEAWAY / NEXT CHECK.** Text box x 32, y 896, 1216 × 64, Segoe UI 12 pt, nhãn in đậm; trang chính cao 972.
+   - KEY TAKEAWAY: Runway under 6 months fails 77.65% vs 63.42% for over 12 months; even with over 12 months, unit economics 0–<2 still fails 73.91%.
+   - NEXT CHECK: Flag startups that combine a short runway with weak unit economics for follow-up.
+4. **Kiểm tra.** Mở lại trong Desktop và drill through <6 months: card Runway band <6 months, 2.770/2.151/77,65%; bar lý do đứng đầu **Ran out of cash 51,88%**; bảng chi tiết hiện nhãn tiếng Anh. Không refresh: Desktop đòi cho phép kết nối SQL không mã hóa nên đã từ chối; dữ liệu Import giữ nguyên bản 18/11.
+
+Dấu thập phân hiển thị theo ngôn ngữ của Desktop (máy tiếng Việt: 65,81%; máy tiếng Anh: 65.81%). Khi quay video, dùng một ngôn ngữ cho Desktop suốt buổi quay (xem `../BAO_BIEU.md`, mục 7).

@@ -4,7 +4,7 @@ Sao chép nội dung dưới đây sang phiên kiểm tra. Các chỉ dẫn tron
 
 ---
 
-Bạn là người kiểm tra độc lập cho phần báo biểu của đồ án IS217 Startup Survival. Hãy đánh giá cả **PBI01, PBI02, PBI03, LS01, LS02, LS03**: có đáp ứng yêu cầu đồ án, đúng số liệu/công thức, hoạt động thực tế và tuân thủ các quyết định thiết kế đã chốt hay chưa. Phản biện bằng bằng chứng; không mặc định tài liệu ghi “đạt” nghĩa là sản phẩm hiện tại đã đạt.
+Bạn là người kiểm tra độc lập cho phần báo biểu của đồ án IS217 Startup Survival. Hãy đánh giá cả **PBI00 (live Cube), PBI01, PBI02, PBI03, LS01, LS02, LS03**: có đáp ứng yêu cầu đồ án, đúng số liệu/công thức, hoạt động thực tế và tuân thủ các quyết định thiết kế đã chốt hay chưa. Phản biện bằng bằng chứng; không mặc định tài liệu ghi “đạt” nghĩa là sản phẩm hiện tại đã đạt.
 
 ## 1. Phân biệt ba loại tiêu chí
 
@@ -19,10 +19,10 @@ Không suy việc có đủ sáu sản phẩm là nội dung đã đúng; cũng 
 Đường dẫn từ repo `IS217-OLAP`:
 
 - `Document/BAO_BIEU.md`, `Document/Reporting/HANDOFF_REPORTING.md`.
-- `Document/Reporting/PBI01.md`, `PBI02.md`, `PBI03.md`.
+- `Document/Reporting/PBI00.md`, `PBI01.md`, `PBI02.md`, `PBI03.md`.
 - `Document/Reporting/LS01.md`, `LS02.md`, `LS03.md`.
 - `Document/Reporting/LOOKER_STUDIO_PLAN.md`, `LOOKER_ACCEPTANCE.md`.
-- `Reports/PowerBI/PBI01.pbix`, `PBI02.pbix`, `PBI03.pbix`.
+- `Reports/PowerBI/PBI00.pbix` (cần SSAS cục bộ), `PBI01.pbix`, `PBI02.pbix`, `PBI03.pbix`.
 - `Source/Reporting/validate_looker_source.py`.
 
 URL Looker thật:
@@ -85,7 +85,7 @@ Bộ cục bộ nếu có: `.local/Reporting/Backup_20261116`, `Update_20261116`
 - Kiểm conditional rules sau copy: điều kiện và appearance metric phải trỏ field hiện tại; rate có màu, N trắng, missing không thành 0%. Customformat tối đa 2 số lẻ được chấp nhận nếu tránh cắt 100%.
 - Màu hồng phấn, Arial, hai chart căn đều, pivot trái/notes phải.
 
-Với cả ba Looker: một trang chính 1280 × 960, trắng/đen, không shadow/bo góc trang trí, ba controls Industry/Funding source/Founding year. Không dùng lại xanh dương/xanh lá/tím PBI. Người dùng đã chọn Arial cho Looker, không yêu cầu đổi PBIX sang Arial. Link `?hl=en` hỗ trợ UI tiếng Anh; phân biệt chữ do report biên soạn với chrome dịch vụ phụ thuộc locale tài khoản. Các tỷ lệ dùng trục 0–100%; click chart không làm đổi mẫu số/KPI khi cross-filter đã chốt OFF.
+Với cả ba Looker: một trang chính 1280 × 1060 (ô KEY TAKEAWAY / NEXT CHECK ở đáy), trắng/đen, không shadow/bo góc trang trí, ba controls Industry/Funding source/Founding year. Không dùng lại xanh dương/xanh lá/tím PBI. Người dùng đã chọn Arial cho Looker, không yêu cầu đổi PBIX sang Arial. Link `?hl=en` hỗ trợ UI tiếng Anh; phân biệt chữ do report biên soạn với chrome dịch vụ phụ thuộc locale tài khoản. Các tỷ lệ dùng trục 0–100%; click chart không làm đổi mẫu số/KPI khi cross-filter đã chốt OFF.
 
 Thang rate LS02/LS03 và heatmap PBI: [0,20%),[20,40%),[40,60%),[60,80%),[80,100%]. Tô đậm hơn chỉ mô tả rate cao hơn, không tự gọi là ngưỡng đầu tư/nguy hiểm đã kiểm định. Category colors của LS01 không phải thang rate.
 
@@ -108,7 +108,9 @@ Các số sau là baseline snapshot đã ghi nhận, phải xác nhận nguồn/
 
 | Ca | Kỳ vọng |
 |---|---|
-| All sáu report | N 48.000, failed 31.587, rate 65,80625% |
+| All bảy report | N 48.000, failed 31.587, rate 65,80625% |
+| PBI00 drill Founding Period 2013–2017 | N 17.351, failed 11.451, rate 66,00% |
+| Sector (PBI00, LS01 drill up) | Technology & Life Sciences 66,17%, Commerce & Platforms 68,79%, Physical Industries & Services 63,20% |
 | tech_saas | N 7.709, failed 5.139 |
 | tech_saas+bootstrapped+2017, ở report có đủ 3 controls | N 211, failed 136, rate 64,45498% |
 | PBI01 tech_saas+2017, chỉ 2 slicer | N 538, failed 368 |
@@ -127,7 +129,7 @@ Các số sau là baseline snapshot đã ghi nhận, phải xác nhận nguồn/
 
 Nếu dữ liệu khác, tìm nguyên nhân/version và báo chênh lệch; không sửa công thức hoặc nguồn để ép khớp số. Tách sai số do làm tròn hiển thị khỏi sai công thức. Bổ sung các ca trong hồ sơ PBI/LS nếu cần để kiểm đủ nội dung, không chỉ chọn vài con số thuận lợi.
 
-Kiểm trên UI: Slice/Dice; PBI01 Roll-up/Drill-down/Grouping and totals; PBI03 Pivot; PBI02/03 Drill-through/Back; Looker Pareto đổi thứ tự, cross-filter OFF, pivot rate/N. Không bắt mỗi report lặp mọi thao tác của cả bộ nếu không có yêu cầu gốc như vậy.
+Kiểm trên UI: Slice/Dice; PBI00 Drill-down/Drill-up Founding Period → Founding Year; LS01 Drill up Industry → Sector; mọi chữ trên báo cáo là tiếng Anh và có ô KEY TAKEAWAY / NEXT CHECK; PBI01 Roll-up/Drill-down/Grouping and totals; PBI03 Pivot; PBI02/03 Drill-through/Back; Looker Pareto đổi thứ tự, cross-filter OFF, pivot rate/N. Không bắt mỗi report lặp mọi thao tác của cả bộ nếu không có yêu cầu gốc như vậy.
 
 ## 6. Giới hạn thao tác
 
