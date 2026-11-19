@@ -13,10 +13,11 @@ from sklearn.inspection import permutation_importance
 from sklearn.metrics import (accuracy_score, precision_score, recall_score, f1_score, roc_auc_score,
                              average_precision_score, confusion_matrix)
 
-d = pd.read_csv(sys.argv[1])
+d = pd.read_csv(sys.argv[1], encoding='utf-8-sig')  # PowerShell 5.1 writes a BOM
+d = d.sort_values('startup_id').reset_index(drop=True)  # same split whatever the export order
 LEAK = ['outcome', 'failure_reason', 'years_to_outcome', 'survived_5y']
 CAT = ['industry', 'funding_path']
-X = d.drop(columns=['startup_id', 'failed'] + LEAK)
+X = d.drop(columns=['startup_id', 'failed'] + LEAK, errors='ignore')  # DW export has no leakage columns
 y = d['failed']
 NUM = [c for c in X.columns if c not in CAT]
 Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
