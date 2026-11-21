@@ -7,7 +7,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier, export_text
-from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier, StackingClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.dummy import DummyClassifier
 from sklearn.inspection import permutation_importance
 from sklearn.metrics import (accuracy_score, precision_score, recall_score, f1_score, roc_auc_score,
@@ -31,17 +31,13 @@ models = {
     'Majority baseline': Pipeline([('p', pre_tree), ('m', DummyClassifier(strategy='most_frequent'))]),
     'Logistic Regression': Pipeline([('p', pre_scaled), ('m', LogisticRegression(max_iter=2000))]),
     'Decision Tree': dt,
-    'Random Forest': Pipeline([('p', pre_tree), ('m', RandomForestClassifier(n_estimators=300, min_samples_leaf=5, n_jobs=-1, random_state=42))]),
     'HistGradientBoosting': Pipeline([('p', pre_tree), ('m', HistGradientBoostingClassifier(learning_rate=0.05, max_iter=400, early_stopping=True, random_state=42))]),
 }
-models['Stacking (LR+RF+HGB -> LR)'] = StackingClassifier(
-    [('lr', models['Logistic Regression']), ('rf', models['Random Forest']), ('hgb', models['HistGradientBoosting'])],
-    final_estimator=LogisticRegression(max_iter=2000), cv=5, n_jobs=-1)
 
 out = {'rows': len(d), 'train': len(Xtr), 'test': len(Xte), 'features': list(X.columns), 'results': {}}
 for name, m in models.items():
     t = time.time()
-    cvauc = cross_val_score(m, Xtr, ytr, cv=cv, scoring='roc_auc', n_jobs=-1).mean() if name not in ('Decision Tree', 'Stacking (LR+RF+HGB -> LR)') else None
+    cvauc = cross_val_score(m, Xtr, ytr, cv=cv, scoring='roc_auc', n_jobs=-1).mean() if name != 'Decision Tree' else None
     m.fit(Xtr, ytr)
     p = m.predict_proba(Xte)[:, 1]; yh = (p >= 0.5).astype(int)
     out['results'][name] = {k: round(float(v), 4) for k, v in {
@@ -63,7 +59,5 @@ lr = models['Logistic Regression']
 out['lr_coef'] = sorted(zip(lr.named_steps['p'].get_feature_names_out(), lr.named_steps['m'].coef_[0].round(3).tolist()), key=lambda x: -abs(x[1]))[:12]
 pi = permutation_importance(models['HistGradientBoosting'], Xte, yte, scoring='roc_auc', n_repeats=5, random_state=42, n_jobs=-1)
 out['hgb_perm_importance'] = sorted(zip(X.columns, pi.importances_mean.round(4).tolist()), key=lambda x: -x[1])[:12]
-rf = models['Random Forest']
-out['rf_importance'] = sorted(zip(rf.named_steps['p'].get_feature_names_out(), rf.named_steps['m'].feature_importances_.round(4).tolist()), key=lambda x: -x[1])[:10]
 json.dump(out, open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=str)
 print('saved')
