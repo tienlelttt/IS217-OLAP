@@ -12,7 +12,7 @@ Kho dữ liệu và phân tích OLAP về Startup Survival: CSV → Python làm 
 | `Source/Python_Cleansing` | Script làm sạch dữ liệu |
 | `Source/SSIS_Startup_ETL` | Project SSIS chính |
 | `Source/SSAS_Startup_Cube` | Project SSAS, truy vấn, workbook, ảnh manual và kiểm tra metadata |
-| `Document` | Tài liệu thiết kế, SSIS, SSAS, MDX và hướng dẫn phân tích |
+| `Document` | Tài liệu thiết kế, SSIS, SSAS, MDX và hướng dẫn phân tích; `Document/Study` là bộ ôn tập và đề thi |
 | `Reports` | Báo cáo đồ án và báo cáo bài tập |
 | `Reports/PowerBI` | File PBIX chứa báo cáo, model, công thức và dữ liệu Import để nhóm chỉnh sửa và nộp |
 | `Images` | Lược đồ và nguồn DBML |
@@ -20,6 +20,8 @@ Kho dữ liệu và phân tích OLAP về Startup Survival: CSV → Python làm 
 
 ## Mở project
 
+- Bắt đầu tại [mục lục ôn tập và đề thi](Document/Study/README.md), gồm hai lộ trình: thi cuối kỳ và báo cáo đồ án.
+- [Trang ôn tập tương tác](Document/Study/ON_TAP_TUONG_TAC.html) có bài tập, thẻ nhớ và câu hỏi tự kiểm; mở trực tiếp trong trình duyệt, không cần mạng.
 - Báo biểu: [đặc tả và kế hoạch triển khai](Document/BAO_BIEU.md). Đây là tài liệu chính cho PBI00-03 và LS01-03.
 - Chuyển giao phần báo biểu: [đã làm, việc tiếp theo, tệp Git và nội dung commit](Document/Reporting/HANDOFF_REPORTING.md). [LS01–03 đã triển khai theo plan phản biện](Document/Reporting/LOOKER_STUDIO_PLAN.md), giữ bố cục trắng/đen, Arial và ba màu pastel mới. [Validator snapshot](Source/Reporting/validate_looker_source.py) chạy offline bằng Python standard library; chưa thay cho nghiệm thu UI Looker.
 - Power BI cập nhật 19/11/2026: [PBI00.pbix](Reports/PowerBI/PBI00.pbix) (live connection tới Cube SSAS, drill Founding Period → Founding Year), [PBI01.pbix](Reports/PowerBI/PBI01.pbix), [PBI02.pbix](Reports/PowerBI/PBI02.pbix), [PBI03.pbix](Reports/PowerBI/PBI03.pbix). Mỗi file một trang chính tiếng Anh, Segoe UI; PBI02/PBI03 có drill-through ẩn. Model 7 bảng Import/6 quan hệ Single; PBI01 có Grouping and totals ngay trang chính. Bản 19/11 dùng nhãn tiếng Anh thay mã thô và có ô KEY TAKEAWAY / NEXT CHECK ở đáy trang.

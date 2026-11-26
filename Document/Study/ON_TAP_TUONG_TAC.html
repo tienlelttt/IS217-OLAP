@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn thi cuối kỳ và báo cáo đồ án IS217</title>
+<style>
+  :root { color-scheme: light; font: 17px/1.55 system-ui, sans-serif; color: #172b40; background: #f3f7fb; }
+  * { box-sizing: border-box; }
+  body { max-width: 1050px; margin: auto; padding: 20px; }
+  h1, h2 { line-height: 1.2; }
+  h1 { margin-bottom: .3em; }
+  nav { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+  a { color: #075b99; }
+  nav a, button { border: 1px solid #99b7ca; border-radius: 10px; padding: 9px 14px; background: white; color: #123d5a; font: inherit; cursor: pointer; }
+  nav a { text-decoration: none; }
+  button:hover, button:focus-visible, nav a:focus-visible { outline: 3px solid #75b5dc; }
+  button:disabled { opacity: .55; cursor: default; }
+  section { margin: 25px 0; padding: 20px; background: white; border-radius: 16px; box-shadow: 0 2px 10px #bfd0dc55; }
+  .flow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .step { flex: 1 1 145px; min-height: 95px; padding: 10px; border: 2px solid #bfd9ea; border-radius: 12px; background: #eff8ff; }
+  .step strong { display: block; }
+  .arrow { font-size: 1.5em; color: #38749a; }
+  .card { min-height: 150px; padding: 20px; border: 2px solid #8cb8d4; border-radius: 14px; background: #f4fbff; }
+  .card strong { display: block; font-size: 1.25em; }
+  .answer { margin-top: 12px; padding: 10px; border-left: 4px solid #148369; background: #e8f7f2; }
+  .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 14px 0; }
+  .choices button { text-align: left; }
+  .good { color: #096644; font-weight: 700; }
+  .bad { color: #a33822; font-weight: 700; }
+  details { padding: 12px; margin: 8px 0; border: 1px solid #c8d8e4; border-radius: 10px; }
+  summary { cursor: pointer; font-weight: 650; }
+  .muted { color: #465f71; }
+  .mode { margin: 26px 0; padding: 16px; border: 3px solid #3278a5; border-radius: 18px; }
+  .mode > h2 { margin: 6px 4px; }
+  .exam { border-color: #c66e42; background: #fff8f3; }
+  .defense { background: #f4faff; }
+  .exam section { box-shadow: 0 2px 8px #d4ad9555; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .grid > div { padding: 12px; border: 1px solid #d4c1b4; border-radius: 10px; background: #fff; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #c2d0dc; padding: 8px; text-align: left; vertical-align: top; }
+  pre { overflow-x: auto; padding: 12px; background: #f0f4f7; border-radius: 8px; }
+  .path { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
+  .path a { display: inline-block; padding: 7px 10px; border-radius: 8px; background: #eaf2f8; text-decoration: none; }
+  .lesson { border-left: 6px solid #4d93be; }
+  .lesson.examlesson { border-color: #cb7751; }
+  .lesson h3 { margin-top: 0; }
+  .lesson h4 { margin-bottom: .2em; }
+  .label { display: inline-block; padding: 3px 8px; margin-right: 6px; border-radius: 6px; background: #e6eff6; font-weight: 700; }
+  .note { padding: 12px; border-left: 4px solid #cd7a4a; background: #fff4eb; }
+  .check { padding: 12px; border-left: 4px solid #25835e; background: #edf8f2; }
+  .result { font-weight: 700; color: #0b704a; }
+  .compact li { margin: 5px 0; }
+  .lesson details { background: #fbfdff; }
+  @media (max-width: 650px) { .arrow { display: none; } body { padding: 10px; } section { padding: 15px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ôn thi cuối kỳ và báo cáo đồ án IS217</h1>
+  <p class="muted">Học theo thứ tự; mỗi bài có <strong>hiểu ý → nhìn vào đồ án/đề → tự trả lời → kiểm đáp án</strong>. Trang dùng được khi không có mạng.</p>
+  <nav aria-label="Hai mục ôn tập">
+    <a href="#thi">1. Ôn thi cuối kỳ</a><a href="#bao-cao">2. Hiểu toàn bộ đồ án và báo cáo</a>
+  </nav>
+  <p class="check"><strong>Cách dùng:</strong> Nếu báo cáo trước, học mục 2 theo thứ tự. Nếu thi trước, học mục 1 rồi làm từng đề đủ 90 phút. Khi không tự giải thích được một ô kết quả, quay lại bài về grain hoặc measure.</p>
+</header>
+
+<div id="thi" class="mode exam">
+<h2>Mục 1 — Ôn thi cuối kỳ theo format đề</h2>
+<p>Đây là lộ trình ôn bài thi viết theo thang <strong>10 điểm</strong>. Đi theo các bài 1.1–1.8, làm trên giấy trước khi mở gợi ý. Số liệu Startup Survival ở mục 2 không dùng cho ba đề bất động sản, du lịch và bán sách. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#3-khuôn-làm-bài-thi-90-phút">Tài liệu lời giải và ba đề PDF</a>.</p>
+<nav class="path" aria-label="Các bài ôn thi"><a href="#format">1.1 Thang điểm</a><a href="#kien-thuc-thi">1.2 Cách làm</a><a href="#de-bds">1.3 BĐS</a><a href="#de-tour">1.4 Du lịch</a><a href="#de-sach">1.5 Bán sách</a><a href="#luyen-de">1.6 Tự luyện</a><a href="#trac-nghiem-thi">1.7 Trắc nghiệm</a><a href="#thi-thu">1.8 Thi thử</a></nav>
+
+<section id="format" class="lesson examlesson">
+  <h3>1.1. Đề hỏi gì và chấm ở đâu?</h3>
+  <table>
+    <thead><tr><th>Đề</th><th>Format 90 phút</th><th>Phải tự làm được</th></tr></thead>
+    <tbody>
+      <tr><td>HK1 2017–2018: bất động sản</td><td>5 câu trắc nghiệm 2 điểm; thiết kế kho và ≥3 measure 3 điểm; 3 MDX 3 điểm; dữ liệu mẫu và kết quả 2 điểm.</td><td>Một Fact bán, các Dim; một TopCount/Filter và một roll-up/drill-down.</td></tr>
+      <tr><td>HK2 2023–2024: du lịch</td><td>Thiết kế kho và ≥3 measure 3 điểm; 3 MDX tự chọn 3 điểm; 2 MDX bắt buộc 2 điểm; dữ liệu mẫu và kết quả của 5 câu 2 điểm.</td><td>Top 2 loại hình <em>từng quý 2023</em>; top 3 HDV theo số tour trong 2022–2023.</td></tr>
+      <tr><td>HK1 2025–2026: bán sách</td><td>Thiết kế kho và ≥3 measure 3 điểm; 3 MDX tự chọn 3 điểm; 2 MDX bắt buộc 2 điểm; dữ liệu mẫu và kết quả của 5 câu 2 điểm.</td><td>Top 3 khách theo số hóa đơn <em>từng thành phố</em>; top 2 khuyến mãi tháng 12/2025 có <em>hơn 5 hóa đơn</em>.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Mẫu trình bày mỗi câu:</strong> (1) grain “một dòng Fact là ...” → (2) Fact/Dim + khóa và hierarchy → (3) measure bằng SUM/COUNT/AVG hoặc DISTINCTCOUNT → (4) MDX → (5) bảng kết quả từ dữ liệu mẫu. Đây là đúng thứ tự cô minh họa trên bảng.</p>
+  <p class="check"><strong>Để đạt trọn 10 điểm:</strong> Câu 1 phải có grain, khóa, các chiều và ít nhất 3 measure với hàm; câu 2 cần đủ 3 MDX khác câu 3, có TopCount/Filter và drill/roll; câu 3 cần đúng phạm vi “theo từng...” hoặc “tháng/năm...” trong đề; câu 4 phải tính đủ bảng kết quả cho mọi MDX trên cùng dữ liệu mẫu. Đây là checklist tự chấm, không phải barem chính thức của giảng viên.</p>
+</section>
+
+<section id="kien-thuc-thi" class="lesson examlesson">
+  <h3>1.2. Bốn kỹ năng phải luyện</h3>
+  <div class="grid">
+    <div><strong>Thiết kế sao</strong><p>Chọn một sự kiện, nói rõ grain, đặt Fact giữa các Dim. Thời gian có Năm → Quý → Tháng → Ngày.</p><details><summary>Ví dụ</summary><p>Đề bán BĐS: một dòng Fact = một giao dịch bán `Ban.ID`; Dim BĐS, khách, công ty, ngày bán.</p></details></div>
+    <div><strong>Định nghĩa measure</strong><p>Viết hàm trên cột Fact và đơn vị của kết quả. Đếm tour khác đếm khách tham gia.</p><details><summary>Ví dụ</summary><p>Fact grain khách/tour: `COUNT(*)` = lượt khách; `DISTINCTCOUNT(MaTour)` = số tour; `SUM(GiaTour)` = doanh thu.</p></details></div>
+    <div><strong>Viết MDX</strong><p>Measure ở COLUMNS, tập thành viên ở ROWS, Cube sau FROM. TopCount chọn top; DrillDownLevel đi xuống một cấp.</p><details><summary>Khung ngắn</summary><pre>SELECT {[Measures].[Tour Count]} ON COLUMNS,
+       TopCount([Guide].[Name].Members, 3,
+                [Measures].[Tour Count]) ON ROWS
+FROM [Travel];</pre><p>Tên metadata là ví dụ, phải khớp Cube khi chạy thật.</p></details></div>
+    <div><strong>Tính kết quả mẫu</strong><p>Tự tạo vài dòng Fact rồi tính tay đúng measure, không tự điền con số từ đề chưa có dữ liệu.</p><details><summary>Tự kiểm</summary><p>Cộng theo năm, theo loại, theo người phải ra cùng tổng nếu mỗi sự kiện thuộc đúng một nhóm.</p></details></div>
+  </div>
+  <h4>Cách đọc đề thành MDX, từng bước</h4>
+  <ol class="compact"><li>Khoanh danh từ chỉ sự kiện: bán, tour, khách tham gia. Chọn grain trước; hỏi “một dòng Fact là một cái gì?”.</li><li>Khoanh các từ “theo”: theo thành phố, quý, loại hình → chúng là chiều/hierarchy trên hàng.</li><li>Khoanh các từ “bao nhiêu”: số tour, số hóa đơn, doanh số → xác định measure và hàm chính xác.</li><li>Khoanh điều kiện: “tháng 12/2025”, “&gt;5 hóa đơn” → đặt đúng ngữ cảnh và lọc trước khi xếp top.</li><li>Chỉ sau đó viết <code>SELECT measures ON COLUMNS, set ON ROWS FROM [Cube] WHERE (time)</code>. Cuối cùng tự tạo vài dòng Fact và tính tay để kiểm.</li></ol>
+  <h4>Bốn mẫu MDX phải biết viết lại từ trí nhớ</h4>
+  <p>Trong MDX, <code>[Measures].[Sales]</code> là một member đo tiền; <code>{...}</code> là tập; <code>(measure, tháng)</code> là một ô giao giữa hai chiều. Tên Cube/chiều dưới đây là tên <strong>giả định của lời giải</strong>; trên SSMS phải chọn đúng metadata đã tạo.</p>
+  <details><summary>Mẫu 1 — tổng theo một chiều, rồi drill từ năm xuống tháng</summary><pre><code>SELECT {[Measures].[Sales]} ON COLUMNS,
+       [Book].[Title].[Title].Members ON ROWS
+FROM [Book Sales];
+
+SELECT {[Measures].[Sales]} ON COLUMNS,
+       DrillDownLevel({[Date].[Year Month].[Year].&amp;[2025]}) ON ROWS
+FROM [Book Sales];</code></pre><p>Câu đầu: mỗi dòng là một tên sách. Câu sau: thấy năm 2025 và các tháng con. Nếu hierarchy là Năm → Quý → Tháng, một lần drill chỉ xuống Quý.</p></details>
+  <details><summary>Mẫu 2 — top 3 khách riêng trong từng thành phố (đề bán sách)</summary><pre><code>SELECT {[Measures].[Invoice Count]} ON COLUMNS,
+       Generate(
+         [Customer].[City Customer].[City].Members,
+         TopCount([Customer].[City Customer].CurrentMember.Children,
+                  3, [Measures].[Invoice Count])
+       ) ON ROWS
+FROM [Book Sales];</code></pre><p><code>Generate</code> đi từng thành phố; <code>CurrentMember.Children</code> lấy khách của thành phố đang xét; <code>TopCount</code> xếp riêng nhóm đó. Measure phải là số <em>SOHD duy nhất</em> nếu hóa đơn có nhiều dòng.</p></details>
+  <details><summary>Mẫu 3 — lọc ngưỡng trước khi lấy top (đề bán sách)</summary><pre><code>SELECT {[Measures].[Sales], [Measures].[Invoice Count]} ON COLUMNS,
+       TopCount(
+         Filter([Promotion].[Name].[Name].Members,
+                ([Measures].[Invoice Count],
+                 [Date].[Year Month].[Month].&amp;[2025-12]) &gt; 5),
+         2,
+         ([Measures].[Sales],
+          [Date].[Year Month].[Month].&amp;[2025-12])
+       ) ON ROWS
+FROM [Book Sales]
+WHERE ([Date].[Year Month].[Month].&amp;[2025-12]);</code></pre><p><code>Filter</code> giữ chương trình có ít nhất 6 hóa đơn trong đúng tháng 12/2025; <code>TopCount</code> chọn 2 doanh số cao nhất trong số đó. <code>WHERE</code> cũng làm hai cột kết quả hiển thị cho đúng tháng.</p></details>
+  <details><summary>Mẫu 4 — top riêng từng quý, không phải top cả năm (đề du lịch)</summary><pre><code>SELECT {[Measures].[Tour Count]} ON COLUMNS,
+       Generate(
+         [Date].[Calendar].[Year].&amp;[2023].Children,
+         CrossJoin(
+           {[Date].[Calendar].CurrentMember},
+           TopCount(
+             NONEMPTY([Tour Type].[Type].[Type].Members,
+                      ([Measures].[Tour Count],
+                       [Date].[Calendar].CurrentMember)),
+             2,
+             ([Measures].[Tour Count],
+              [Date].[Calendar].CurrentMember)
+           )
+         )
+       ) ON ROWS
+FROM [Travel];</code></pre><p><code>Generate</code duyệt 4 quý. Trong mỗi quý, <code>NONEMPTY</code> bỏ loại không có tour, <code>TopCount</code> lấy tối đa 2 loại, <code>CrossJoin</code> gắn nhãn quý vào từng dòng. Đọc từng ngoặc từ trong ra ngoài; không cần học thuộc một khối dài.</p></details>
+  <p class="note"><strong>Ba bẫy làm mất điểm:</strong> <code>COUNT(*)</code> trên Fact khách/tour là lượt tham gia, không phải số tour; <code>COUNT(SOHD)</code> trên Fact dòng sách có thể đếm trùng hóa đơn; <code>TopCount</code> toàn kho không đáp ứng “top theo từng thành phố/quý”.</p>
+  <details><summary>Tự kiểm: 1 tour có 4 khách, 1 hóa đơn có 3 dòng sách. Có bao nhiêu tour, lượt khách, hóa đơn, dòng bán?</summary><p>1 tour, 4 lượt khách, 1 hóa đơn, 3 dòng bán. Sự khác nhau này quyết định grain và hàm COUNT/DISTINCTCOUNT.</p></details>
+</section>
+
+<section id="de-bds" class="lesson examlesson">
+  <h3>1.3. Đề 2017–2018: bất động sản</h3>
+  <p><span class="label">Đọc đề</span> 90 phút. Trắc nghiệm 2 điểm; thiết kế kho 3; ba MDX 3; dữ liệu mẫu và kết quả 2. Chủ đề tự chọn từ các bảng nguồn; cách ngắn nhất là phân tích giao dịch <code>BAN</code>, không trộn giao dịch cho thuê vào cùng Fact.</p>
+  <p><span class="label">Thiết kế</span> Một dòng <code>FactBan</code> = một <code>Ban.ID</code>. Fact giữ giá đề nghị, giá thỏa thuận và khóa đến <code>DimBatDongSan</code>, <code>DimKhachHang</code>, <code>DimCongTy</code>, <code>DimNgayBan</code>. Hierarchy thời gian Năm → Quý → Tháng → Ngày. Ít nhất ba measure: <code>COUNT(Ban.ID)</code> số giao dịch, <code>SUM(GiaThoaThuan)</code> doanh số, <code>AVG(GiaThoaThuan)</code> giá bán bình quân khi giá không NULL.</p>
+  <p><span class="label">Ba MDX</span> (A) Số giao dịch/doanh số theo thành phố BĐS; (B) <code>TopCount</code> loại BĐS theo doanh số; (C) <code>DrillDownLevel</code> năm 2023 xuống quý. A, B, C hỏi ba việc khác nhau. Tên Cube trong lời giải là giả định, phải nhất quán với lược đồ bạn tự vẽ.</p>
+  <table><thead><tr><th>Dữ liệu mẫu tự tạo</th><th>Kết quả phải tính ra</th></tr></thead><tbody><tr><td>4 giao dịch: B1 TP.HCM căn hộ 100 (Q1), B2 TP.HCM biệt thự 300 (Q2), B3 Hà Nội căn hộ 150 (Q1), B4 Hà Nội biệt thự 250 (Q2), đơn vị triệu đồng.</td><td>Tổng 4 giao dịch, 800 triệu. Thành phố: TP.HCM 400, Hà Nội 400. Loại: biệt thự 550, căn hộ 250. Năm 2023 = 800; Q1 = 250, Q2 = 550.</td></tr></tbody></table>
+  <details><summary>Tự kiểm: nếu chọn Top 1 loại BĐS theo doanh số, kết quả nào và vì sao?</summary><p>Biệt thự, 300 + 250 = 550 triệu; căn hộ chỉ 100 + 150 = 250 triệu. Khi viết MDX, hàm xếp hạng là <code>TopCount(type.Members, 1, Agreed Sales)</code>.</p></details>
+  <p><a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#4-đề-hk1-20172018-bất-động-sản--lời-giải-tham-khảo">Xem 5 câu trắc nghiệm, MDX đầy đủ và bảng mẫu</a></p>
+</section>
+
+<section id="de-tour" class="lesson examlesson">
+  <h3>1.4. Đề 2023–2024: tour du lịch</h3>
+  <p><span class="label">Đọc đề</span> Thiết kế kho 3 điểm; ba MDX tự chọn 3; hai MDX bắt buộc 2; kết quả từ dữ liệu mẫu 2. Hai câu bắt buộc là <strong>top 2 loại hình riêng từng quý năm 2023</strong> và <strong>top 3 hướng dẫn viên theo số tour trong 2022–2023</strong>.</p>
+  <p><span class="label">Thiết kế</span> Nguồn <code>TOURDULICH</code> một dòng/tour, <code>NHOM</code> một dòng/khách/tour. Nếu chọn một Fact ở grain lượt tham gia để giữ khách và giá vé, cần <code>DISTINCTCOUNT(MaTour)</code> cho <em>số tour</em>, <code>COUNT(*)</code> cho <em>lượt tham gia</em>, <code>SUM(GiaTour)</code> cho doanh thu. Dim: ngày, điểm đến, loại hình, hướng dẫn viên, khách. Một tour nhiều khách không được tính thành nhiều tour.</p>
+  <p><span class="label">Năm MDX</span> Ba câu tự chọn: số tour theo loại hình toàn kỳ; top 2 điểm đến; drill-down Năm → Quý. Câu bắt buộc (a) dùng <code>Generate</code> duyệt từng quý rồi <code>TopCount</code> riêng trong quý; (b) cộng số tour 2022+2023 theo HDV rồi <code>TopCount(...,3,...)</code>. Không chọn top loại hình của cả năm rồi lặp lại cho mọi quý.</p>
+  <p class="check"><strong>Dữ liệu mẫu trong Docs:</strong> 10 dòng lượt tham gia nhưng 9 mã tour khác nhau. Năm 2022 có 2 tour, năm 2023 có 7; HDV A có 4, B có 3, C có 2. Q1/2023: Văn hóa 2, Sinh thái 1; Q2: Sinh thái 1, Nghỉ dưỡng 1; Q3, Q4 mỗi quý chỉ có một loại hình có tour.</p>
+  <details><summary>Tự kiểm: vì sao Q3 và Q4 không cần bịa đủ hai dòng kết quả?</summary><p>Trong dữ liệu mẫu, mỗi quý đó chỉ có một loại hình có tour. <code>TopCount</code> yêu cầu tối đa hai thành viên, nhưng không nên tự thêm loại hình không có dữ liệu như thể đã có tour.</p></details>
+  <p><a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#5-đề-hk2-20232024-du-lịch--lời-giải-tham-khảo">Xem 5 MDX và 5 bảng kết quả</a></p>
+</section>
+
+<section id="de-sach" class="lesson examlesson">
+  <h3>1.5. Đề 2025–2026: bán sách, bám bài cô sửa</h3>
+  <p><span class="label">Đọc đề</span> Thiết kế kho 3 điểm; ba MDX tự chọn 3; hai MDX bắt buộc 2; dữ liệu mẫu và 5 kết quả 2. Câu 3a hỏi <strong>top 3 khách có nhiều số hóa đơn nhất theo từng thành phố</strong>. Câu 3b hỏi <strong>tháng 12/2025, top 2 khuyến mãi có doanh số cao nhất và hơn 5 hóa đơn</strong>.</p>
+  <p><span class="label">Thiết kế</span> Một dòng Fact = một dòng sách bán trong hóa đơn <code>BAN</code>. Fact nối bốn Dim: Khách hàng (Thành phố → Khách), Sách, Khuyến mãi, Ngày (Năm → Quý → Tháng → Ngày). Theo ảnh bảng, ba measure tổng: <code>SUM(TIENTHANHTOAN)</code>, <code>SUM(SOLUONG)</code>, <code>SUM(TIENKHUYENMAI)</code>. Thêm <code>DISTINCTCOUNT(SOHD)</code> vì một hóa đơn có thể nhiều dòng sách.</p>
+  <p><span class="label">Năm MDX</span> Ba câu tự chọn: doanh số và số sách theo tên sách; top nhà xuất bản theo doanh số; drill năm 2025 xuống tháng. Hai câu bắt buộc: <code>Generate(City.Members, TopCount(khách của City hiện tại,3,Invoice Count))</code>; và <code>TopCount(Filter(khuyến mãi, Invoice Count tháng 12 &gt; 5),2,Sales tháng 12)</code>. Lọc trước, xếp hạng sau.</p>
+  <p class="check"><strong>Dữ liệu mẫu trong Docs:</strong> 17 dòng bán nhưng chỉ 16 hóa đơn. Tháng 12 có 15 hóa đơn, doanh số 2.700; tháng 11 có 1 hóa đơn, 50. KM1 có 6 hóa đơn/1.200, KM2 có 6/900 nên đạt top 2; KM3 tháng 12 chỉ 3 hóa đơn/600 nên bị loại. TP.HCM top khách: K1 3, K2 2, K3 2.</p>
+  <details><summary>Tự kiểm: nếu dùng COUNT(SOHD) cho KM1, vì sao sai?</summary><p>Hóa đơn H1 bán hai sách nên có hai dòng Fact. <code>COUNT(SOHD)</code> cho KM1 là 7 dòng, nhưng <code>DISTINCTCOUNT(SOHD)</code> là 6 hóa đơn. Đề hỏi số hóa đơn.</p></details>
+  <p><a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#6-đề-hk1-20252026-bán-sách--đối-chiếu-bài-cô-sửa-và-lời-giải-luyện-thi">Xem 5 MDX, dữ liệu mẫu và đối chiếu ảnh cô sửa</a></p>
+</section>
+
+<section id="bai-co-chua">
+  <h3>Ghi chú đối chiếu ảnh cô chữa</h3>
+  <ul>
+    <li><strong>Bất động sản:</strong> cô vẽ Fact bán với Dim BĐS, khách, công ty, ngày và viết measure bằng `SUM`, `COUNT`, `AVG`. Bài cũ của mình đã đúng chủ đề nhưng thiếu sơ đồ khóa và chưa dùng mẫu `DrillDownLevel`; Docs đã bổ sung.</li>
+    <li><strong>Du lịch:</strong> khi Fact ở mức một khách/tour, `COUNT(MaTour)` là số lượt tham gia. Phải dùng `DISTINCTCOUNT(MaTour)` để đếm tour, hoặc có FactTour một dòng/tour. Docs nay trình bày phương án một Fact theo bố cục trên bảng.</li>
+    <li><strong>Top theo quý:</strong> phải tìm top 2 loại hình <em>riêng trong từng quý</em>, không chọn top 2 của cả năm rồi lặp lại cho bốn quý.</li>
+    <li><strong>Bán sách 2025–2026:</strong> ảnh cho thấy Fact bán ở giữa bốn Dim và các độ đo tổng bằng <code>SUM</code>. Đề hỏi <em>số hóa đơn</em>; nếu một hóa đơn có nhiều dòng sách, phải dùng <code>DISTINCTCOUNT(SOHD)</code> để không đếm lặp. Top 3 khách tính riêng từng thành phố; khuyến mãi phải lọc số hóa đơn <strong>&gt; 5</strong> trong tháng 12 trước khi lấy top 2 theo doanh số.</li>
+  </ul>
+  <p class="muted">Ảnh bảng bị lóa và chữ nhỏ ở vài chỗ. Phần đọc không chắc được đối chiếu với PDF đề; tên Cube và dữ liệu mẫu trong lời giải vẫn là phương án luyện thi, không gắn nhãn “đáp án chính thức”.</p>
+</section>
+
+<section id="luyen-de">
+  <h3>1.6. Tự giải theo đúng format — mở đáp án sau khi làm</h3>
+  <details><summary>Bài 1 (thiết kế, 3 điểm): Bán BĐS — chọn grain, Fact, bốn Dim và ba measure.</summary><p>Một dòng Fact = một `Ban.ID`; Fact giữ khóa BĐS, khách, công ty, ngày và giá đề nghị/thỏa thuận. Bốn Dim tương ứng. Ba measure: `COUNT(Ban.ID)`, `SUM(GiaThoaThuan)`, `AVG(GiaThoaThuan)` khi giá không NULL. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#42-câu-1-thiết-kế-kho-và-measure">Xem đầy đủ</a>.</p></details>
+  <details><summary>Bài 2 (MDX, 3 điểm): Viết truy vấn doanh số theo thành phố, top loại BĐS và drill-down năm → quý.</summary><p>Ba cấu trúc: `SELECT measure ON COLUMNS, city.Members ON ROWS`; `TopCount(type.Members,1,sales)`; `DrillDownLevel({year2023})`. Phải ghi Cube và tên hierarchy nhất quán. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#43-câu-2-ba-truy-vấn-mdx">Xem ba câu MDX</a>.</p></details>
+  <details><summary>Bài 3 (dữ liệu mẫu, 2 điểm): B1=100, B2=300, B3=150, B4=250 triệu. Tính tổng và top loại.</summary><p>Tổng giá thỏa thuận = 800 triệu; nếu B2 và B4 là biệt thự thì biệt thự = 550 triệu, cao hơn căn hộ 250 triệu. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#44-câu-3-dữ-liệu-mẫu-và-kết-quả-tính-tay">Xem bảng kết quả</a>.</p></details>
+  <details><summary>Bài 4 (thiết kế, 3 điểm): Du lịch — một tour có hai khách. Fact một dòng/khách/tour: COUNT(*) và DISTINCTCOUNT(MaTour) khác gì?</summary><p>`COUNT(*)=2` lượt tham gia; `DISTINCTCOUNT(MaTour)=1` tour. Cần số tour cho hai câu bắt buộc của đề. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#51-câu-1-thiết-kế-lược-đồ-và-tránh-đếm-lặp-tour">Xem lược đồ và measures</a>.</p></details>
+  <details><summary>Bài 5 (MDX bắt buộc, 1 điểm): Với mỗi quý 2023, top 2 loại hình du lịch theo số tour. Bẫy là gì?</summary><p>Duyệt từng quý, tính `TopCount(types,2,TourCount)` trong ngữ cảnh quý đó; dùng `Generate` + quý hiện tại. Không tính top toàn năm một lần. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#53-câu-3-hai-mdx-bắt-buộc">Xem câu MDX</a>.</p></details>
+  <details><summary>Bài 6 (MDX bắt buộc, 1 điểm): Top 3 HDV trong 2022–2023 — phải tổng hợp thế nào?</summary><p>Tính số tour duy nhất của từng HDV trong hai năm, xếp bằng `TopCount(...,3,...)`. Nếu đề yêu cầu HDV phải có tour ở cả hai năm, thêm điều kiện kiểm từng năm. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#53-câu-3-hai-mdx-bắt-buộc">Xem câu MDX</a>.</p></details>
+  <details><summary>Bài 7 (kết quả mẫu, 2 điểm): Fact có 10 lượt tham gia nhưng 9 MaTour khác nhau. Câu hỏi “số tour” trả bao nhiêu?</summary><p>9 tour, không phải 10. Mọi bảng kết quả đếm tour trong lời giải dùng `DISTINCTCOUNT(MaTour)`. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#54-câu-4-dữ-liệu-mẫu-và-kết-quả-của-cả-năm-truy-vấn">Xem dữ liệu và 5 kết quả</a>.</p></details>
+  <details><summary>Bài 8 (MDX tự chọn, 3 điểm): Đề du lịch cần ba câu không trùng hai câu bắt buộc. Bạn sẽ hỏi gì?</summary><p>Ví dụ: số tour theo loại hình toàn kỳ; top 2 điểm đến theo số tour; drill-down Năm → Quý. Cả ba dùng measure số tour duy nhất. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#52-câu-2-ba-mdx-tự-chọn-không-trùng-hai-câu-3">Xem MDX và kết quả mẫu</a>.</p></details>
+  <details><summary>Bài 9 (bán sách, 3 điểm): Chọn grain, bốn Dim và ba độ đo tổng theo ảnh cô chữa.</summary><p>Một dòng Fact là một dòng bán sách; Dim khách hàng, sách, khuyến mãi, ngày. Ba độ đo: <code>SUM(TIENTHANHTOAN)</code>, <code>SUM(SOLUONG)</code>, <code>SUM(TIENKHUYENMAI)</code>. Thêm <code>DISTINCTCOUNT(SOHD)</code> để trả lời câu 3. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#61-câu-1-3-điểm-thiết-kế-kho-và-ít-nhất-ba-measure">Xem lược đồ</a>.</p></details>
+  <details><summary>Bài 10 (bán sách, 1 điểm): Top 3 khách có nhiều hóa đơn nhất <em>theo từng thành phố</em>. Vì sao không TopCount một lần cho cả kho?</summary><p>Top chung có thể chỉ gồm khách một thành phố. Duyệt từng thành phố bằng <code>Generate</code>, lấy khách con của thành phố đó rồi <code>TopCount(...,3,Invoice Count)</code>. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#63-câu-3a-1-điểm-top-3-khách-nhiều-hóa-đơn-nhất-theo-từng-thành-phố">Xem MDX</a>.</p></details>
+  <details><summary>Bài 11 (bán sách, 1 điểm): Top 2 khuyến mãi tháng 12/2025 có doanh số cao nhất và hơn 5 hóa đơn. Thứ tự thao tác?</summary><p>Lọc đúng tháng → giữ chương trình có số hóa đơn duy nhất <strong>&gt;5</strong> → lấy top 2 theo doanh số của cùng tháng. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#64-câu-3b-1-điểm-tháng-122025-top-2-khuyến-mãi-doanh-số-cao-nhất-và-có-hơn-5-hóa-đơn">Xem MDX và bẫy</a>.</p></details>
+  <details><summary>Bài 12 (bán sách, 2 điểm): H1 bán hai sách; H1–H16 là 16 hóa đơn, 17 dòng. Hỏi số hóa đơn và tổng doanh số trong mẫu.</summary><p>16 hóa đơn khác nhau; tổng doanh số 2.750 (đơn vị giả định). Tháng 12 có 15 hóa đơn, doanh số 2.700. KM1 có 6 hóa đơn nhưng 7 dòng bán. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#65-câu-4-2-điểm-dữ-liệu-mẫu-và-kết-quả-của-đủ-năm-truy-vấn">Xem năm kết quả</a>.</p></details>
+</section>
+
+<section id="trac-nghiem-thi">
+  <h3>1.7. Năm câu trắc nghiệm đúng kiểu đề 2017–2018</h3>
+  <p>Chọn A/B/C/D trên giấy trước, rồi mở từng đáp án. Mỗi câu 0,4 điểm.</p>
+  <details><summary>1. OLAP dùng mô hình dữ liệu nào? A. Đa chiều · B. Một chiều · C. Hai chiều · D. Ba chiều</summary><p><strong>A.</strong> Có nhiều góc phân tích: thời gian, ngành, địa điểm...</p></details>
+  <details><summary>2. Metadata Cube có thể xuất phát từ lược đồ nào? A. Star · B. Snowflake · C. Cả A và B · D. Chỉ “database”</summary><p><strong>C.</strong> Cả star và snowflake đều có thể làm mô hình nguồn cho Cube. Câu chữ của đề hơi rộng; đây là đáp án phù hợp nhất trong các lựa chọn.</p></details>
+  <details><summary>3. Kho dữ liệu có đặc điểm nào? A. Người dùng cuối cập nhật · B. Nhiều quy ước không thống nhất · C. Tổ chức theo chủ đề · D. Chỉ dữ liệu hiện tại</summary><p><strong>C.</strong> Kho tập trung vào chủ đề phân tích và giữ lịch sử, không dùng để ghi giao dịch hằng ngày.</p></details>
+  <details><summary>4. Thứ tự dựng Cube theo đáp án đề? A. 1-2-3-4-5 · B. 1-3-5-4-2 · C. 1-3-4-5-2 · D. 1-4-3-2-5</summary><p><strong>B.</strong> Data Source → Data Source View → Dimensions → Cube → Deploy/Process. SSAS có thể hỗ trợ thao tác tạo theo thứ tự khác trong giao diện, nhưng B là trình tự phù hợp các lựa chọn.</p></details>
+  <details><summary>5. Quan hệ từ một dòng Dimension tới Fact trong star schema? A. Nhiều-nhiều · B. Một-một · C. Một-nhiều · D. Cả ba</summary><p><strong>C.</strong> Nhiều sự kiện Fact có thể cùng thuộc một thành viên Dimension.</p></details>
+</section>
+
+<section id="thi-thu">
+  <h3>1.8. Tự thi thử 90 phút</h3>
+  <p><strong>Lượt 1:</strong> làm đề 2017–2018 trên giấy. <strong>Lượt 2:</strong> làm đề 2023–2024. <strong>Lượt 3:</strong> làm đề 2025–2026, nhất là hai câu bắt buộc về top khách theo thành phố và khuyến mãi có hơn 5 hóa đơn. Mỗi lượt 90 phút, không mở đáp án; với hai đề mới viết đủ <em>5</em> truy vấn và bảng kết quả mẫu. Chấm theo điểm ở mục 1.1 rồi làm lại câu sai.</p>
+  <p><a href="Exams/DeThiCuoiKy__HK1-2017-2018_De1.pdf">Đề 2017–2018</a> · <a href="Exams/DeThiCuoiKy__HK2-2023-2024.pdf">Đề 2023–2024</a> · <a href="Exams/DeThiCuoiKy_KhoDLOLAP_HK1-20252026-DeChinhThuc.pdf">Đề 2025–2026</a> · <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md">Lời giải có chú thích</a></p>
+</section>
+</div>
+
+<div id="bao-cao" class="mode defense">
+<h2>Mục 2 — Hiểu toàn bộ đồ án Startup Survival</h2>
+<p>Đi theo luồng dữ liệu thật của nhóm. Mỗi bài có cùng khuôn: <strong>ý nghĩa → phần nhóm đã làm → câu hỏi tự kiểm</strong>. Sau khi học xong, luyện nói 2 phút và trả lời vấn đáp ở cuối. <a href="ON_TAP_BAO_VE_DO_AN.md">Tài liệu bảo vệ đầy đủ, gồm 15 MDX và 24 bài luyện</a>.</p>
+<nav class="path" aria-label="Các bài học đồ án"><a href="#ban-do">2.1 Bài toán</a><a href="#du-lieu">2.2 Dữ liệu</a><a href="#kho">2.3 Kho</a><a href="#etl">2.4 SSIS</a><a href="#cube">2.5 SSAS</a><a href="#mdx">2.6 MDX</a><a href="#bao-bieu">2.7 Báo biểu</a><a href="#mining">2.8 Khai phá</a><a href="#bao-ve">2.9 Báo cáo</a></nav>
+
+<section id="ban-do" class="lesson">
+  <h3>2.1. Bài toán và bản đồ toàn đồ án</h3>
+  <p><span class="label">Hiểu ý</span> Câu hỏi của nhóm là: đặc điểm nào của startup đi kèm với nguy cơ thất bại cao? Cần gom dữ liệu về một nơi để phân tích theo ngành, vốn, nhà sáng lập, cách thực thi, thời gian và kết cục. Mục tiêu là hỗ trợ sàng lọc rủi ro, không khẳng định có thể dự đoán chắc chắn một công ty ngoài đời.</p>
+  <p><span class="label">Trong đồ án</span> Mỗi dòng nguồn là một startup; sau làm sạch và nạp kho vẫn có 48.000 startup. Từ kho, nhóm đi theo ba nhánh: Cube/MDX để phân tích đa chiều; Power BI/Looker để trình bày; khai phá dữ liệu để so sánh mô hình dự đoán.</p>
+  <div class="flow" aria-label="Luồng dữ liệu đồ án">
+    <div class="step"><strong>CSV</strong>48.000 startup, 30 cột</div><span class="arrow" aria-hidden="true">→</span>
+    <div class="step"><strong>Python</strong>kiểm tra và làm sạch</div><span class="arrow" aria-hidden="true">→</span>
+    <div class="step"><strong>SSIS</strong>nạp Dim rồi Fact</div><span class="arrow" aria-hidden="true">→</span>
+    <div class="step"><strong>SQL Server DW</strong>1 Fact + 6 Dim</div><span class="arrow" aria-hidden="true">→</span>
+    <div class="step"><strong>SSAS Cube</strong>MDX, Excel Pivot</div>
+  </div>
+  <p class="note"><strong>Phân biệt ba chữ dễ lẫn:</strong> SSIS là “người chuyển và nạp hàng”; SQL Server DW là “kho hàng”; SSAS là “quầy phân tích số liệu đã có trong kho”. MDX hỏi Cube, không phải lệnh nạp CSV.</p>
+  <details><summary>Tự kiểm: nói toàn bộ luồng mà không nhìn sơ đồ</summary><p>CSV → Python làm sạch → SSIS nạp → SQL Server DW → SSAS/Cube/MDX; từ DW còn có Power BI/Looker và mô hình khai phá. Hãy giải thích đầu vào và đầu ra của từng mũi tên.</p></details>
+  <p><a href="ON_TAP_BAO_VE_DO_AN.md#1-đồ-án-trong-một-trang">Đọc sâu: đồ án trong một trang</a></p>
+</section>
+
+<section id="du-lieu" class="lesson">
+  <h3>2.2. Dữ liệu nguồn và làm sạch (Chương 1)</h3>
+  <p><span class="label">Hiểu ý</span> Dữ liệu nguồn phải được kiểm trước khi vào kho: một ID có trùng không, kiểu dữ liệu có đúng không, năm có nằm trong phạm vi không, ô trống nên xử lý thế nào. “Làm sạch” không có nghĩa là đổi số cho đẹp.</p>
+  <p><span class="label">Trong đồ án</span> CSV Kaggle có 48.000 dòng, 30 cột, năm thành lập 2008–2021. Python kiểm NULL và trùng ID (nguồn hiện không có), bỏ cột <code>weekly_hours</code>, chuẩn hóa kiểu số/năm và xuất CSV sạch 29 cột cho SSIS. Dữ liệu là <strong>mô phỏng</strong>. Các cột kết cục như <code>failed</code> và <code>outcome</code> mô tả kết quả; không dùng tất cả chúng làm đầu vào dự đoán.</p>
+  <p class="note"><strong>Phân biệt hiện trạng và chính sách:</strong> nguồn hiện không thiếu giá trị; nhóm vẫn thiết kế để số đo thiếu giữ NULL, thuộc tính chiều thiếu dùng dòng Unknown khóa −1. Không được nói nguồn đã có nhiều NULL rồi được điền 0.</p>
+  <details><summary>Tự kiểm: tại sao không thay mọi giá trị thiếu bằng 0?</summary><p>“Không biết” khác “bằng 0”. Nếu burn rate thiếu mà điền 0, trung bình chi tiêu sẽ bị kéo xuống và sai nghĩa. Xem chính sách tại <a href="ON_TAP_BAO_VE_DO_AN.md#2-dữ-liệu-nguồn-và-làm-sạch-chương-1">Chương dữ liệu</a>.</p></details>
+</section>
+
+<section id="kho" class="lesson">
+  <h3>2.3. Kho dữ liệu và lược đồ hình sao (Chương 1)</h3>
+  <p><span class="label">Hiểu ý</span> <strong>Grain</strong> là lời định nghĩa một dòng Fact. <strong>Fact</strong> chứa sự kiện và số cần tính; <strong>Dimension</strong> mô tả góc nhìn để lọc/chia nhóm. Một bảng Fact giữa sáu Dim tạo hình sao. Khóa thay thế là mã số nội bộ của kho để nối bảng ổn định.</p>
+  <p><span class="label">Trong đồ án</span> <code>Fact_Startup</code> có <strong>một dòng/startup</strong>, khóa định danh <code>startup_id</code>, 6 khóa đến Dim, các số như vốn, burn, runway, điểm PMF, và cờ <code>failed</code>. DDL ràng buộc <code>UNIQUE(startup_id)</code>. <code>startup_id</code> nằm ngay trong Fact vì không có thuộc tính riêng cần tách thành Dim.</p>
+  <table><thead><tr><th>Dimension</th><th>Trả lời câu hỏi nào?</th></tr></thead><tbody>
+    <tr><td>Dim_Time</td><td>Thành lập và có kết cục năm nào? Mỗi dòng là cặp năm, không phải một ngày.</td></tr>
+    <tr><td>Dim_Industry</td><td>Startup thuộc ngành nào?</td></tr>
+    <tr><td>Dim_Funding</td><td>Đi theo lộ trình gọi vốn nào?</td></tr>
+    <tr><td>Dim_Founder</td><td>Hồ sơ và kinh nghiệm người sáng lập ra sao?</td></tr>
+    <tr><td>Dim_Execution</td><td>Có kiểm chứng khách hàng và mở rộng sớm không?</td></tr>
+    <tr><td>Dim_Outcome</td><td>Kết cục và lý do thất bại là gì?</td></tr>
+  </tbody></table>
+  <p class="check"><strong>Measure:</strong> số startup = đếm dòng Fact; số thất bại = SUM(failed); tỷ lệ thất bại = SUM(failed) / số startup. Vốn có thể cộng. Không cộng trực tiếp các điểm PMF hoặc runway rồi gọi đó là “mức trung bình”.</p>
+  <details><summary>Tự kiểm: tại sao không lấy trung bình tỷ lệ thất bại của 11 ngành?</summary><p>Các ngành có số startup khác nhau. Tỷ lệ chung phải là tổng failed của tất cả ngành chia tổng số startup. Trung bình đơn giản của 11 tỷ lệ sẽ cho mỗi ngành trọng số bằng nhau, làm sai kết quả.</p></details>
+  <p><a href="ON_TAP_BAO_VE_DO_AN.md#3-thiết-kế-kho-dữ-liệu--lược-đồ-hình-sao-chương-1">Đọc sâu: thiết kế sao và số dòng từng bảng</a></p>
+</section>
+
+<section id="etl" class="lesson">
+  <h3>2.4. SSIS: dữ liệu đi vào kho thế nào? (Chương 2)</h3>
+  <p><span class="label">Hiểu ý</span> ETL = lấy dữ liệu, biến đổi cho phù hợp, rồi nạp. Trong SSIS, <strong>Control Flow</strong> quyết định việc nào chạy trước; <strong>Data Flow</strong> mô tả từng dòng dữ liệu đi qua những bước gì. <strong>Lookup</strong> giống tra từ điển: từ giá trị nguồn tìm khóa nội bộ của Dimension.</p>
+  <p><span class="label">Trong đồ án</span> Package bắt đầu bằng <code>SQL_Reset_DW_Data</code> để xóa dữ liệu nạp cũ nhưng giữ thành viên Unknown. Sau đó nạp 6 Dimension: đọc CSV → chuyển kiểu/cột cần thiết → Sort để lấy tổ hợp duy nhất → OLE DB Destination. Cuối cùng nạp Fact: đọc CSV → 6 Lookup lấy khóa Dim → ghi 48.000 dòng <code>Fact_Startup</code>.</p>
+  <p class="note"><strong>Vì sao thứ tự này bắt buộc?</strong> Nếu Fact nạp trước, Lookup chưa có dòng Dim để tìm khóa. <code>Lookup_Time</code> khớp bằng cả <code>founding_year</code> và <code>outcome_year</code>. Lookup không khớp được chuyển sang nhánh no-match để kiểm, không âm thầm coi là dòng đúng.</p>
+  <details><summary>Tự kiểm: chạy lại package có nhân đôi 48.000 dòng không?</summary><p>Theo quy trình hiện hành, không: bước reset xóa dữ liệu cũ trong transaction, giữ dòng Unknown rồi nạp lại. Đây là lý do package có thể chạy lại mà không tự nhân đôi Fact. Trước khi tự chạy thật, phải kiểm kết nối và môi trường SQL/SSAS.</p></details>
+  <p><a href="ON_TAP_BAO_VE_DO_AN.md#4-etl-bằng-ssis-chương-2">Đọc sâu: từng Data Flow và Lookup</a></p>
+</section>
+
+<section id="cube" class="lesson">
+  <h3>2.5. SSAS: dựng Cube để phân tích (Chương 3)</h3>
+  <p><span class="label">Hiểu ý</span> Cube không phải “hình lập phương chứa dữ liệu” theo nghĩa vật lý. Đó là cách đặt các <strong>measure</strong> vào nhiều <strong>chiều</strong>, để hỏi “vốn của nhóm startup này theo năm/ngành/vốn là bao nhiêu?”. <strong>Process</strong> là bước đọc dữ liệu DW và cập nhật Cube; nếu DW đổi mà chưa Process, Cube có thể vẫn hiển thị số cũ.</p>
+  <p><span class="label">Trong đồ án</span> Data Source nối <code>StartupSurvival_DW</code>; Data Source View thêm 7 bảng và các Named Calculation; 6 Dimension tạo 3 hierarchy; Cube tên <code>[Startup Cube]</code> có 14 measure vật lý và 15 calculated member. Ba hierarchy cần nhớ: <code>Analysis Sector → Industry</code>, <code>Founding Period → Founding Year</code>, <code>Outcome Status → Outcome Detail</code>.</p>
+  <p class="check"><strong>Hai kiểu tính:</strong> Named Calculation tạo cột ảo ở mức dòng trong DSV, ví dụ nhóm ngành. Calculated Member tính sau khi Cube tổng hợp, ví dụ <code>Failure Rate % = Failed / Fact Startup Count</code>, có kiểm mẫu số 0.</p>
+  <details><summary>Tự kiểm: vì sao tổng runway hoặc tổng điểm PMF bị ẩn?</summary><p>Cộng các tháng runway/điểm PMF của hàng chục nghìn startup không có nghĩa trực quan. Cube giữ tổng đó làm tử số để tính <em>trung bình = tổng / số startup</em> cho từng lát cắt. Không được nói measure ẩn đã bị xóa.</p></details>
+  <p><a href="ON_TAP_BAO_VE_DO_AN.md#5-cube-ssas-chương-3">Đọc sâu: DSV, hierarchy và công thức Cube</a></p>
+</section>
+
+<section id="mdx" class="lesson">
+  <h3>2.6. MDX và năm thao tác OLAP (Chương 3)</h3>
+  <p><span class="label">Hiểu ý</span> MDX hỏi Cube: measure nào trên cột, thành viên chiều nào trên hàng, lọc nào ở <code>WHERE</code>. Một <em>member</em> là một giá trị như ngành <code>tech_saas</code>; một <em>set</em> là nhiều member; một <em>tuple</em> là tọa độ ghép từ nhiều chiều.</p>
+  <p><span class="label">Trong đồ án</span> 15 câu truy vấn được thực hiện bằng Cube Browser, Excel Pivot và MDX. Câu 5 chọn ba ngành có tổng vốn cao nhất. Đây là đoạn MDX của chính project:</p>
+  <pre><code>SELECT NON EMPTY {[Measures].[Total Raised Usd]} ON COLUMNS,
+       NON EMPTY TopCount(
+         [Dim_Industry].[Industry].[Industry].Members,
+         3, [Measures].[Total Raised Usd]
+       ) ON ROWS
+FROM [Startup Cube]</code></pre>
+  <p><strong>Đọc từng phần:</strong> lấy tổng vốn trên cột; xét các ngành trên hàng; <code>TopCount</code> chọn 3 ngành có vốn cao nhất; <code>NON EMPTY</code> bỏ dòng rỗng. <code>FROM</code> chọn đúng Cube. Khi tìm nhóm thấp nhất bằng <code>BottomCount</code>, phải lọc thành viên Unknown rỗng <em>trước</em> khi xếp hạng bằng <code>NONEMPTY(set, measure)</code>.</p>
+  <details><summary>Bản đồ đủ 15 câu MDX của nhóm: mỗi câu đang hỏi gì?</summary>
+    <table><thead><tr><th>Câu</th><th>Câu hỏi phân tích</th><th>Ý MDX cần nhớ</th></tr></thead><tbody>
+      <tr><td>1</td><td>Vốn và burn theo Sector → Industry</td><td>Hierarchy, drill-down</td></tr>
+      <tr><td>2</td><td>Tỷ lệ sống trên 5 năm theo lộ trình vốn</td><td>Measure tỷ lệ, Funding</td></tr>
+      <tr><td>3</td><td>Số startup, burn, runway khi mở rộng sớm</td><td>Slice theo Execution</td></tr>
+      <tr><td>4</td><td>Vốn theo ngành × lộ trình vốn</td><td>Crossjoin hai chiều</td></tr>
+      <tr><td>5</td><td>Top 3 ngành có vốn lớn nhất</td><td>TopCount</td></tr>
+      <tr><td>6</td><td>Tỷ trọng vốn ngành trong nhóm ngành cha</td><td>Parent, chia tỷ lệ</td></tr>
+      <tr><td>7</td><td>Đội ngũ theo cofounder kỹ thuật × mã kinh nghiệm</td><td>Crossjoin; mã 0/1/2 không phải số lần exit</td></tr>
+      <tr><td>8</td><td>Kết cục, khoan sâu riêng Survived</td><td>Drill-down có chọn nhóm</td></tr>
+      <tr><td>9</td><td>Nguyên nhân thất bại xếp giảm dần</td><td>Order/rank</td></tr>
+      <tr><td>10</td><td>Vốn, burn, runway theo funding trong tech_saas</td><td>Slice ngành</td></tr>
+      <tr><td>11</td><td>Validation × premature scaling</td><td>Ma trận hai thuộc tính</td></tr>
+      <tr><td>12</td><td>Vốn theo năm và vốn lũy kế</td><td>Cộng dồn theo năm thành lập</td></tr>
+      <tr><td>13</td><td>Tăng trưởng startup so với năm trước</td><td>PrevMember, YoY, top/bottom</td></tr>
+      <tr><td>14</td><td>Số, vốn, số năm theo giai đoạn → năm</td><td>Drill-down thời gian</td></tr>
+      <tr><td>15</td><td>Ngành runway bình quân &lt;19 tháng, burn cao</td><td>Filter trước, xếp hạng sau</td></tr>
+    </tbody></table>
+    <p><a href="ON_TAP_BAO_VE_DO_AN.md#8-15-câu-truy-vấn-của-đồ-án">Mở từng câu MDX và kết quả thật</a></p>
+  </details>
+  <table><thead><tr><th>Thao tác</th><th>Nói bằng lời dễ nhớ</th><th>Ví dụ</th></tr></thead><tbody>
+    <tr><td>Slice</td><td>Cắt một lát</td><td>Chỉ startup năm 2021.</td></tr>
+    <tr><td>Dice</td><td>Cắt khối nhỏ bằng nhiều điều kiện</td><td>Năm 2021 + ngành tech_saas + vốn angel.</td></tr>
+    <tr><td>Drill-down / Roll-up</td><td>Đi sâu xuống / gộp lên</td><td>Sector ↔ Industry.</td></tr>
+    <tr><td>Pivot</td><td>Xoay trục nhìn</td><td>Đổi ngành từ hàng sang cột.</td></tr>
+  </tbody></table>
+  <details><summary>Tự kiểm: drill-down khác drill-through thế nào?</summary><p>Drill-down đi xuống một cấp trong hierarchy của cùng báo cáo/Cube. Drill-through mở chi tiết phía sau một ô hoặc sang trang chi tiết, ví dụ trang Segment details của PBI02/PBI03.</p></details>
+  <p><a href="ON_TAP_BAO_VE_DO_AN.md#7-mdx-từ-căn-bản-đến-nâng-cao">Đọc sâu: MDX từ căn bản</a> · <a href="ON_TAP_BAO_VE_DO_AN.md#8-15-câu-truy-vấn-của-đồ-án">15 câu của nhóm</a></p>
+</section>
+
+<section id="bao-bieu" class="lesson">
+  <h3>2.7. Báo biểu: mỗi trang trả lời câu gì? (Chương 4)</h3>
+  <p><span class="label">Hiểu ý</span> Báo biểu không chỉ để vẽ đẹp. Mỗi trang cần có câu hỏi kinh doanh, tử số/mẫu số đúng, bộ lọc và một nhận xét không vượt quá dữ liệu. Tỷ lệ thất bại luôn là <code>SUM(failed) / COUNT(startup_id)</code> trên phạm vi đang xem.</p>
+  <p><span class="label">Trong đồ án</span> PBI00 dùng live connection tới Cube; PBI01–03 dùng Import để tạo dải điểm và công thức DAX. Looker LS01–03 dùng snapshot CSV từ DW. Tổng đối chứng của các nguồn là 48.000 startup, 31.587 thất bại, khoảng 65,81%.</p>
+  <table><thead><tr><th>Báo biểu</th><th>Câu hỏi chính</th><th>Một kết quả cần biết</th></tr></thead><tbody>
+    <tr><td>PBI00</td><td>Tổng quan theo nhóm ngành và kết cục</td><td>31.587/48.000 thất bại.</td></tr>
+    <tr><td>PBI01</td><td>Nguồn vốn và ngành liên hệ với kết cục ra sao?</td><td>VC Series A+ 82,84% thất bại; bootstrapped 58,50%.</td></tr>
+    <tr><td>PBI02</td><td>PMF và cách thực thi liên hệ với thất bại?</td><td>PMF 0–&lt;2: 80,63%; PMF 8–10: 46,66%.</td></tr>
+    <tr><td>PBI03</td><td>Runway và unit economics cho thấy gì?</td><td>Runway &lt;6 tháng: 77,65% thất bại.</td></tr>
+    <tr><td>LS01</td><td>Ngành và lý do thất bại nào nổi bật?</td><td>Ba lý do đầu chiếm 80,30% số thất bại.</td></tr>
+    <tr><td>LS02</td><td>Kinh nghiệm nhà sáng lập liên hệ thế nào?</td><td>Founder từng exit: 60,84%; lần đầu: 66,54%.</td></tr>
+    <tr><td>LS03</td><td>Xung đột và độ hoàn thiện đội ngũ liên hệ ra sao?</td><td>Xung đột 8–10: 77,63%; 0–&lt;2: 59,19%.</td></tr>
+  </tbody></table>
+  <p class="note"><strong>Cách nói an toàn:</strong> “Trong mẫu mô phỏng, nhóm A có tỷ lệ cao hơn nhóm B”; không nói “vốn VC gây thất bại” hay “PMF làm startup sống sót” như kết luận nhân quả.</p>
+  <details><summary>Tự kiểm: live connection khác Import?</summary><p>PBI00 hỏi trực tiếp Cube nên dùng measure Cube hiện có. PBI01–03 nạp bản dữ liệu vào model Power BI, cho phép thêm cột, dải điểm và measure riêng; khi nguồn đổi cần refresh bản Import.</p></details>
+  <p><a href="ON_TAP_BAO_VE_DO_AN.md#11-báo-biểu-power-bi-và-looker-studio-chương-4">Đọc sâu: 7 báo biểu và thao tác demo</a></p>
+</section>
+
+<section id="mining" class="lesson">
+  <h3>2.8. Khai phá dữ liệu: dự đoán và giới hạn (Chương 5)</h3>
+  <p><span class="label">Hiểu ý</span> Bài toán là phân loại hai nhãn: <code>failed=1</code> hoặc <code>failed=0</code>. Mô hình học từ dữ liệu cũ để xếp hạng rủi ro. Phải tách tập huấn luyện và kiểm thử; biến chỉ biết <em>sau</em> kết cục là rò rỉ đáp án nếu dùng để dự đoán trước.</p>
+  <p><span class="label">Trong đồ án</span> Từ DW, nhóm lấy 48.000 dòng và 20 thuộc tính; loại <code>outcome</code>, <code>failure_reason</code>, <code>years_to_outcome</code>, <code>survived_5y</code> khỏi đầu vào vì biết sau kết cục. Tách 38.400 dòng huấn luyện / 9.600 kiểm thử, phân tầng nhãn; chọn tham số bằng 5-fold CV chỉ trên tập huấn luyện.</p>
+  <table><thead><tr><th>Mô hình</th><th>ROC-AUC kiểm thử</th><th>Ý nghĩa khi báo cáo</th></tr></thead><tbody>
+    <tr><td>Logistic Regression</td><td>0,7233</td><td>Được chọn: cao nhất trong ba mô hình, giải thích được hệ số.</td></tr>
+    <tr><td>Decision Tree</td><td>0,6747</td><td>Dễ diễn đạt thành các luật phân nhánh.</td></tr>
+    <tr><td>Histogram Gradient Boosting</td><td>0,7144</td><td>Khả năng xếp hạng gần Logistic nhưng thấp hơn trong lần thử này.</td></tr>
+  </tbody></table>
+  <p class="note"><strong>Vì sao không chọn chỉ bằng Accuracy?</strong> 65,81% startup trong mẫu đã thất bại. Cứ đoán tất cả “thất bại” cũng đạt khoảng 65,8% Accuracy nhưng không phân biệt được mức rủi ro. ROC-AUC đo khả năng xếp hạng theo nhiều ngưỡng; 0,7233 còn xa mức hoàn hảo 1,0.</p>
+  <details><summary>Tự kiểm: rò rỉ dữ liệu là gì trong chính đề tài này?</summary><p>Dùng thông tin chỉ xuất hiện sau khi startup có kết cục, như lý do thất bại, để dự đoán thất bại trước đó. Mô hình có thể được điểm rất cao trên giấy nhưng không dùng được khi ra quyết định thật.</p></details>
+  <p><a href="ON_TAP_BAO_VE_DO_AN.md#12-khai-phá-dữ-liệu-chương-5">Đọc sâu: 3 mô hình và chỉ số đánh giá</a></p>
+</section>
+
+<section id="bao-ve" class="lesson">
+  <h3>2.9. Ghép lại thành bài báo cáo và xử lý câu hỏi khó</h3>
+  <p><span class="label">Bài nói 2 phút</span> “Nhóm phân tích khả năng sống sót của 48.000 startup từ dữ liệu mô phỏng. Python kiểm và làm sạch CSV; SSIS nạp vào kho SQL Server hình sao với một Fact ở mức một startup và sáu Dimension. SSAS tạo Startup Cube để phân tích theo ngành, vốn, thời gian, nhà sáng lập, thực thi và kết cục; nhóm kiểm bằng Browser, Pivot và 15 MDX. Power BI cùng Looker trình bày bảy câu hỏi phân tích. Trong mẫu, 31.587 startup thất bại, khoảng 65,81%; PMF thấp, runway ngắn và một số nhóm vốn đi kèm tỷ lệ thất bại cao hơn. Chương khai phá so sánh ba mô hình và chọn Logistic Regression với ROC-AUC kiểm thử 0,7233. Kết quả chỉ là mối liên hệ trong dữ liệu mô phỏng, không chứng minh nhân quả.”</p>
+  <p><span class="label">Trình tự demo</span> Mở sơ đồ sao → chỉ grain/6 Dim → mở package SSIS và thứ tự Dim/Fact → mở Cube cùng một MDX → mở PBI00 hoặc một trang phân tích → nêu một kết quả có tử/mẫu → nói giới hạn. Trước buổi trình bày, kiểm kết nối SQL/SSAS và quyền mở báo biểu trên đúng máy sẽ dùng.</p>
+  <div class="grid">
+    <div><strong>“Vì sao số thất bại là 31.587?”</strong><p>Đó là tổng cờ <code>failed=1</code> của 48.000 startup; không phải số tự nhập trên biểu đồ.</p></div>
+    <div><strong>“Vì sao ẩn burn/runway thô?”</strong><p>Tổng thô không có nghĩa; dùng tổng làm tử số tính trung bình ở từng lát cắt.</p></div>
+    <div><strong>“Dữ liệu có chứng minh nguyên nhân?”</strong><p>Không. Dữ liệu mô phỏng, phân tích quan sát, có thể có yếu tố khác chưa đo.</p></div>
+    <div><strong>“Nếu DW đổi mà Cube chưa đổi?”</strong><p>Cần Process lại Cube; Import Power BI cũng cần refresh.</p></div>
+  </div>
+  <details><summary>Tự kiểm cuối: hãy trả lời 4 câu mà không mở đáp án</summary><ol><li>Một dòng Fact đại diện gì?</li><li>SSIS và SSAS khác vai trò nào?</li><li>Tỷ lệ thất bại được tính từ tử số/mẫu số nào?</li><li>Vì sao ROC-AUC 0,7233 chưa đủ để kết luận nhân quả?</li></ol><p>Đáp án nằm ở bài 2.3, 2.4–2.5, 2.7 và 2.8. Nếu chưa nói trôi chảy, ôn lại đúng bài thay vì đọc lại cả tài liệu.</p></details>
+  <p><a href="ON_TAP_BAO_VE_DO_AN.md#13-câu-hỏi-phản-biện-thường-gặp-và-cách-trả-lời">28 câu hỏi phản biện</a> · <a href="ON_TAP_BAO_VE_DO_AN.md#15-số-liệu-cần-thuộc">Bảng số liệu cần thuộc</a></p>
+</section>
+
+<section id="the">
+  <h3>2.10. Thẻ nhớ: nhớ bằng cách gọi lại</h3>
+  <p id="card-count" aria-live="polite"></p>
+  <div class="card"><strong id="card-front"></strong><div id="card-back" class="answer" hidden></div></div>
+  <p><button id="reveal" type="button">Lật đáp án</button> <button id="next-card" type="button">Thẻ tiếp</button></p>
+  <p class="muted">Không thuộc? Quay lại từ thẻ đầu sau khi hoàn thành lượt.</p>
+</section>
+
+<section id="quiz">
+  <h3>2.11. Kiểm tra nhanh: chọn rồi giải thích</h3>
+  <p id="quiz-progress" aria-live="polite"></p>
+  <strong id="quiz-question"></strong>
+  <div id="choices" class="choices"></div>
+  <p id="quiz-feedback" aria-live="polite"></p>
+  <button id="next-question" type="button" disabled>Câu tiếp</button>
+  <p><a href="ON_TAP_BAO_VE_DO_AN.md">Quay lại tài liệu bảo vệ khi còn câu chưa hiểu</a></p>
+</section>
+
+<section id="van-dap">
+  <h3>2.12. Tập vấn đáp: trả lời thành tiếng trước khi mở</h3>
+  <p>Đặt đồng hồ 60 giây mỗi câu. Mở đáp án chỉ sau khi đã tự nói được một câu hoàn chỉnh.</p>
+  <details><summary>Đồ án của nhóm giải quyết bài toán gì và đi qua những bước nào?</summary><p>Phân tích các đặc điểm đi kèm khả năng thất bại của startup. Luồng: CSV → Python làm sạch → SSIS → SQL Server DW → SSAS/MDX → báo biểu và khai phá dữ liệu. Dữ liệu là mô phỏng; kết luận chỉ là mối liên hệ trong mẫu.</p></details>
+  <details><summary>Grain của Fact_Startup là gì? Nếu join sai thì hậu quả gì?</summary><p>Mỗi dòng Fact đại diện đúng một startup. Join nhân dòng làm số startup, tổng và tỷ lệ sai; kiểm bằng khóa, số dòng và số ID duy nhất.</p></details>
+  <details><summary>Vì sao nạp Dimension trước Fact trong SSIS?</summary><p>Fact cần khóa thay thế từ Dimension qua Lookup. Nếu Dimension chưa có, Lookup không tìm thấy khóa để nối.</p></details>
+  <details><summary>Drill-down khác drill-through như thế nào?</summary><p>Drill-down đi xuống bậc trong cùng phân cấp, ví dụ Sector → Industry. Drill-through mở trang/dòng chi tiết phía sau một ô, như trang Segment details của PBI02/PBI03.</p></details>
+  <details><summary>Tỷ lệ thất bại 65,81% tính thế nào? Có được lấy trung bình tỷ lệ ngành không?</summary><p>31.587 / 48.000 ≈ 65,81%. Với nhóm đã lọc, tính SUM(failed) / COUNT(startup_id) trên chính nhóm đó; không lấy trung bình tỷ lệ ngành vì các ngành có số startup khác nhau.</p></details>
+  <details><summary>Vì sao chọn Logistic Regression và giới hạn của kết quả là gì?</summary><p>Trong ba mô hình so sánh, Logistic Regression có test ROC-AUC cao nhất, 0,7233, và hệ số dễ giải thích. Dữ liệu mô phỏng, quan sát; mô hình không chứng minh quan hệ nhân quả hoặc chắc chắn dự đoán đúng startup ngoài đời.</p></details>
+  <details><summary>Dim_Time của nhóm có phải bảng ngày thông thường không?</summary><p>Không. Mỗi dòng là một cặp <code>(founding_year, outcome_year)</code>. Vì thế Lookup_Time dùng cả hai năm để lấy đúng khóa.</p></details>
+  <p><a href="ON_TAP_BAO_VE_DO_AN.md#13-câu-hỏi-phản-biện-thường-gặp-và-cách-trả-lời">Xem thêm câu hỏi phản biện</a></p>
+</section>
+
+</div>
+
+<script>
+const cards = [
+  ['Grain là gì?', 'Ý nghĩa chính xác của một dòng Fact. Trong đồ án: một dòng Fact_Startup = một startup.'],
+  ['Fact và Dimension khác nhau thế nào?', 'Fact ghi sự kiện và số cần tính; Dimension mô tả góc nhìn để chia nhóm hoặc lọc.'],
+  ['Sáu Dimension của đồ án?', 'Time, Industry, Funding, Founder, Execution, Outcome.'],
+  ['Dim_Time có grain gì?', 'Một cặp năm thành lập và năm kết cục, không phải một dòng mỗi ngày.'],
+  ['Dòng Unknown khóa −1 để làm gì?', 'Giữ liên kết Fact-Dim khi thuộc tính nguồn thiếu; không thay số đo thiếu bằng 0.'],
+  ['SSIS làm gì?', 'Lấy CSV đã sạch, biến đổi và nạp Dimension rồi Fact vào SQL Server DW.'],
+  ['Vì sao nạp Dim trước Fact?', 'Fact cần khóa thay thế lấy từ Dim qua 6 Lookup.'],
+  ['SSAS làm gì?', 'Dựng và xử lý Cube để hỏi số liệu đa chiều bằng MDX hoặc Pivot.'],
+  ['Ba hierarchy của Cube?', 'Analysis Sector → Industry; Founding Period → Founding Year; Outcome Status → Outcome Detail.'],
+  ['Một số phải thuộc về dữ liệu?', '48.000 startup; 31.587 thất bại; tỷ lệ khoảng 65,81%.'],
+  ['Tỷ lệ chung tính ra sao?', 'Cộng tử số và mẫu số trong phạm vi rồi chia: SUM(failed)/COUNT(startup_id).'],
+  ['Roll-up và drill-down?', 'Roll-up gộp lên bậc rộng; drill-down đi sâu xuống bậc chi tiết của hierarchy.'],
+  ['Slice, dice và pivot?', 'Slice lọc một lát; dice chọn nhiều điều kiện; pivot xoay hàng/cột.'],
+  ['TopCount dùng để làm gì?', 'Chọn n thành viên đứng đầu theo một measure, ví dụ top 3 ngành theo vốn.'],
+  ['Rò rỉ dữ liệu khi dự đoán là gì?', 'Đưa thông tin chỉ biết sau kết cục vào đầu vào mô hình, như outcome hoặc failure_reason.'],
+  ['PBI00 khác PBI01–03 thế nào?', 'PBI00 kết nối live với Cube; PBI01–03 dùng model Import để tính thêm dải và measure.'],
+  ['LS01 cho biết lý do thất bại nổi bật nào?', 'no_market_need chiếm 39,18% số thất bại; ba lý do đầu chiếm 80,30%.'],
+  ['Mô hình được chọn?', 'Logistic Regression; test ROC-AUC 0,7233 trong kết quả đồ án.'],
+  ['Câu giới hạn phải nói?', 'Dữ liệu mô phỏng; các khác biệt giữa nhóm là mối liên hệ quan sát, không chứng minh nguyên nhân.']
+];
+const questions = [
+  ['Một dòng Fact_Startup đại diện gì?', ['Một giao dịch vốn', 'Một startup', 'Một năm'], 1, 'Grain của Fact_Startup là một startup.'],
+  ['Dim_Time của nhóm đại diện gì?', ['Một ngày', 'Một cặp năm thành lập và kết cục', 'Một ngành'], 1, 'Đó là cặp founding_year và outcome_year.'],
+  ['Nạp gì trước trong SSIS?', ['Fact', 'Dimension', 'Báo biểu'], 1, 'Fact cần khóa của Dimension để Lookup.'],
+  ['Lookup_Time khớp theo cột nào?', ['Chỉ founding_year', 'Cả founding_year và outcome_year', 'startup_id'], 1, 'Cần cả hai năm để chọn đúng dòng Dim_Time.'],
+  ['Tỷ lệ thất bại chung tính theo cách nào?', ['Trung bình các tỷ lệ ngành', 'SUM(failed)/COUNT(startup_id)', 'COUNT(failed)/SUM(startup_id)'], 1, 'Phải chia tổng tử số cho tổng mẫu số trong phạm vi.'],
+  ['Đi từ năm xuống quý là thao tác gì?', ['Drill-down', 'Roll-up', 'Pivot'], 0, 'Đi sâu xuống cấp chi tiết hơn là drill-down.'],
+  ['Chọn 3 ngành có vốn lớn nhất bằng MDX?', ['TopCount', 'Children', 'NON EMPTY'], 0, 'TopCount(set, 3, measure) xếp và chọn top.'],
+  ['Khi DW đổi, Cube muốn có số mới cần gì?', ['Process lại', 'Đổi màu báo cáo', 'Không cần gì'], 0, 'Cube cần được xử lý lại trên dữ liệu DW mới.'],
+  ['Báo cáo nào dùng live connection tới Cube?', ['PBI00', 'PBI02', 'LS03'], 0, 'PBI00 dùng trực tiếp measure của Startup Cube.'],
+  ['Đặc điểm của dữ liệu đồ án là gì?', ['Giao dịch thời gian thực', 'Dữ liệu startup mô phỏng', 'Kết quả khảo sát nhân quả'], 1, 'Dữ liệu mô phỏng; không được suy nhân quả.'],
+  ['Biến nào gây rò rỉ nếu dự đoán failed?', ['industry', 'funding_path', 'failure_reason'], 2, 'Lý do thất bại chỉ biết sau kết cục.'],
+  ['Chỉ số được dùng chọn mô hình khai phá?', ['Accuracy đơn thuần', 'ROC-AUC', 'Số hình vẽ'], 1, 'ROC-AUC giúp đánh giá xếp hạng rủi ro khi lớp bị lệch.']
+];
+if (!cards.length || !questions.length || questions.some(([, choices, correct]) => correct < 0 || correct >= choices.length)) {
+  throw new Error('Bộ thẻ hoặc đáp án trắc nghiệm không hợp lệ');
+}
+let cardIndex = 0, questionIndex = 0, score = 0;
+const byId = id => document.getElementById(id);
+function showCard() {
+  byId('card-count').textContent = `Thẻ ${cardIndex + 1}/${cards.length}`;
+  byId('card-front').textContent = cards[cardIndex][0];
+  byId('card-back').textContent = cards[cardIndex][1];
+  byId('card-back').hidden = true;
+}
+byId('reveal').addEventListener('click', () => { byId('card-back').hidden = false; });
+byId('next-card').addEventListener('click', () => { cardIndex = (cardIndex + 1) % cards.length; showCard(); });
+function showQuestion() {
+  const [prompt, choices, correct, why] = questions[questionIndex];
+  byId('quiz-progress').textContent = `Câu ${questionIndex + 1}/${questions.length} · Đúng ${score}`;
+  byId('quiz-question').textContent = prompt;
+  byId('quiz-feedback').textContent = '';
+  byId('quiz-feedback').className = '';
+  byId('next-question').disabled = true;
+  byId('choices').replaceChildren();
+  choices.forEach((choice, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = choice;
+    button.addEventListener('click', () => {
+      if (index === correct) score++;
+      byId('quiz-feedback').textContent = `${index === correct ? 'Đúng.' : `Chưa đúng. Đáp án: ${choices[correct]}.`} ${why}`;
+      byId('quiz-feedback').className = index === correct ? 'good' : 'bad';
+      byId('choices').querySelectorAll('button').forEach(item => { item.disabled = true; });
+      byId('next-question').disabled = false;
+      byId('quiz-progress').textContent = `Câu ${questionIndex + 1}/${questions.length} · Đúng ${score}`;
+    });
+    byId('choices').append(button);
+  });
+}
+byId('next-question').addEventListener('click', () => {
+  if (++questionIndex === questions.length) {
+    byId('quiz-question').textContent = `Hoàn thành: ${score}/${questions.length} câu đúng. Nói lại các câu sai rồi làm thêm một lượt.`;
+    byId('choices').replaceChildren();
+    byId('quiz-feedback').textContent = '';
+    questionIndex = -1;
+    score = 0;
+    byId('next-question').textContent = 'Làm lại';
+  } else {
+    byId('next-question').textContent = 'Câu tiếp';
+    showQuestion();
+  }
+});
+showCard();
+showQuestion();
+</script>
+</body>
+</html>
