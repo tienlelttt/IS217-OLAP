@@ -64,7 +64,39 @@ Ba đề gốc đều yêu cầu thiết kế kho + ít nhất 3 độ đo + 3 M
 
 ## 4. Đề HK1 2017–2018: bất động sản — lời giải tham khảo
 
+**Đọc đề trước, che phần đáp án bên dưới.** [PDF đề gốc, 2 trang](Exams/DeThiCuoiKy__HK1-2017-2018_De1.pdf). Thời gian 90 phút, không sử dụng tài liệu. Phần dưới chép lại **đầy đủ dữ kiện và yêu cầu làm bài** theo PDF; phần tiêu đề hành chính và chữ ký xem trong PDF.
+
+#### Dữ kiện đề cho
+
+- `BatDongSan(MaBDS, Loai, DienTich, ThanhPho, Sophong, Sophongngu)`: mỗi bất động sản có mã duy nhất, loại, diện tích, thành phố, số phòng và phòng ngủ.
+- `KhachHang(MaKH, HoTen, DiaChi, ThanhPho, DienThoai)`: mỗi khách có mã duy nhất và thông tin liên hệ.
+- `CongTy(MaCT, TenCT, VanPhong, DiaChi, ThanhPho, DienThoai)`: mỗi công ty có mã duy nhất, văn phòng và thông tin liên hệ.
+- `Ban(ID, MaBDS, MaKH, MaCT, NgayBan, GiaDeNghi, GiaThoaThuan)`: một giao dịch bán, có giá đề nghị và giá thỏa thuận.
+- `ChoThue(ID, MaBDS, MaKH, MaCT, NgayChoThue, GiaThue, SoThangThue)`: một giao dịch cho thuê, có giá thuê một tháng và số tháng thuê.
+
+#### Đầy đủ yêu cầu từng câu
+
+**Phần I: 5 câu trắc nghiệm, 2 điểm.** Các lựa chọn của đề bằng tiếng Anh:
+
+1. OLAP dùng loại mô hình dữ liệu nào? A. Multidimensional; B. Single dimensional; C. Two dimensional; D. Three dimensional.
+2. Nguồn metadata của OLAP Cube là gì? A. Star schema; B. Snowflake schema; C. Cả A và B; D. Database.
+3. Kho dữ liệu có đặc điểm nào? A. Người dùng cuối cập nhật trực tiếp; B. Có nhiều quy ước tên/định dạng; C. Tổ chức quanh các chủ đề quan trọng; D. Chỉ chứa dữ liệu hiện tại.
+4. Sắp thứ tự tạo Cube trong SSAS: (1) Data Source, (2) Deploy/Process, (3) Data Source View, (4) Cube, (5) Dimensions. A. 1-2-3-4-5; B. 1-3-5-4-2; C. 1-3-4-5-2; D. 1-4-3-2-5.
+5. Quan hệ từ một bảng chiều đến bảng sự kiện trong star schema? A. Nhiều-nhiều; B. Một-một; C. Một-nhiều; D. Tất cả.
+
+**Phần II: 8 điểm.**
+
+1. **3 điểm:** Chọn một chủ đề từ lược đồ bất động sản; thiết kế Fact và Dim. Cho tối thiểu **3 measure**, đặt tên và định nghĩa bằng hàm cụ thể.
+2. **3 điểm:** Đề xuất **3 truy vấn MDX**, trong đó ít nhất một câu dùng `TopCount`/`Having`/`Filter`/`Generate`… và ít nhất một câu **roll-up hoặc drill-down**.
+3. **2 điểm:** Tự tạo dữ liệu mẫu cho kho ở câu 1 và **biểu diễn kết quả của cả 3 truy vấn**.
+
+Các mục 4.1–4.4 dưới đây là **lời giải luyện thi theo từng câu**, không phải đáp án chính thức được phát hành cùng PDF.
+
 ### 4.1. Trắc nghiệm
+
+**Đề bài:** Chọn một đáp án cho từng câu 1–5 ở phần I phía trên.
+
+**Đáp án và lý do:**
 
 | Câu | Chọn | Vì sao |
 |---|---|---|
@@ -76,7 +108,17 @@ Ba đề gốc đều yêu cầu thiết kế kho + ít nhất 3 độ đo + 3 M
 
 ### 4.2. Câu 1: thiết kế kho và measure
 
-Chọn chủ đề **phân tích bán bất động sản**, giống sơ đồ cô minh họa. `FactBan` có grain **một giao dịch bán (`Ban.ID`)**. Fact giữ `Ban.ID`, `BDSKey`, `KHKey`, `CTKey`, `NgayBanKey`, `GiaDeNghi`, `GiaThoaThuan`. Các chiều: `DimBatDongSan` (loại, diện tích, thành phố BĐS, số phòng), `DimKhachHang` (thông tin khách), `DimCongTy` (thông tin công ty), `DimNgayBan` (ngày, tháng, quý, năm; hierarchy `Năm → Quý → Tháng → Ngày`). Mỗi khóa Fact trỏ tới đúng một dòng Dim. Không dùng `ChoThue` trong Fact này vì cho thuê có grain và giá theo tháng khác.
+**Đáp án, bước 1 — chọn chủ đề và grain:** phân tích **bán** bất động sản; một dòng `FactBan` = một giao dịch `Ban.ID`. Không trộn `ChoThue` vào cùng Fact vì sự kiện cho thuê và đơn vị giá khác bán.
+
+**Bước 2 — vẽ bảng:**
+
+- Fact giữ `Ban.ID`, `BDSKey`, `KHKey`, `CTKey`, `NgayBanKey`, `GiaDeNghi`, `GiaThoaThuan`.
+- `DimBatDongSan`: loại, diện tích, thành phố BĐS, số phòng.
+- `DimKhachHang`: thông tin khách; `DimCongTy`: thông tin công ty.
+- `DimNgayBan`: ngày, tháng, quý, năm; hierarchy `Năm → Quý → Tháng → Ngày`.
+- Mỗi khóa Fact trỏ tới đúng một dòng Dim.
+
+**Bước 3 — ghi measure bằng hàm cụ thể:**
 
 | Measure | Định nghĩa từ FactBan | Ý nghĩa |
 |---|---|---|
@@ -88,6 +130,10 @@ Chọn chủ đề **phân tích bán bất động sản**, giống sơ đồ c
 Tên Cube giả định `[RealEstate Sales]`; Dimension và Measure trong MDX sau **phải được tạo đúng tên này** nếu chạy trên SSAS.
 
 ### 4.3. Câu 2: ba truy vấn MDX
+
+**Đề bài:** Tự viết ba MDX trên kho đã thiết kế; có ít nhất một hàm chọn/lọc và một thao tác roll-up hoặc drill-down.
+
+**Bài làm:** Ba truy vấn sau lần lượt trả lời câu hỏi theo thành phố, top theo loại BĐS và đi sâu theo thời gian. Tên Cube/chiều là tên tự đặt của phương án thiết kế.
 
 **Truy vấn 1 — doanh số và số giao dịch theo thành phố BĐS.**
 
@@ -116,6 +162,10 @@ FROM [RealEstate Sales];
 
 ### 4.4. Câu 3: dữ liệu mẫu và kết quả tính tay
 
+**Đề bài:** Tự tạo dữ liệu nhất quán với Fact/Dim ở câu 1, rồi ghi **kết quả cả ba MDX** của câu 2.
+
+**Bài làm:**
+
 Đơn vị tiền: **triệu đồng**. Mẫu FactBan sau khi nối Dim:
 
 | Ban.ID | Thành phố BĐS | Loại | Ngày bán | Giá đề nghị | Giá thỏa thuận |
@@ -125,17 +175,51 @@ FROM [RealEstate Sales];
 | B3 | Hà Nội | Căn hộ | 2023-02-15 | 160 | 150 |
 | B4 | Hà Nội | Biệt thự | 2023-04-20 | 270 | 250 |
 
-| Truy vấn | Kết quả | Kiểm nhanh |
-|---|---|---|
-| 1 | TP.HCM: **2 giao dịch, 400**; Hà Nội: **2, 400** | Tổng 4 giao dịch, 800. |
-| 2 | Biệt thự: **550** | Căn hộ 250, nên top 1 là biệt thự. |
-| 3 | 2023: **4, 800** → Q1: **2, 250**; Q2: **2, 550** | Q1 + Q2 = năm 2023; Q3/Q4 không có dòng. |
+**Kết quả truy vấn 1 — theo thành phố:**
+
+- TP.HCM: **2 giao dịch, doanh số 400**.
+- Hà Nội: **2 giao dịch, doanh số 400**.
+- Kiểm tổng: 4 giao dịch, 800 triệu đồng.
+
+**Kết quả truy vấn 2 — Top 1 loại BĐS:**
+
+- Biệt thự: **550**; căn hộ: 250. Vì 550 > 250, kết quả Top 1 là **biệt thự**.
+
+**Kết quả truy vấn 3 — drill năm xuống quý:**
+
+- Năm 2023: **4 giao dịch, 800**.
+- Quý 1: **2 giao dịch, 250**. Quý 2: **2 giao dịch, 550**. Quý 3 và 4 không có dòng trong mẫu.
+- Kiểm tổng: 250 + 550 = 800.
 
 ## 5. Đề HK2 2023–2024: du lịch — lời giải tham khảo
 
+**Đọc đề trước, che phần đáp án bên dưới.** [PDF đề gốc, 2 trang](Exams/DeThiCuoiKy__HK2-2023-2024.pdf). Thời gian 90 phút, không dùng tài liệu. Công ty du lịch muốn phân tích chuyến đi, địa điểm đã ghé và loại người tham gia.
+
+#### Dữ kiện đề cho
+
+- `KHACHDULICH(MaKDL, HoTenKDL, NgaySinhKDL, DiaChiKDL, QuocGiaKDL)`: khách và quốc gia của khách.
+- `HUONGDANVIEN(MaHDL, HoTenHDL, NgaySinhHDL, GioiTinh, QuocGiaHDL)`: người hướng dẫn và quốc gia. **PDF ghi `MaHDL` ở bảng này nhưng `MaHDV` ở bảng tour**; khi thiết kế cần nêu rõ đó là cùng một khóa hướng dẫn viên, không tự tạo hai loại người khác nhau.
+- `DIEMDEN(MaDiemDen, Ten, MoTa, LoaiDiemDen, QuocGia)`: điểm đến, loại điểm đến và quốc gia.
+- `LOAIHINHDULICH(MaLoaiHinhDL, TenLoaiHinhDL)`: nghỉ dưỡng, sinh thái, văn hóa-lịch sử, thể thao, giải trí, khám phá, MICE, mạo hiểm, ẩm thực, teambuilding…
+- `TOURDULICH(MaTour, MaDiemDen, MaHDV, MaLoaiHinhDL, NgayDi, SoNgay)`: một tour có điểm đến, hướng dẫn viên, loại hình, ngày đi và số ngày.
+- `NHOM(MaTour, MaKDL, GiaTour)`: mỗi dòng là **một khách tham gia một tour** và giá của khách ấy.
+
+#### Đầy đủ yêu cầu từng câu
+
+1. **3 điểm:** Thiết kế Fact và Dim; đặt tên và định nghĩa bằng hàm cụ thể tối thiểu **3 measure**.
+2. **3 điểm:** Viết **3 MDX tự chọn**, không trùng hai câu ở câu 3. Có ít nhất một câu dùng `TopCount`/`Having`/`Filter`/`Generate`… và một câu **roll-up hoặc drill-down**, ghi rõ đi theo yếu tố nào.
+3. **2 điểm:** (a) Với **mỗi quý năm 2023**, lấy **2 loại hình** có số tour nhiều nhất. (b) Top **3 hướng dẫn viên** hướng dẫn nhiều tour nhất trong **hai năm 2022 và 2023**.
+4. **2 điểm:** Tự tạo dữ liệu mẫu cho kho câu 1 và trình bày **kết quả đủ 5 MDX** của câu 2 và 3.
+
+Các mục 5.1–5.4 là **lời giải luyện thi**, có một phương án Fact nhất quán và dữ liệu mẫu tự tạo. Đây không phải đáp án chính thức của PDF.
+
 ### 5.1. Câu 1: thiết kế lược đồ và tránh đếm lặp tour
 
-Ảnh cô chữa trình bày một Fact trung tâm và các chiều khách, hướng dẫn viên, điểm đến, thời gian, loại hình. Một cách triển khai **một Fact** bám bố cục đó là `FactDuLich` ở grain **một lượt khách tham gia một tour**, khóa tự nhiên `(MaTour, MaKDL)` lấy từ `NHOM`. Nối `NHOM` với `TOURDULICH` để lấy `NgayDi`, `MaHDV`, `MaDiemDen`, `MaLoaiHinhDL`; Fact giữ `MaTour`, khóa đến `DimKhachDuLich`, `DimHuongDanVien`, `DimDiemDen`, `DimLoaiHinh`, `DimNgay` (`Năm → Quý → Tháng → Ngày`) và `GiaTour`. `MaTour` là mã giao dịch giữ trong Fact để đếm tour duy nhất.
+**Đáp án, bước 1 — grain:** một dòng `FactDuLich` = **một lượt khách tham gia một tour**, khóa tự nhiên `(MaTour, MaKDL)` lấy từ `NHOM`. Một tour có ba khách tạo ba dòng Fact, vì thế số tour không thể lấy bằng `COUNT(*)`.
+
+**Bước 2 — Fact và Dim:** nối `NHOM` với `TOURDULICH` để lấy `NgayDi`, `MaHDV`, `MaDiemDen`, `MaLoaiHinhDL`. Fact giữ `MaTour`, `GiaTour` và khóa đến `DimKhachDuLich`, `DimHuongDanVien`, `DimDiemDen`, `DimLoaiHinh`, `DimNgay`; chiều ngày có `Năm → Quý → Tháng → Ngày`. Đây là phương án **một Fact** gần sơ đồ trong ảnh cô chữa; `MaTour` vẫn được giữ để đếm tour duy nhất.
+
+**Bước 3 — định nghĩa measure:**
 
 | Measure | Hàm trên FactDuLich | Tại sao |
 |---|---|---|
@@ -147,6 +231,10 @@ FROM [RealEstate Sales];
 **Lỗi quan trọng cần tránh:** `COUNT(MaTour)` trên Fact grain khách/tour trả **số lượt tham gia**, không phải số tour. Nếu cô chọn grain **một dòng/tour**, có thể dùng `COUNT(MaTour)` cho số tour nhưng phải tính doanh thu khách từ Fact khác hoặc tổng hợp `NHOM` trước khi nạp. Thiết kế hai Fact (`FactTour` một tour, `FactThamGia` một khách/tour) trong lời giải cũ **không sai về nguyên lý**, nhưng dài hơn format một Fact cô vẽ. Ở bài thi, ghi một grain và hàm đếm nhất quán với grain đó.
 
 ### 5.2. Câu 2: ba MDX tự chọn, không trùng hai câu 3
+
+**Đề bài:** Viết ba truy vấn khác hai truy vấn bắt buộc; trong đó có hàm top/lọc và một roll-up hoặc drill-down nêu rõ yếu tố.
+
+**Bài làm:** A hỏi loại hình, B xếp điểm đến, C đi từ năm xuống quý.
 
 Cube giả định `[Travel]`. `[Measures].[Tour Count]` được định nghĩa bằng `DISTINCTCOUNT(MaTour)` như mục 5.1. Các tên `[Date]`, `[Tour Type]`, `[Destination]`, `[Guide]` là tên thiết kế đề xuất; thay bằng tên metadata thật khi triển khai. Dữ liệu mẫu ở mục 5.4.
 
@@ -177,6 +265,10 @@ FROM [Travel];
 ```
 
 ### 5.3. Câu 3: hai MDX bắt buộc
+
+**Đề bài:** (a) Với **từng quý 2023**, lấy hai loại hình có số tour lớn nhất. (b) Xếp ba hướng dẫn viên dẫn nhiều tour nhất trong **2022–2023**.
+
+**Bài làm:** Mỗi ý có truy vấn và giải thích ngay sau đây.
 
 **3a. Với mỗi quý năm 2023, top 2 loại hình theo số tour.** `Generate` duyệt từng quý; `TopCount` tính trong ngữ cảnh của chính quý đó. Tuple `(quý, loại hình)` tránh mất nhãn quý khi kết quả gộp thành một trục.
 
@@ -213,6 +305,10 @@ FROM [Travel];
 
 ### 5.4. Câu 4: dữ liệu mẫu và kết quả của **cả năm** truy vấn
 
+**Đề bài:** Tạo dữ liệu cho kho câu 1 và trình bày kết quả ba MDX tự chọn cùng hai MDX bắt buộc.
+
+**Bài làm:**
+
 Mỗi dòng sau là **một khách tham gia một tour** trong `FactDuLich`. `T1` có hai khách để thấy rõ `COUNT(MaTour)=10` sẽ sai, còn `DISTINCTCOUNT(MaTour)=9` là đúng. Đơn vị `GiaTour` là giả định để minh họa.
 
 | Tour | Khách | Ngày đi | Quý | Loại hình | HDV | Điểm đến | GiaTour |
@@ -228,23 +324,62 @@ Mỗi dòng sau là **một khách tham gia một tour** trong `FactDuLich`. `T1
 | T8 | K8 | 2023-07-10 | Q3 | Thể thao | B | D1 | 100 |
 | T9 | K9 | 2023-10-10 | Q4 | Khám phá | C | D3 | 100 |
 
-| Truy vấn | Kết quả mẫu |
-|---|---|
-| A | Văn hóa **3**, Sinh thái **3**, Nghỉ dưỡng **1**, Thể thao **1**, Khám phá **1**. Tổng 9. |
-| B | D1 **4**, D2 **3** (D3 có 2); top 2 = D1, D2. |
-| C | 2022 **2** → Q1 **1**, Q3 **1**; 2023 **7** → Q1 **3**, Q2 **2**, Q3 **1**, Q4 **1**. |
-| 3a | 2023 Q1: Văn hóa **2**, Sinh thái **1**; Q2: Sinh thái **1**, Nghỉ dưỡng **1**; Q3: Thể thao **1**; Q4: Khám phá **1**. |
-| 3b | A **4** (T1,T3,T5,T6), B **3** (T2,T4,T8), C **2** (T7,T9). |
+**Kết quả câu 2A — số tour theo loại hình:**
+
+- Văn hóa: **3**; Sinh thái: **3**.
+- Nghỉ dưỡng: **1**; Thể thao: **1**; Khám phá: **1**.
+- Tổng 3 + 3 + 1 + 1 + 1 = **9 tour khác nhau**.
+
+**Kết quả câu 2B — Top 2 điểm đến:**
+
+- D1 có **4 tour**, D2 có **3 tour**, D3 có 2. Kết quả: **D1 và D2**.
+
+**Kết quả câu 2C — drill năm xuống quý:**
+
+- 2022: **2 tour** → Q1: 1, Q3: 1.
+- 2023: **7 tour** → Q1: 3, Q2: 2, Q3: 1, Q4: 1.
+
+**Kết quả câu 3a — Top 2 loại hình theo từng quý 2023:**
+
+- Q1: Văn hóa **2**, Sinh thái **1**.
+- Q2: Sinh thái **1**, Nghỉ dưỡng **1**; hòa hạng trong mẫu.
+- Q3: Thể thao **1**. Q4: Khám phá **1**. Mỗi quý này chỉ có một loại hình có dữ liệu, không bịa thêm loại thứ hai.
+
+**Kết quả câu 3b — Top 3 hướng dẫn viên của 2022–2023:**
+
+- A: **4 tour** (T1, T3, T5, T6).
+- B: **3 tour** (T2, T4, T8).
+- C: **2 tour** (T7, T9).
 
 **Tự kiểm:** Fact có **10 lượt tham gia**, **9 tour khác nhau**, doanh thu **1.010**; 2022 có 2 tour + 2023 có 7 tour = 9. Tổng số tour theo loại hình, điểm đến và HDV đều bằng 9 vì mỗi tour thuộc đúng một loại/điểm đến/HDV. Câu 3a của Q3/Q4 chỉ có một loại hình nên không tự bịa loại hình thứ hai có 0 tour.
 
 ## 6. Đề HK1 2025–2026: bán sách — đối chiếu bài cô sửa và lời giải luyện thi
 
-Đề [bán sách](Exams/DeThiCuoiKy_KhoDLOLAP_HK1-20252026-DeChinhThuc.pdf) cho `KHACHHANG`, `SACH`, `KHUYENMAI`, `BAN`; 90 phút, không tài liệu. Ảnh cô sửa cho thấy một Fact bán ở giữa bốn Dim (khách, sách, khuyến mãi, ngày), ba measure dùng `SUM`, và MDX dùng `Generate`, `TopCount`, `DrillDownLevel`. Ảnh 480×360, vài chữ trên bảng bị lóa: **tên Cube/tên measure trong các ví dụ dưới là tên giả định nhất quán để luyện**, không khẳng định chép đúng từng ký tự cô viết.
+**Đọc đề trước, che phần đáp án bên dưới.** [PDF đề gốc, 2 trang](Exams/DeThiCuoiKy_KhoDLOLAP_HK1-20252026-DeChinhThuc.pdf). Thời gian 90 phút, không dùng tài liệu. Phần dưới trình bày đầy đủ dữ kiện và bốn câu cần làm.
+
+#### Dữ kiện đề cho
+
+- `KHACHHANG(MAKH, HOTENKH, DIACHI, THANHPHO, SODT, EMAIL)`: khách hàng, thành phố và liên hệ; `MAKH` duy nhất.
+- `SACH(MASACH, TENSACH, TACGIA, NHAXUATBAN)`: tên sách, tác giả, nhà xuất bản.
+- `KHUYENMAI(MAKM, TENKM, PHANTRAMKM, LOAIKM)`: chương trình giảm trực tiếp, combo, chiết khấu số lượng, theo dịp, thành viên/VIP, sách cũ/tái chế…
+- `BAN(SOHD, MASACH, MAKH, MAKM, NGAYBAN, SOLUONG, DONGIA, TIENKHUYENMAI, TIENTHANHTOAN)`: một dòng bán sách, có số hóa đơn, sách, khách, khuyến mãi, ngày, số lượng, đơn giá, tiền giảm và tiền thanh toán.
+
+#### Đầy đủ yêu cầu từng câu
+
+1. **3 điểm:** Thiết kế kho gồm Fact và Dim; cho tối thiểu **3 measure**, đặt tên và nêu hàm tính cụ thể.
+2. **3 điểm:** Viết **3 MDX tự chọn** khác hai câu 3; có ít nhất một câu dùng `TopCount`/`Having`/`Filter`/`Generate`… và một câu **roll-up hoặc drill-down**, nói rõ theo yếu tố nào.
+3. **2 điểm:** (a) Top **3 khách có nhiều hóa đơn nhất theo từng thành phố**. (b) Trong **tháng 12/2025**, top **2 khuyến mãi có doanh số cao nhất** và **số hóa đơn > 5**.
+4. **2 điểm:** Tự tạo dữ liệu mẫu của kho câu 1, trình bày **kết quả đủ 5 MDX**.
+
+Các mục 6.1–6.5 là lời giải luyện thi. Ảnh cô sửa giúp đối chiếu cấu trúc, nhưng không thay PDF đề gốc và không đọc rõ mọi ký tự MDX.
+
+Ảnh cô sửa cho thấy Fact bán ở giữa bốn Dim (khách, sách, khuyến mãi, ngày), ba measure dùng `SUM`, và MDX dùng `Generate`, `TopCount`, `DrillDownLevel`. **Tên Cube và measure bên dưới là tên giả định nhất quán để luyện**, không khẳng định chép đúng từng ký tự bị lóa trong ảnh.
 
 ### 6.1. Câu 1 (3 điểm): thiết kế kho và ít nhất ba measure
 
-Chủ đề là **bán sách theo khách, sách, khuyến mãi, thời gian**. Chọn grain: **một dòng `BAN` ứng với một dòng sách được bán trong một hóa đơn**. `SOHD` có thể xuất hiện ở nhiều dòng nếu hóa đơn chứa nhiều sách; đề không cho mã dòng hóa đơn, nên không tự nhận `SOHD` là khóa duy nhất của Fact.
+**Đáp án, bước 1 — grain:** chủ đề là bán sách theo khách, sách, khuyến mãi, thời gian. Một dòng `BAN` = **một dòng sách trong một hóa đơn**. `SOHD` có thể xuất hiện nhiều lần nếu hóa đơn chứa nhiều sách; đề không cho mã dòng hóa đơn, nên không tự nhận `SOHD` là khóa duy nhất của Fact.
+
+**Bước 2 — Fact và Dim:**
 
 | Bảng | Khóa và dữ liệu cần giữ | Vai trò |
 |---|---|---|
@@ -253,6 +388,8 @@ Chủ đề là **bán sách theo khách, sách, khuyến mãi, thời gian**. C
 | `Dim_Sach` | `MaSach`, tên sách, tác giả, nhà xuất bản | Phân tích theo sách, tác giả, NXB. |
 | `Dim_KhuyenMai` | `MaKM`, tên, phần trăm, loại khuyến mãi | Phân tích theo chương trình. |
 | `Dim_Ngay` | khóa ngày, ngày, tháng, quý, năm | Hierarchy `Năm → Quý → Tháng → Ngày`; mã tháng nên chứa cả năm, ví dụ `2025-12`. |
+
+**Bước 3 — measure ghi rõ phép tính:**
 
 | Measure trong Cube giả định `[Book Sales]` | Định nghĩa | Cách hiểu |
 |---|---|---|
@@ -264,6 +401,10 @@ Chủ đề là **bán sách theo khách, sách, khuyến mãi, thời gian**. C
 Trong ảnh cô có ba độ đo `SUM`; ba độ đo đầu đáp ứng yêu cầu “tối thiểu 3”. **Thêm `Invoice Count` là cần thiết để trả lời đúng hai câu 3**, vì `COUNT(SOHD)` sẽ đếm dòng sách thay vì hóa đơn nếu một hóa đơn có nhiều dòng. Nếu dữ liệu bảo đảm đúng một dòng/hóa đơn thì `COUNT(SOHD)` và `DISTINCTCOUNT(SOHD)` mới bằng nhau. Nếu một hóa đơn áp dụng nhiều khuyến mãi, số hóa đơn theo từng khuyến mãi có thể chồng nhau; không cộng các số nhóm để suy tổng toàn kho.
 
 ### 6.2. Câu 2 (3 điểm): ba MDX tự chọn, khác hai câu bắt buộc
+
+**Đề bài:** Tạo ba MDX khác câu 3a/3b; có hàm top/lọc và một drill-down hoặc roll-up ghi rõ yếu tố.
+
+**Bài làm:** A theo sách, B theo nhà xuất bản, C theo thời gian.
 
 **A — số sách và doanh số theo tên sách.**
 
@@ -294,6 +435,10 @@ Ba truy vấn này không lặp lại câu 3a (top khách theo thành phố) ho�
 
 ### 6.3. Câu 3a (1 điểm): top 3 khách nhiều hóa đơn nhất **theo từng thành phố**
 
+**Đề bài:** Top ba khách có nhiều **số hóa đơn** nhất **riêng cho mỗi thành phố**.
+
+**Bài làm và cách nghĩ:**
+
 Tạo hierarchy `[Customer].[City Customer]` với hai cấp `City → Customer`. `Generate` lần lượt xét từng thành phố; `.CurrentMember.Children` lấy khách của chính thành phố đó; `TopCount(...,3,Invoice Count)` xếp khách trong thành phố. Khóa khách phải duy nhất dù hai người trùng tên.
 
 ```mdx
@@ -309,6 +454,10 @@ FROM [Book Sales];
 **Không** dùng một `TopCount(Customer.Members,3,...)` cho toàn kho: cách đó chỉ cho top 3 chung và có thể bỏ hết khách của một thành phố. Nếu Cube có City và Customer là hai hierarchy riêng, phải viết tập và điều kiện quan hệ phù hợp với metadata thực tế; câu trên dựa vào hierarchy City → Customer đã định nghĩa ở câu 1.
 
 ### 6.4. Câu 3b (1 điểm): tháng 12/2025, top 2 khuyến mãi doanh số cao nhất **và có hơn 5 hóa đơn**
+
+**Đề bài:** Chỉ xét tháng 12/2025; khuyến mãi phải có **hơn 5 hóa đơn**, rồi mới chọn hai chương trình có doanh số lớn nhất.
+
+**Bài làm và cách nghĩ:**
 
 Lọc `Invoice Count > 5` **trong tháng 12/2025**, sau đó mới xếp theo `Sales` **cùng tháng**. Month key `2025-12` là ví dụ thiết kế để tránh gộp tháng 12 của nhiều năm.
 
@@ -330,6 +479,10 @@ WHERE ([Date].[Year Month].[Month].&[2025-12]);
 
 ### 6.5. Câu 4 (2 điểm): dữ liệu mẫu và kết quả của đủ năm truy vấn
 
+**Đề bài:** Tạo dữ liệu cho kho câu 1, rồi trình bày kết quả ba câu 2A–2C và hai câu 3a–3b.
+
+**Bài làm:**
+
 Mẫu dưới là **dữ liệu tự tạo để minh họa**, đơn vị tiền giả định. `S1` thuộc NXB `P1`, `S2` thuộc NXB `P2`. Khách `K1,K2,K3,K7` ở TP.HCM; `K4,K5,K6` ở Hà Nội. Mỗi dòng bán 1 cuốn, `TIENKHUYENMAI=0`, `DONGIA=TIENTHANHTOAN`; H1 có **hai dòng sách nhưng một hóa đơn**. Ngày `2025-12-02` ở các hàng gộp nghĩa là từng hóa đơn trong hàng đều bán ngày đó.
 
 | Hóa đơn | Khách | Khuyến mãi | Ngày | Sách/dòng | Thành tiền |
@@ -347,13 +500,32 @@ Mẫu dưới là **dữ liệu tự tạo để minh họa**, đơn vị tiền
 
 Mỗi mã hóa đơn được ngăn bằng dấu phẩy trong bảng là **những hóa đơn riêng**. Kết quả tính tay:
 
-| Truy vấn | Kết quả từ mẫu | Cách kiểm |
-|---|---|---|
-| 2A | S1: **9 cuốn, 1.700**; S2: **8 cuốn, 1.050** | 17 cuốn, tổng 2.750. |
-| 2B | Top 1 NXB: **P1, 1.700** | P2 = 1.050. |
-| 2C | Năm 2025: **2.750** → tháng 11: **50**, tháng 12: **2.700** | 50 + 2.700 = 2.750. |
-| 3a | TP.HCM: K1 **3**, K2 **2**, K3 **2** (K7 có 1 nên ngoài top 3); Hà Nội: K4 **3**, K6 **3**, K5 **2** | H1 hai dòng chỉ tính **một** hóa đơn của K1. |
-| 3b | KM1 **1.200 / 6 HĐ**, KM2 **900 / 6 HĐ** | KM3 tháng 12: 600 / **3 HĐ**, loại vì không >5. |
+**Kết quả câu 2A — theo tên sách:**
+
+- S1: **9 cuốn, doanh số 1.700**.
+- S2: **8 cuốn, doanh số 1.050**.
+- Kiểm tổng: 17 cuốn, doanh số 2.750.
+
+**Kết quả câu 2B — Top 1 nhà xuất bản:**
+
+- P1: **1.700**, P2: 1.050. Vì vậy Top 1 là **P1**.
+
+**Kết quả câu 2C — drill năm xuống tháng:**
+
+- Năm 2025: **2.750** → tháng 11: **50**, tháng 12: **2.700**.
+- Kiểm tổng: 50 + 2.700 = 2.750.
+
+**Kết quả câu 3a — Top 3 khách theo từng thành phố:**
+
+- TP.HCM: K1 **3 hóa đơn**, K2 **2**, K3 **2**. K7 có 1 nên ngoài top 3.
+- Hà Nội: K4 **3**, K6 **3**, K5 **2**.
+- H1 có hai dòng sách nhưng chỉ là **một hóa đơn** của K1.
+
+**Kết quả câu 3b — Top 2 khuyến mãi tháng 12/2025:**
+
+- KM1: **6 hóa đơn, doanh số 1.200**.
+- KM2: **6 hóa đơn, doanh số 900**.
+- KM3: **3 hóa đơn, doanh số 600**; loại vì không thỏa điều kiện **> 5 hóa đơn**.
 
 **Tự kiểm:** 17 dòng bán, 16 số hóa đơn (`H1` đến `H16`), 15 hóa đơn tháng 12. `COUNT(SOHD)` của KM1 trong tháng 12 sẽ sai thành **7 dòng**, còn `DISTINCTCOUNT(SOHD)` đúng **6 hóa đơn**. Trong mẫu này cả 7 và 6 đều qua ngưỡng >5, nhưng với dữ liệu khác chúng có thể dẫn đến chọn sai khuyến mãi. Tổng doanh số KM1 + KM2 + KM3 tháng 12 = 1.200 + 900 + 600 = 2.700.
 

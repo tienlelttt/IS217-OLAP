@@ -5,65 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ôn thi cuối kỳ và báo cáo đồ án IS217</title>
 <style>
-  :root { color-scheme: light; font: 17px/1.55 system-ui, sans-serif; color: #172b40; background: #f3f7fb; }
+  :root { color-scheme: light; font: 18px/1.65 system-ui, sans-serif; color: #172b40; background: #fff; }
   * { box-sizing: border-box; }
-  body { max-width: 1050px; margin: auto; padding: 20px; }
+  body { max-width: 840px; margin: auto; padding: 24px; }
   h1, h2 { line-height: 1.2; }
   h1 { margin-bottom: .3em; }
   nav { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
   a { color: #075b99; }
-  nav a, button { border: 1px solid #99b7ca; border-radius: 10px; padding: 9px 14px; background: white; color: #123d5a; font: inherit; cursor: pointer; }
+  nav a, button { border: 1px solid #99b7ca; border-radius: 6px; padding: 8px 12px; background: white; color: #123d5a; font: inherit; cursor: pointer; }
   nav a { text-decoration: none; }
   button:hover, button:focus-visible, nav a:focus-visible { outline: 3px solid #75b5dc; }
   button:disabled { opacity: .55; cursor: default; }
-  section { margin: 25px 0; padding: 20px; background: white; border-radius: 16px; box-shadow: 0 2px 10px #bfd0dc55; }
+  section { margin: 25px 0; padding: 0; }
+  [hidden] { display: none !important; }
   .flow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .step { flex: 1 1 145px; min-height: 95px; padding: 10px; border: 2px solid #bfd9ea; border-radius: 12px; background: #eff8ff; }
+  .step { flex: 1 1 145px; padding: 10px 0; border-bottom: 2px solid #bfd9ea; }
   .step strong { display: block; }
   .arrow { font-size: 1.5em; color: #38749a; }
-  .card { min-height: 150px; padding: 20px; border: 2px solid #8cb8d4; border-radius: 14px; background: #f4fbff; }
+  .card { min-height: 110px; padding: 16px 0; border-top: 2px solid #8cb8d4; border-bottom: 2px solid #8cb8d4; }
   .card strong { display: block; font-size: 1.25em; }
   .answer { margin-top: 12px; padding: 10px; border-left: 4px solid #148369; background: #e8f7f2; }
   .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 14px 0; }
   .choices button { text-align: left; }
   .good { color: #096644; font-weight: 700; }
   .bad { color: #a33822; font-weight: 700; }
-  details { padding: 12px; margin: 8px 0; border: 1px solid #c8d8e4; border-radius: 10px; }
+  details { padding: 10px 0; margin: 8px 0; border-bottom: 1px solid #c8d8e4; }
   summary { cursor: pointer; font-weight: 650; }
   .muted { color: #465f71; }
-  .mode { margin: 26px 0; padding: 16px; border: 3px solid #3278a5; border-radius: 18px; }
-  .mode > h2 { margin: 6px 4px; }
-  .exam { border-color: #c66e42; background: #fff8f3; }
-  .defense { background: #f4faff; }
-  .exam section { box-shadow: 0 2px 8px #d4ad9555; }
+  .mode { margin: 26px 0; }
+  .mode > h2 { margin: 6px 0; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-  .grid > div { padding: 12px; border: 1px solid #d4c1b4; border-radius: 10px; background: #fff; }
+  .grid > div { padding: 8px 0; border-bottom: 1px solid #d4c1b4; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { border: 1px solid #c2d0dc; padding: 8px; text-align: left; vertical-align: top; }
+  th, td { border-bottom: 1px solid #c2d0dc; padding: 8px; text-align: left; vertical-align: top; }
   pre { overflow-x: auto; padding: 12px; background: #f0f4f7; border-radius: 8px; }
-  .path { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
-  .path a { display: inline-block; padding: 7px 10px; border-radius: 8px; background: #eaf2f8; text-decoration: none; }
-  .lesson { border-left: 6px solid #4d93be; }
-  .lesson.examlesson { border-color: #cb7751; }
+  .path { display: flex; flex-wrap: wrap; gap: 5px 16px; margin: 18px 0; padding: 12px 0; border-top: 1px solid #d4e0e8; border-bottom: 1px solid #d4e0e8; }
+  .path a { border: 0; padding: 2px 0; color: #075b99; text-decoration: underline; background: transparent; }
+  .path a[aria-current="step"] { color: #172b40; font-weight: 700; text-decoration: none; }
+  .lesson { border: 0; }
   .lesson h3 { margin-top: 0; }
   .lesson h4 { margin-bottom: .2em; }
-  .label { display: inline-block; padding: 3px 8px; margin-right: 6px; border-radius: 6px; background: #e6eff6; font-weight: 700; }
+  .label { font-weight: 700; }
   .note { padding: 12px; border-left: 4px solid #cd7a4a; background: #fff4eb; }
   .check { padding: 12px; border-left: 4px solid #25835e; background: #edf8f2; }
   .result { font-weight: 700; color: #0b704a; }
   .compact li { margin: 5px 0; }
-  .lesson details { background: #fbfdff; }
-  @media (max-width: 650px) { .arrow { display: none; } body { padding: 10px; } section { padding: 15px; } }
+  .part-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; border-top: 1px solid #d4e0e8; }
+  .part-controls button { min-width: 115px; }
+  #study-progress { font-weight: 700; }
+  @media (max-width: 650px) { .arrow { display: none; } body { padding: 16px; } .part-controls { flex-wrap: wrap; } table { font-size: .9em; } }
 </style>
 </head>
 <body>
 <header>
   <h1>Ôn thi cuối kỳ và báo cáo đồ án IS217</h1>
-  <p class="muted">Học theo thứ tự; mỗi bài có <strong>hiểu ý → nhìn vào đồ án/đề → tự trả lời → kiểm đáp án</strong>. Trang dùng được khi không có mạng.</p>
+  <p class="muted">Chọn một lộ trình rồi học từng phần. Mỗi bài đi theo <strong>hiểu ý → ví dụ → tự trả lời → kiểm đáp án</strong>. Trang dùng được khi không có mạng.</p>
   <nav aria-label="Hai mục ôn tập">
     <a href="#thi">1. Ôn thi cuối kỳ</a><a href="#bao-cao">2. Hiểu toàn bộ đồ án và báo cáo</a>
   </nav>
-  <p class="check"><strong>Cách dùng:</strong> Nếu báo cáo trước, học mục 2 theo thứ tự. Nếu thi trước, học mục 1 rồi làm từng đề đủ 90 phút. Khi không tự giải thích được một ô kết quả, quay lại bài về grain hoặc measure.</p>
+  <p><strong>Cách dùng:</strong> Nếu báo cáo trước, chọn mục 2. Nếu thi trước, chọn mục 1. Dùng mục lục hoặc nút Trước/Tiếp để chuyển bài.</p>
+  <p id="study-progress" aria-live="polite"></p>
 </header>
 
 <div id="thi" class="mode exam">
@@ -147,6 +148,9 @@ FROM [Travel];</code></pre><p><code>Generate</code duyệt 4 quý. Trong mỗi q
 
 <section id="de-bds" class="lesson examlesson">
   <h3>1.3. Đề 2017–2018: bất động sản</h3>
+  <p><strong>Đọc đủ đề:</strong> <a href="Exams/DeThiCuoiKy__HK1-2017-2018_De1.pdf">PDF gốc</a> · <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#4-đề-hk1-20172018-bất-động-sản--lời-giải-tham-khảo">Đề được gõ lại và đáp án từng câu</a>. Nguồn gồm <code>BatDongSan</code>, <code>KhachHang</code>, <code>CongTy</code>, <code>Ban</code>, <code>ChoThue</code>.</p>
+  <ol><li><strong>Phần I, 2 điểm:</strong> 5 câu trắc nghiệm về OLAP, metadata Cube, kho dữ liệu, thứ tự dựng Cube và quan hệ Dim–Fact.</li><li><strong>Câu 1, 3 điểm:</strong> chọn chủ đề, thiết kế Fact/Dim và ít nhất 3 measure có hàm tính.</li><li><strong>Câu 2, 3 điểm:</strong> viết 3 MDX, có hàm chọn/lọc và một roll-up/drill-down.</li><li><strong>Câu 3, 2 điểm:</strong> tự tạo dữ liệu mẫu và tính kết quả đủ 3 MDX.</li></ol>
+  <h4>Đáp án theo từng câu</h4>
   <p><span class="label">Đọc đề</span> 90 phút. Trắc nghiệm 2 điểm; thiết kế kho 3; ba MDX 3; dữ liệu mẫu và kết quả 2. Chủ đề tự chọn từ các bảng nguồn; cách ngắn nhất là phân tích giao dịch <code>BAN</code>, không trộn giao dịch cho thuê vào cùng Fact.</p>
   <p><span class="label">Thiết kế</span> Một dòng <code>FactBan</code> = một <code>Ban.ID</code>. Fact giữ giá đề nghị, giá thỏa thuận và khóa đến <code>DimBatDongSan</code>, <code>DimKhachHang</code>, <code>DimCongTy</code>, <code>DimNgayBan</code>. Hierarchy thời gian Năm → Quý → Tháng → Ngày. Ít nhất ba measure: <code>COUNT(Ban.ID)</code> số giao dịch, <code>SUM(GiaThoaThuan)</code> doanh số, <code>AVG(GiaThoaThuan)</code> giá bán bình quân khi giá không NULL.</p>
   <p><span class="label">Ba MDX</span> (A) Số giao dịch/doanh số theo thành phố BĐS; (B) <code>TopCount</code> loại BĐS theo doanh số; (C) <code>DrillDownLevel</code> năm 2023 xuống quý. A, B, C hỏi ba việc khác nhau. Tên Cube trong lời giải là giả định, phải nhất quán với lược đồ bạn tự vẽ.</p>
@@ -157,6 +161,9 @@ FROM [Travel];</code></pre><p><code>Generate</code duyệt 4 quý. Trong mỗi q
 
 <section id="de-tour" class="lesson examlesson">
   <h3>1.4. Đề 2023–2024: tour du lịch</h3>
+  <p><strong>Đọc đủ đề:</strong> <a href="Exams/DeThiCuoiKy__HK2-2023-2024.pdf">PDF gốc</a> · <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#5-đề-hk2-20232024-du-lịch--lời-giải-tham-khảo">Dữ kiện và đáp án từng câu</a>. Nguồn gồm khách du lịch, hướng dẫn viên, điểm đến, loại hình, tour và nhóm khách tham gia tour.</p>
+  <ol><li><strong>Câu 1, 3 điểm:</strong> Fact/Dim và tối thiểu 3 measure có hàm tính.</li><li><strong>Câu 2, 3 điểm:</strong> 3 MDX tự chọn, có top/lọc và drill/roll; không trùng câu 3.</li><li><strong>Câu 3, 2 điểm:</strong> top 2 loại hình <em>mỗi quý 2023</em>; top 3 HDV theo tour trong 2022–2023.</li><li><strong>Câu 4, 2 điểm:</strong> dữ liệu mẫu và kết quả đủ 5 MDX.</li></ol>
+  <h4>Đáp án theo từng câu</h4>
   <p><span class="label">Đọc đề</span> Thiết kế kho 3 điểm; ba MDX tự chọn 3; hai MDX bắt buộc 2; kết quả từ dữ liệu mẫu 2. Hai câu bắt buộc là <strong>top 2 loại hình riêng từng quý năm 2023</strong> và <strong>top 3 hướng dẫn viên theo số tour trong 2022–2023</strong>.</p>
   <p><span class="label">Thiết kế</span> Nguồn <code>TOURDULICH</code> một dòng/tour, <code>NHOM</code> một dòng/khách/tour. Nếu chọn một Fact ở grain lượt tham gia để giữ khách và giá vé, cần <code>DISTINCTCOUNT(MaTour)</code> cho <em>số tour</em>, <code>COUNT(*)</code> cho <em>lượt tham gia</em>, <code>SUM(GiaTour)</code> cho doanh thu. Dim: ngày, điểm đến, loại hình, hướng dẫn viên, khách. Một tour nhiều khách không được tính thành nhiều tour.</p>
   <p><span class="label">Năm MDX</span> Ba câu tự chọn: số tour theo loại hình toàn kỳ; top 2 điểm đến; drill-down Năm → Quý. Câu bắt buộc (a) dùng <code>Generate</code> duyệt từng quý rồi <code>TopCount</code> riêng trong quý; (b) cộng số tour 2022+2023 theo HDV rồi <code>TopCount(...,3,...)</code>. Không chọn top loại hình của cả năm rồi lặp lại cho mọi quý.</p>
@@ -167,6 +174,9 @@ FROM [Travel];</code></pre><p><code>Generate</code duyệt 4 quý. Trong mỗi q
 
 <section id="de-sach" class="lesson examlesson">
   <h3>1.5. Đề 2025–2026: bán sách, bám bài cô sửa</h3>
+  <p><strong>Đọc đủ đề:</strong> <a href="Exams/DeThiCuoiKy_KhoDLOLAP_HK1-20252026-DeChinhThuc.pdf">PDF gốc</a> · <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#6-đề-hk1-20252026-bán-sách--đối-chiếu-bài-cô-sửa-và-lời-giải-luyện-thi">Dữ kiện và đáp án từng câu</a>. Nguồn gồm <code>KHACHHANG</code>, <code>SACH</code>, <code>KHUYENMAI</code>, <code>BAN</code>.</p>
+  <ol><li><strong>Câu 1, 3 điểm:</strong> Fact/Dim và ít nhất 3 measure có hàm tính.</li><li><strong>Câu 2, 3 điểm:</strong> 3 MDX tự chọn khác câu 3, có top/lọc và drill/roll.</li><li><strong>Câu 3, 2 điểm:</strong> top 3 khách theo hóa đơn <em>từng thành phố</em>; top 2 khuyến mãi tháng 12/2025 với <em>hơn 5 hóa đơn</em>.</li><li><strong>Câu 4, 2 điểm:</strong> dữ liệu mẫu và kết quả đủ 5 MDX.</li></ol>
+  <h4>Đáp án theo từng câu</h4>
   <p><span class="label">Đọc đề</span> Thiết kế kho 3 điểm; ba MDX tự chọn 3; hai MDX bắt buộc 2; dữ liệu mẫu và 5 kết quả 2. Câu 3a hỏi <strong>top 3 khách có nhiều số hóa đơn nhất theo từng thành phố</strong>. Câu 3b hỏi <strong>tháng 12/2025, top 2 khuyến mãi có doanh số cao nhất và hơn 5 hóa đơn</strong>.</p>
   <p><span class="label">Thiết kế</span> Một dòng Fact = một dòng sách bán trong hóa đơn <code>BAN</code>. Fact nối bốn Dim: Khách hàng (Thành phố → Khách), Sách, Khuyến mãi, Ngày (Năm → Quý → Tháng → Ngày). Theo ảnh bảng, ba measure tổng: <code>SUM(TIENTHANHTOAN)</code>, <code>SUM(SOLUONG)</code>, <code>SUM(TIENKHUYENMAI)</code>. Thêm <code>DISTINCTCOUNT(SOHD)</code> vì một hóa đơn có thể nhiều dòng sách.</p>
   <p><span class="label">Năm MDX</span> Ba câu tự chọn: doanh số và số sách theo tên sách; top nhà xuất bản theo doanh số; drill năm 2025 xuống tháng. Hai câu bắt buộc: <code>Generate(City.Members, TopCount(khách của City hiện tại,3,Invoice Count))</code>; và <code>TopCount(Filter(khuyến mãi, Invoice Count tháng 12 &gt; 5),2,Sales tháng 12)</code>. Lọc trước, xếp hạng sau.</p>
@@ -403,13 +413,18 @@ FROM [Startup Cube]</code></pre>
 
 </div>
 
+<nav class="part-controls" aria-label="Chuyển bài học">
+  <button id="previous-part" type="button">← Bài trước</button>
+  <button id="next-part" type="button">Bài tiếp →</button>
+</nav>
+
 <script>
 const cards = [
   ['Grain là gì?', 'Ý nghĩa chính xác của một dòng Fact. Trong đồ án: một dòng Fact_Startup = một startup.'],
   ['Fact và Dimension khác nhau thế nào?', 'Fact ghi sự kiện và số cần tính; Dimension mô tả góc nhìn để chia nhóm hoặc lọc.'],
   ['Sáu Dimension của đồ án?', 'Time, Industry, Funding, Founder, Execution, Outcome.'],
   ['Dim_Time có grain gì?', 'Một cặp năm thành lập và năm kết cục, không phải một dòng mỗi ngày.'],
-  ['Dòng Unknown khóa −1 để làm gì?', 'Giữ liên kết Fact-Dim khi thuộc tính nguồn thiếu; không thay số đo thiếu bằng 0.'],
+  ['Dòng Unknown khóa −1 để làm gì?', 'Là dòng dự phòng của Dim. ETL phải ánh xạ giá trị thiếu về khóa này; dòng −1 tự nó chưa bảo đảm mọi Lookup xử lý được NULL.'],
   ['SSIS làm gì?', 'Lấy CSV đã sạch, biến đổi và nạp Dimension rồi Fact vào SQL Server DW.'],
   ['Vì sao nạp Dim trước Fact?', 'Fact cần khóa thay thế lấy từ Dim qua 6 Lookup.'],
   ['SSAS làm gì?', 'Dựng và xử lý Cube để hỏi số liệu đa chiều bằng MDX hoặc Pivot.'],
@@ -490,6 +505,37 @@ byId('next-question').addEventListener('click', () => {
 });
 showCard();
 showQuestion();
+const groups = [...document.querySelectorAll('.mode')].map(mode => ({
+  mode,
+  parts: [...mode.querySelectorAll(':scope > section')]
+}));
+let activeGroup, activeIndex;
+function showPart() {
+  const requested = document.getElementById(location.hash.slice(1));
+  activeGroup = groups.find(group => group.mode === requested || group.parts.includes(requested)) || groups[1];
+  activeIndex = activeGroup.parts.indexOf(requested);
+  if (activeIndex < 0) activeIndex = 0;
+  groups.forEach(group => {
+    group.mode.hidden = group !== activeGroup;
+    group.parts.forEach((part, index) => { part.hidden = group !== activeGroup || index !== activeIndex; });
+    group.mode.querySelectorAll('.path a').forEach(link => {
+      if (link.hash === '#' + activeGroup.parts[activeIndex].id && group === activeGroup) {
+        link.setAttribute('aria-current', 'step');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  });
+  const part = activeGroup.parts[activeIndex];
+  byId('study-progress').textContent = `${activeGroup.mode.id === 'thi' ? 'Ôn thi cuối kỳ' : 'Hiểu đồ án'} · Phần ${activeIndex + 1}/${activeGroup.parts.length}: ${part.querySelector('h3').textContent}`;
+  byId('previous-part').disabled = activeIndex === 0;
+  byId('next-part').disabled = activeIndex === activeGroup.parts.length - 1;
+  requestAnimationFrame(() => window.scrollTo(0, 0));
+}
+byId('previous-part').addEventListener('click', () => { location.hash = activeGroup.parts[activeIndex - 1].id; });
+byId('next-part').addEventListener('click', () => { location.hash = activeGroup.parts[activeIndex + 1].id; });
+window.addEventListener('hashchange', showPart);
+showPart();
 </script>
 </body>
 </html>
