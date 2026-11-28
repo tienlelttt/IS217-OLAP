@@ -1,12 +1,14 @@
 # Ôn tập bảo vệ đồ án IS217 – Phân tích khả năng sống sót của startup
 
-Tài liệu dành cho thành viên chưa nắm đồ án: đọc từ đầu đến cuối là hiểu **làm gì, làm thế nào, vì sao làm vậy, kết quả ra sao**, và **tự viết được câu MDX khi giảng viên ra đề tại chỗ**.
+Tài liệu dành cho người bắt đầu từ số 0: đọc từ đầu đến cuối để hiểu **làm gì, làm thế nào, vì sao làm vậy, kết quả ra sao**, và **tự viết được câu MDX khi giảng viên ra đề tại chỗ**. Đã đối chiếu mã nguồn repo `main` ngày 28/11/2026; các số kết quả bên dưới thuộc lần kiểm chứng được ghi ở từng phần, không phải kết quả chạy lại ngày cập nhật tài liệu.
 
 - Mọi tên bảng, tên cột, tên chiều, tên độ đo trong tài liệu được lấy trực tiếp từ project (`Database/DDL_Create_Tables.sql`, `Source/SSIS_Startup_ETL/.../Package.dtsx`, `Source/SSAS_Startup_Cube/.../*.dim`, `Startup Cube.cube`).
 - **Mọi câu MDX và kết quả trong tài liệu đã được chạy thật** trên Cube `StartupSurvival_SSAS` tại máy (localhost) ngày 21/11/2026. Số trong bảng kết quả là số Cube trả về.
 - Báo cáo Word tương ứng: `Reports/IS217.R11_24521769_24521776.docx`.
 
 **Cách đọc nhanh nếu chỉ có 1 giờ:** mục 1 → mục 6 (tra cứu tên Cube) → mục 7 (MDX căn bản) → mục 10 (quy trình làm đề MDX tại chỗ) → mục 13 (câu hỏi phản biện).
+
+**Nếu chưa biết gì về môn:** đọc mục 16 (từ điển thuật ngữ) trước, sau đó đi theo ví dụ từ đầu đến cuối ở mục 17; dùng mục 18 để tập nói và tự kiểm. Phần thi viết theo đề cũ nằm trong [bộ ôn thi cuối kỳ](ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md).
 
 ---
 
@@ -27,6 +29,10 @@ Tài liệu dành cho thành viên chưa nắm đồ án: đọc từ đầu đ�
 13. [Câu hỏi phản biện thường gặp và cách trả lời](#13-câu-hỏi-phản-biện-thường-gặp-và-cách-trả-lời)
 14. [Những chỗ dễ bị bắt lỗi – cần biết trước](#14-những-chỗ-dễ-bị-bắt-lỗi--cần-biết-trước)
 15. [Số liệu cần thuộc](#15-số-liệu-cần-thuộc)
+16. [Từ điển thuật ngữ bằng lời thường](#16-từ-điển-thuật-ngữ-bằng-lời-thường)
+17. [Đi theo một startup từ CSV đến kết luận](#17-đi-theo-một-startup-từ-csv-đến-kết-luận)
+18. [Kịch bản báo cáo và tự kiểm từng chương](#18-kịch-bản-báo-cáo-và-tự-kiểm-từng-chương)
+19. [Phạm vi đã kiểm và các giới hạn phải nói đúng](#19-phạm-vi-đã-kiểm-và-các-giới-hạn-phải-nói-đúng)
 
 ---
 
@@ -98,13 +104,13 @@ Các bước (đúng thứ tự trong báo cáo, Hình 1.2–1.9):
 1. Đọc CSV gốc bằng pandas, kiểm tra kích thước.
 2. Kiểm tra kiểu dữ liệu và giá trị thiếu (`.info()`, `.isnull().sum()`): **không có giá trị thiếu**.
 3. Loại cột không dùng: `weekly_hours` (file sạch còn 29 cột).
-4. Chính sách giá trị thiếu (để phòng các lần nạp sau): độ đo giữ NULL, không điền 0; thuộc tính chiều ánh xạ về thành viên Unknown (khóa −1).
+4. Mã Python giữ NULL ở độ đo và `fillna("Unknown")` cho bốn cột chuỗi `industry`, `funding_path`, `failure_reason`, `outcome`. DDL tạo sẵn dòng Unknown (khóa −1) ở sáu Dim, nhưng **package hiện không chứng minh tự ánh xạ mọi Lookup không khớp sang −1**; cần kiểm hoặc sửa luồng lỗi trước khi dùng với dữ liệu nguồn mới có NULL.
 5. Loại dòng trùng `startup_id`: không có dòng trùng.
 6. Chuẩn hóa kiểu: năm là số nguyên, tiền và điểm là số thực.
 7. Lọc phạm vi 2008–2021.
 8. Xuất `Data/Processed/startup_survival_cleaned.csv` (48.000 dòng) làm đầu vào SSIS.
 
-> Nếu bị hỏi "dữ liệu có NULL không, xử lý thế nào": nguồn **không có NULL**; nhóm vẫn đặt chính sách (độ đo giữ NULL, thuộc tính chiều về Unknown = −1) để ETL không gãy nếu lần sau có dữ liệu thiếu.
+> Nếu bị hỏi "dữ liệu có NULL không, xử lý thế nào": nguồn hiện tại **không có NULL**. Python giữ số thiếu dưới dạng NULL và điền `Unknown` cho bốn cột chuỗi nêu trên; DDL có dòng −1. Chưa được khẳng định toàn bộ luồng ETL xử lý tốt mọi loại NULL ở lần nạp sau.
 
 ---
 
@@ -142,7 +148,7 @@ Giải thích vài chỗ hay bị hỏi:
 ### 3.4. Khóa thay thế (surrogate key) và thành viên Unknown
 
 - Mọi bảng chiều dùng `INT IDENTITY` làm khóa (surrogate key), không dùng giá trị nghiệp vụ làm khóa.
-- Mỗi bảng chiều có sẵn **một dòng khóa −1** (`Unknown Industry`, `Unknown Funding`, …) để dòng Fact không bao giờ mất liên kết khi dữ liệu nguồn thiếu.
+- Mỗi bảng chiều có sẵn **một dòng khóa −1** (`Unknown Industry`, `Unknown Funding`, …) làm vị trí dự phòng. Với dữ liệu hiện tại không có NULL; chưa có bằng chứng mọi nhánh Lookup đều đưa dòng không khớp về khóa −1.
 - Hệ quả khi viết MDX: thành viên Unknown xuất hiện trong danh sách thành viên – xem mục 7.4.
 
 ### 3.5. Phân loại độ đo
@@ -166,7 +172,7 @@ SQL_Reset_DW_Data  ──►  DF_Dim_Time, DF_Dim_Industry, DF_Dim_Funding,
                          DF_Dim_Founder, DF_Dim_Execution, DF_Dim_Outcome   ──►  DF_Fact_Startup
 ```
 
-- **`SQL_Reset_DW_Data` (Execute SQL Task)** chạy `Database/Reset_DW_Data.sql` trong một transaction: `TRUNCATE` Fact, `DELETE` các Dim nhưng **giữ dòng khóa −1**, `DBCC CHECKIDENT … RESEED, 0` để khóa mới bắt đầu lại từ 1. Nhờ vậy package **chạy lại nhiều lần vẫn cho cùng kết quả (idempotent)**, không nhân đôi dữ liệu.
+- **`SQL_Reset_DW_Data` (Execute SQL Task)** chạy SQL reset trong một transaction: `TRUNCATE` Fact, `DELETE` các Dim nhưng **giữ dòng khóa −1**, `DBCC CHECKIDENT … RESEED, 0` để khóa mới bắt đầu lại từ 1. Với cùng CSV và kết nối, package có thể nạp lại mà không nhân đôi dữ liệu; reset **xóa dữ liệu kho đang có**, nên chỉ chạy trên môi trường đúng và sau khi xác nhận dữ liệu cần giữ.
 - **Precedence Constraint**: tất cả Dim phải nạp xong mới nạp Fact (Fact cần khóa của Dim).
 
 ### 4.2. Data Flow nạp bảng chiều
@@ -950,9 +956,11 @@ Vì sao PBI00 dùng Live connection còn PBI01–03 dùng Import: Live dùng th�
 
 **Bài toán:** phân loại nhị phân, dự đoán `failed` (1 = thất bại) để sàng lọc startup rủi ro.
 
-**Dữ liệu:** truy vấn chỉ đọc từ kho (`Source/DataMining/dw_features.sql`: JOIN Fact với 5 Dim, không JOIN `Dim_Outcome`) → 48.000 dòng, **20 thuộc tính**. Đối chiếu với file sạch: khớp 100%.
+**Dữ liệu:** truy vấn chỉ đọc từ kho (`Source/DataMining/dw_features.sql`: JOIN Fact với 5 Dim, không JOIN `Dim_Outcome`) → 48.000 dòng, **20 thuộc tính**. Đối chiếu với file sạch: khớp 100% trong lần kiểm ghi ở bản thảo Chương 5.
 
 **Loại khỏi đầu vào:** `startup_id` (định danh); `outcome`, `failure_reason`, `years_to_outcome`, `survived_5y` (**rò rỉ đáp án** – chỉ biết sau kết cục); các khóa `*_key`.
+
+**Giới hạn về thời điểm dự đoán:** code vẫn dùng `total_raised_usd`, `monthly_burn_rate`, `runway_months`, `product_market_fit_score` và vài đặc trưng khác. Nguồn không ghi rõ mọi giá trị này được đo **trước** kết cục hay ngay lúc thành lập. Vì thế kết quả 0,7233 chỉ chứng minh hiệu năng trên cách chia dữ liệu hiện tại; **chưa đủ để nói mô hình sàng lọc được một startup ngay lúc mới thành lập ngoài đời**. Muốn tuyên bố dự đoán sớm cần xác định mốc thời gian, chỉ giữ biến có sẵn trước mốc đó và đánh giá theo dữ liệu tương lai.
 
 **Chia dữ liệu:** 80% huấn luyện / 20% kiểm thử, **phân tầng** theo `failed`, `random_state = 42` → 38.400 / 9.600. Chọn tham số bằng 5-fold Stratified CV trên tập huấn luyện. Tiền xử lý (One-Hot cho `industry`, `funding_path`; StandardScaler cho Logistic Regression) nằm trong `Pipeline`, chỉ fit trên tập huấn luyện.
 
@@ -971,7 +979,7 @@ Vì sao PBI00 dùng Live connection còn PBI01–03 dùng Import: Live dùng th�
 - Chọn **Logistic Regression**: ROC-AUC cao nhất, ổn định giữa CV và kiểm thử, hệ số giải thích được (odds ratio). PMF tăng một độ lệch chuẩn thì odds thất bại × e^(−0,486) ≈ 0,62 (giảm khoảng 38%).
 - **Decision Tree** dùng để rút luật: "PMF ≤ 4,65 và chi tiêu > 243.550 USD/tháng → 91,8% thất bại".
 - Ba thuộc tính quan trọng nhất ở cả 3 mô hình: **PMF, chi tiêu hằng tháng, runway** – trùng với báo biểu PBI02/PBI03.
-- Với `class_weight = 'balanced'`, recall lớp không thất bại tăng từ 37,5% lên 68,1%, ROC-AUC gần như không đổi.
+- Thử `class_weight = 'balanced'` được mô tả trong bản thảo Chương 5: recall lớp không thất bại tăng từ 37,5% lên 68,1%, ROC-AUC gần như không đổi. Đây là thử nghiệm bổ sung, không phải cấu hình của ba mô hình trong bảng chính.
 - Hạn chế: dữ liệu mô phỏng; kho chưa có 3 biến vĩ mô (thử thêm 3 biến từ file nguồn thì ROC-AUC tăng lên 0,7421).
 
 Code: `Source/DataMining/dm_baseline.py` (mô hình), `dm_figures.py` (12 hình). Chạy lại: xem cuối `Document/DATA_MINING_BAN_THAO_CHUONG_5.md`.
@@ -985,14 +993,14 @@ Code: `Source/DataMining/dm_baseline.py` (mô hình), `dm_figures.py` (12 hình)
 1. *Grain của Fact là gì?* – Một dòng một startup; có ràng buộc `UNIQUE(startup_id)`.
 2. *Vì sao `startup_id` nằm trong Fact mà không có Dim riêng?* – Là khóa suy biến: chỉ để định danh, không có thuộc tính mô tả nào khác để làm bảng chiều.
 3. *Vì sao dùng surrogate key?* – Độc lập với mã nguồn, khóa số nhỏ giúp nối nhanh, cho phép có dòng Unknown (−1) và mở rộng sang lưu lịch sử thay đổi (SCD) sau này.
-4. *Dòng −1 để làm gì?* – Giữ toàn vẹn tham chiếu: dòng Fact có giá trị thiếu vẫn nối được vào Unknown thay vì bị loại.
+4. *Dòng −1 để làm gì?* – Là dòng dự phòng để Fact có thể nối tới Unknown **nếu ETL được cấu hình ánh xạ lỗi/giá trị thiếu về −1**. Dữ liệu hiện tại không thiếu; chưa chứng minh mọi Lookup đã làm bước ánh xạ đó.
 5. *Vì sao `Dim_Founder` lớn (23.694 dòng)?* – Là tổ hợp duy nhất của 5 thuộc tính nhà sáng lập; nhiều tuổi và số năm kinh nghiệm khác nhau nên nhiều tổ hợp.
 6. *Star hay snowflake?* – Star. Nhóm ngành (sector) không tách bảng riêng mà là Named Calculation trong DSV.
 7. *Độ đo nào cộng được, độ đo nào không?* – Xem mục 3.5.
 
 **Về SSIS**
 
-8. *Chạy lại package có bị trùng dữ liệu không?* – Không. `SQL_Reset_DW_Data` xóa Fact, xóa Dim (giữ −1) và reseed trong một transaction trước khi nạp.
+8. *Chạy lại package có bị trùng dữ liệu không?* – Với cùng đầu vào, bước reset xóa Fact/Dim đã nạp (giữ −1) rồi nạp lại nên không tự nhân đôi. **Phải kiểm đúng database** vì bước reset cũng xóa dữ liệu kho đang có.
 9. *Vì sao phải nạp Dim trước Fact?* – Fact cần surrogate key lấy từ Dim qua Lookup; precedence constraint đảm bảo thứ tự.
 10. *Sort với "Remove rows with duplicate sort values" để làm gì?* – Lấy giá trị duy nhất cho bảng chiều (mỗi ngành một dòng…).
 11. *Vì sao cần Data Conversion sang DT_WSTR?* – Cột bảng là `NVARCHAR` (Unicode), file CSV đọc vào là chuỗi `DT_STR`; SSIS không tự chuyển.
@@ -1015,9 +1023,9 @@ Code: `Source/DataMining/dm_baseline.py` (mô hình), `dm_figures.py` (12 hình)
 
 23. *Live connection khác Import?* – Mục 11.
 24. *Vì sao chọn ROC-AUC mà không chọn Accuracy?* – Lệch lớp 65,8/34,2; mục 12.
-25. *Rò rỉ dữ liệu (data leakage) là gì, nhóm tránh thế nào?* – Dùng thông tin chỉ có sau kết cục; nhóm loại `outcome`, `failure_reason`, `years_to_outcome`, `survived_5y`.
+25. *Rò rỉ dữ liệu (data leakage) là gì, nhóm tránh thế nào?* – Đó là dùng thông tin chưa thể biết tại lúc dự đoán. Nhóm đã loại bốn cột kết cục `outcome`, `failure_reason`, `years_to_outcome`, `survived_5y`; vẫn cần kiểm thời điểm đo của vốn, burn, runway, PMF trước khi khẳng định dự đoán sớm không bị rò rỉ.
 26. *Vì sao không dùng `survived_5y` làm nhãn?* – Nhãn mơ hồ: 7.921 startup có `survived_5y = 1` nhưng vẫn thất bại sau năm thứ 5.
-27. *Mô hình dùng vào ra quyết định thế nào?* – Chấm P(failed) cho startup mới nạp vào kho, xếp hạng rủi ro, xem kèm PBI02/PBI03.
+27. *Mô hình dùng vào ra quyết định thế nào?* – Hiện mới là minh họa xếp hạng rủi ro trên dữ liệu kiểm thử. Muốn dùng cho startup mới phải xác minh các biến đầu vào có sẵn trước thời điểm quyết định, hiệu chuẩn xác suất và thử trên dữ liệu ngoài mẫu.
 28. *Kết quả có phải nhân quả không?* – Không; dữ liệu mô phỏng, quan sát; chỉ là liên hệ.
 
 ---
@@ -1063,3 +1071,205 @@ Code: `Source/DataMining/dm_baseline.py` (mô hình), `dm_figures.py` (12 hình)
 | Runway < 6 tháng | 77,65% thất bại |
 | Mô hình chọn | Logistic Regression, ROC-AUC 0,7233 |
 | Kho dữ liệu | 1 Fact (48.000 dòng) + 6 Dim; Cube 6 chiều, 14 độ đo, 15 calculated members, 3 hierarchy |
+
+---
+
+## 16. Từ điển thuật ngữ bằng lời thường
+
+Đọc cột **hiểu nhanh** trước, sau đó thử tự nói cột **trong đồ án** mà không nhìn. Một thuật ngữ chỉ thật sự thuộc khi bạn giải thích được nó tác động đến con số cuối cùng thế nào.
+
+### 16.1. Dữ liệu và kho dữ liệu
+
+| Thuật ngữ | Hiểu nhanh, dễ nhớ | Trong đồ án này |
+|---|---|---|
+| Dữ liệu nguồn (raw data) | Bản ghi ban đầu, chưa được nhóm biến đổi. | CSV 48.000 dòng, 30 cột trong `Data/Raw`. Không sửa trực tiếp bản gốc. |
+| Data dictionary | “Từ điển” nói mỗi cột là gì, kiểu và giá trị có thể có. | `Data/Raw/data_dictionary_startup.csv`; mở khi không chắc mã 0/1/2 có nghĩa gì. |
+| Bản ghi (row/record) | Một hàng dữ liệu. Phải hỏi hàng đó đại diện cho cái gì. | Một hàng CSV và một hàng Fact đều đại diện một startup. |
+| Trường (column/field) | Một đặc điểm của hàng. | `funding_path`, `failed`, `monthly_burn_rate`. |
+| NULL | Chưa biết hoặc không có giá trị; **không đồng nghĩa số 0**. | Nguồn hiện tại không có NULL; chính sách dự phòng cần phân biệt số đo thiếu và thuộc tính chiều thiếu. |
+| Làm sạch (cleansing) | Kiểm và sửa dữ liệu theo quy tắc công khai để có đầu vào nhất quán. | Python kiểm thiếu/trùng, bỏ `weekly_hours`, đổi kiểu và lọc năm. Không “làm đẹp” tỷ lệ thất bại. |
+| ETL | Extract = lấy, Transform = đổi, Load = nạp. | Python chuẩn bị CSV sạch; SSIS đọc và nạp vào SQL Server DW. |
+| Data warehouse (DW) | Cơ sở dữ liệu được tổ chức cho phân tích nhiều góc nhìn, không phải màn hình nhập liệu hằng ngày. | `StartupSurvival_DW` gồm một Fact và sáu Dim. |
+| OLTP / OLAP | OLTP lưu giao dịch; OLAP tổng hợp để trả lời câu hỏi phân tích. | Đồ án đi theo OLAP. Nguồn là bộ dữ liệu startup, không phải hệ thống bán hàng OLTP thật. |
+| Grain | “Một dòng Fact nghĩa là gì?”; đây là câu phải chốt trước mọi phép đếm. | Một dòng `Fact_Startup` = một startup trong cả vòng đời. Không phải một lần gọi vốn. |
+| Fact table | Bảng ở giữa giữ sự kiện, số đo và khóa nối. | `Fact_Startup` giữ vốn, burn, PMF, cờ thất bại và sáu khóa Dim. |
+| Dimension (Dim) | Bảng mô tả góc nhìn để lọc, chia nhóm và đi sâu. | `Dim_Industry` giúp hỏi “ngành nào”; `Dim_Funding` giúp hỏi “lộ trình vốn nào”. |
+| Star schema | Fact ở giữa, Dim nối trực tiếp xung quanh như hình sao. | Sáu Dim nối thẳng `Fact_Startup`; không tạo chuỗi nhiều bảng chiều kiểu bông tuyết. |
+| Measure | Một con số dùng để tổng hợp ở từng nhóm. | `Fact Startup Count`, `Total Raised Usd`, `Failure Rate %`. |
+| Khóa chính / khóa ngoại | Khóa chính nhận diện dòng ở một bảng; khóa ngoại chỉ đến dòng của bảng khác. | `industry_key` là khóa chính ở Dim và khóa ngoại ở Fact. |
+| Surrogate key | Mã số nội bộ do kho tạo, không mang nghĩa nghiệp vụ. | `industry_key` là số tự tăng; tên `tech_saas` là giá trị nghiệp vụ. |
+| Degenerate key | Mã giao dịch/đối tượng nằm ngay ở Fact vì không có mô tả riêng cần một Dim. | `startup_id` nằm trong Fact và có ràng buộc duy nhất. |
+| Unknown member | Dòng dự phòng trong Dim khi không biết giá trị. | DDL có khóa −1. Sự tồn tại của dòng này **không tự động** bảo đảm mọi Lookup lỗi sẽ được gán −1. |
+| Cardinality | Quan hệ “một hay nhiều” giữa các bảng. | Một dòng `Dim_Industry` có thể liên hệ nhiều startup; mỗi Fact trỏ đến một dòng ngành. |
+| Data lineage | Đường đi của một cột từ nguồn tới con số báo cáo. | `failed` trong CSV → Fact → measure `Failed` → tỷ lệ trên Cube/biểu đồ. |
+
+### 16.2. SSIS, SSAS, MDX và báo biểu
+
+| Thuật ngữ | Hiểu nhanh, dễ nhớ | Trong đồ án này |
+|---|---|---|
+| SSIS / package | Công cụ / “kịch bản” chuyển dữ liệu của Microsoft. | `Package.dtsx` reset kho, nạp sáu Dim rồi nạp Fact. |
+| Control Flow | Lịch các việc lớn và quan hệ trước–sau. | Reset → Dim → Fact. |
+| Data Flow | Đường đi của từng dòng dữ liệu trong một việc nạp. | Flat File Source → Sort/Conversion/Lookup → OLE DB Destination. |
+| Precedence constraint | Mũi tên nói việc sau chỉ chạy khi điều kiện việc trước đạt. | Fact cần chờ các Dim nạp xong để tra khóa. |
+| Lookup | Tra bảng tham chiếu để đổi giá trị nguồn sang khóa kho. | Từ `funding_path = angel` tìm `funding_key` của `Dim_Funding`. |
+| Full cache | Nạp trước bảng tra vào bộ nhớ rồi tìm nhiều lần. | Phù hợp bảng Dim nhỏ của đồ án; không phải nạp tất cả Fact vào cache. |
+| SSAS / Cube | Công cụ / mô hình đặt measure vào nhiều chiều để hỏi nhanh theo nhóm. | Database `StartupSurvival_SSAS`, Cube `[Startup Cube]`. |
+| Data Source / DSV | Kết nối đến DW / sơ đồ nhìn thấy các bảng, quan hệ và cột tính của Cube. | DSV có 7 bảng và Named Calculations cho sector, period, outcome. |
+| Named Calculation | Cột tính ở cấp **một dòng** trong DSV. | Từ ngành tạo `sector_name`; không phải tỷ lệ sau tổng hợp. |
+| Calculated Member | Công thức tính **một ô sau khi đã tổng hợp** trong Cube. | `Failure Rate % = Failed / Fact Startup Count` tại nhóm đang xem. |
+| Process Cube | Đọc lại dữ liệu DW và cập nhật cấu trúc/tổng hợp trong SSAS. | DW đổi thì cần Process trước khi tin số mới trong Cube. |
+| Hierarchy | Đường đi từ nhóm rộng xuống nhóm hẹp. | `Analysis Sector → Industry`, `Founding Period → Founding Year`. |
+| Attribute relationship | Khai báo quan hệ tự nhiên giữa các cấp để tổng hợp/đi sâu đúng. | Một Industry thuộc một Analysis Sector. |
+| MDX | Ngôn ngữ đặt measure lên trục và chọn thành viên chiều của Cube. | 15 file `MDXQuery1.mdx` … `MDXQuery15.mdx`. |
+| Member / set / tuple | Một thành viên / một tập / một tọa độ kết hợp nhiều chiều. | `angel` là member; `{angel, vc_seed}` là set; `(angel, 2021)` là tuple. |
+| `ON COLUMNS` / `ON ROWS` | Con số nằm ngang / nhóm nằm dọc của bảng kết quả MDX. | Q5 đặt `Total Raised Usd` ở cột, top 3 ngành ở hàng. |
+| `WHERE` (slicer) | Giữ một lát Cube cho toàn truy vấn; khác điều kiện SQL trên từng dòng thô. | Xem riêng startup có `Premature Scaling = 1`. |
+| `NON EMPTY` | Ẩn hàng/cột không có ô kết quả. | Giúp bỏ Unknown rỗng sau khi tính; không thay cho `FILTER` theo điều kiện nghiệp vụ. |
+| Slice / dice | Chọn một giá trị / chọn nhiều điều kiện để nhìn một phần dữ liệu. | Xem một năm / xem năm + ngành + vốn. |
+| Drill-down / roll-up | Đi từ nhóm rộng xuống nhỏ / gộp ngược lên. | Sector → Industry / Industry → Sector. |
+| Drill-through | Mở các dòng hoặc trang chi tiết đằng sau một số tổng. | PBI02/PBI03 có trang `Segment details`. |
+| Pivot | Đổi góc nhìn bằng cách đảo hàng/cột, không đổi dữ liệu gốc. | Đổi Industry từ hàng sang cột trong matrix hoặc Pivot Table. |
+| Power BI Live / Import | Live hỏi nguồn mỗi lần; Import giữ bản dữ liệu trong model, phải refresh khi nguồn đổi. | PBI00 Live tới Cube; PBI01–03 Import từ DW. |
+| Snapshot | Bản chụp dữ liệu ở một thời điểm. | Looker LS01–03 dùng CSV xuất từ DW; không tự cập nhật khi DW đổi. |
+
+### 16.3. Khai phá dữ liệu và cách đọc kết quả
+
+| Thuật ngữ | Hiểu nhanh, dễ nhớ | Trong đồ án này |
+|---|---|---|
+| Feature / label | Đặc điểm dùng để dự đoán / đáp án muốn đoán. | 20 feature từ DW; `failed` là label 1/0. |
+| Data leakage | Lỡ đưa “đáp án tương lai” vào đầu vào nên điểm đẹp giả. | Loại `outcome`, `failure_reason`, `years_to_outcome`, `survived_5y`; còn phải kiểm **thời điểm đo** các feature khác. |
+| Train / test | Phần để học / phần để kiểm độc lập một lần. | 38.400 / 9.600 dòng, chia phân tầng `failed`. |
+| Stratified split | Chia sao cho tỷ lệ hai nhãn gần giống ở train và test. | Tránh một phần vô tình có quá ít startup không thất bại. |
+| Cross-validation (CV) | Thử nhiều lượt chia trên train để chọn mô hình/siêu tham số. | 5-fold trên train, không dùng test để chọn. |
+| Pipeline | Đóng gói bước biến đổi và mô hình để train/test đi đúng cùng luồng. | One-Hot, StandardScaler (với Logistic), rồi mô hình. |
+| One-Hot Encoding | Đổi một nhãn chữ thành nhiều cột cờ 0/1. | `funding_path` và `industry` để thuật toán đọc được. |
+| Logistic Regression | Mô hình phân loại cho xác suất và hệ số dễ giải thích. | Được chọn trong ba mô hình chính; test ROC-AUC 0,7233 trong lần đánh giá đã ghi. |
+| Decision Tree | Chuỗi câu hỏi “nếu… thì…” chia dữ liệu thành nhóm. | Dễ kể luật nhưng test ROC-AUC thấp hơn Logistic ở lần thử này. |
+| Gradient Boosting | Nhiều cây nhỏ sửa lỗi dần cho nhau. | Mô hình thứ ba để so sánh, không phải mô hình được chọn. |
+| Accuracy | Tỷ lệ dự đoán đúng trên tất cả dòng. | Dễ gây ảo tưởng khi 65,81% mẫu là thất bại. |
+| Precision / Recall | Trong các ca báo thất bại, bao nhiêu đúng / trong các ca thật sự thất bại, tìm ra bao nhiêu. | Hai chỉ số thay đổi theo ngưỡng 0,5; cần nói rõ đang xem nhãn `failed=1`. |
+| ROC-AUC | Khả năng xếp một ca thất bại cao rủi ro hơn một ca không thất bại qua nhiều ngưỡng. | 0,5 gần đoán ngẫu nhiên, 1,0 lý tưởng; 0,7233 là khả năng vừa phải trên test hiện tại. |
+| Tương quan / nhân quả | Hai thứ đi cùng nhau / một thứ làm thứ kia thay đổi. | Báo biểu và mô hình cho **mối liên hệ trong dữ liệu mô phỏng**, chưa chứng minh nguyên nhân. |
+
+**Ba cặp dễ nhầm cần tự nói lại:** Fact khác Dim (đếm cái gì / chia theo gì); SSIS khác SSAS (nạp kho / phân tích kho); accuracy khác ROC-AUC (đúng ở một ngưỡng / khả năng xếp hạng qua nhiều ngưỡng).
+
+---
+
+## 17. Đi theo một startup từ CSV đến kết luận
+
+Phần này dùng một **hàng minh họa giả định** để thấy đường đi; `ST-DEMO` và các số ví dụ **không phải hàng thật của bộ dữ liệu**. Khi báo cáo số liệu thật, dùng các tổng đã đối chiếu ở mục 15.
+
+### 17.1. Câu hỏi nghiệp vụ trước khi mở phần mềm
+
+Giả sử giảng viên hỏi: “Ngành `tech_saas` có bao nhiêu startup, gọi vốn bao nhiêu và tỷ lệ thất bại thế nào?” Ta cần ba con số khác nhau: số startup, tổng vốn, số startup thất bại; sau đó tỷ lệ = số thất bại / số startup. Cần chia theo **ngành**, tức một Dimension. Không thể trả lời bằng cách cộng các tỷ lệ ngành hoặc đếm dòng của một bảng Dim.
+
+### 17.2. Hàng nguồn và làm sạch
+
+Hình dung một hàng CSV: `startup_id=ST-DEMO`, `industry=tech_saas`, `funding_path=angel`, `founding_year=2015`, `years_to_outcome=4`, `total_raised_usd=1000000`, `failed=1`. Các cột còn lại giữ đúng kiểu/miền của nguồn. Python ở [`data_cleansing.py`](../../Source/Python_Cleansing/data_cleansing.py) đọc CSV, in kiểm tra thiếu/trùng, bỏ `weekly_hours`, đổi kiểu năm/vốn/burn, chỉ giữ năm 2008–2021 rồi ghi CSV sạch. Hàng minh họa vẫn là **một** hàng; bỏ một cột không có nghĩa bỏ startup.
+
+Tự hỏi: “Nếu ID `ST-DEMO` xuất hiện hai lần thì sao?” Script giữ một dòng theo `startup_id`. Nếu hai dòng khác nội dung, quy tắc `drop_duplicates` hiện tại giữ dòng đầu; cần xem nguồn để quyết định dòng nào đúng, không mặc định hai dòng là hai startup.
+
+### 17.3. Thiết kế Fact và Dim
+
+Trong [DDL](../../Database/DDL_Create_Tables.sql), `Fact_Startup` có sáu khóa ngoại. `tech_saas` sẽ nằm trong `Dim_Industry`, `angel` trong `Dim_Funding`; Fact lưu **khóa số** trỏ tới hai dòng đó, không lặp lại toàn bộ chữ mô tả ở từng hàng. `Dim_Time` giữ cặp năm thành lập và năm kết cục; với ví dụ trên, biểu thức package tính `outcome_year = 2015 + 4 = 2019` rồi Lookup theo **cả hai năm**. `startup_id` ở Fact có `UNIQUE`, giúp bảo vệ grain một startup.
+
+Đừng gọi `total_raised_usd` là “doanh thu”: đó là **vốn huy động**. `monthly_burn_rate` là mức chi tiền mỗi tháng, `runway_months` là số tháng nguồn tiền còn đủ theo giả định dữ liệu; hai số này không có cùng đơn vị và không được cộng vào nhau.
+
+### 17.4. Nạp bằng SSIS và kiểm số dòng
+
+Trong [`Package.dtsx`](../../Source/SSIS_Startup_ETL/StartupSurvival_SSIS/StartupSurvival_SSIS/Package.dtsx), Control Flow reset dữ liệu nạp cũ rồi tạo các giá trị Dim duy nhất. Data Flow Fact đọc lại CSV sạch; sáu Lookup đổi các thuộc tính của hàng thành sáu khóa Dim và nạp một dòng Fact. Kiểm sau nạp:
+
+```sql
+SELECT COUNT(*) AS fact_rows, COUNT(DISTINCT startup_id) AS distinct_startups,
+       SUM(failed) AS failed_startups
+FROM dbo.Fact_Startup;
+```
+
+Ở bộ dữ liệu đã báo cáo: `fact_rows = distinct_startups = 48000`, `failed_startups = 31587`. Nếu `COUNT(*) > COUNT(DISTINCT startup_id)`, grain đã hỏng; nếu Fact ít hơn CSV sạch, kiểm nhánh Lookup không khớp và lỗi nạp. Đây là truy vấn **chỉ đọc** để đối chiếu, không chạy reset kho trong buổi báo cáo nếu không được yêu cầu.
+
+### 17.5. Cube biến dòng Fact thành ô phân tích
+
+SSAS đọc Fact và Dim qua Data Source/DSV. Tại ô “`tech_saas` × `Total Raised Usd`”, Cube cộng `total_raised_usd` của **những Fact có industry_key trỏ tới tech_saas**. Tại ô “`tech_saas` × `Failure Rate %`”, Cube tính `SUM(failed) / COUNT(startup_id)` trên cùng nhóm. Hai ô dùng chung hàng Fact nhưng phép tổng hợp khác nhau.
+
+Ví dụ **toán học giả định**: một nhóm có ba startup, cờ thất bại `1, 0, 1`; `Failed = 2`, `Fact Startup Count = 3`, `Failure Rate % = 2/3 ≈ 66,67%`. Nếu chia nhóm thành A gồm 2/2 và B gồm 0/1, tỷ lệ chung vẫn 2/3, không lấy trung bình `(100% + 0%)/2 = 50%`.
+
+MDX thật ở [Q5](../../Source/SSAS_Startup_Cube/Query/MDX/MDXQuery5.mdx) dùng `TopCount(Industry.Members, 3, [Measures].[Total Raised Usd])`: lấy ba ngành có **tổng vốn** lớn nhất, không phải ba ngành có nhiều startup nhất hay tỷ lệ thất bại cao nhất. Đổi measure xếp hạng thì câu hỏi và kết quả đổi theo.
+
+### 17.6. Báo biểu và mô hình dùng cùng dữ liệu theo cách khác nhau
+
+- [PBI00](../Reporting/PBI00.md) kết nối Live tới Cube: số trên trang phụ thuộc Cube đã Process. PBI01–03 Import các bảng: khi DW đổi cần refresh bản Import. LS01–03 dùng snapshot CSV: phải xuất lại snapshot, kiểm grain và cập nhật nguồn mới có số mới.
+- Báo biểu trả lời “**nhóm nào** khác nhau?” bằng tổng/tỷ lệ và bộ lọc. Chương khai phá dữ liệu đưa mỗi startup thành một hàng feature để thử dự đoán `failed`. Đây là câu hỏi khác; ROC-AUC không phải tỷ lệ thất bại và không lấy từ Cube Browser.
+- Nếu một biểu đồ hiện 65,81%, hãy lần ngược: `failed` ở CSV → `Fact_Startup.failed` → `SUM(failed)=31587` → mẫu số 48.000 → `31587/48000 ≈ 65,81%`. Nói được chuỗi này là hiểu số, không chỉ nhớ số.
+
+### 17.7. Bài tập tự kiểm có đáp án
+
+1. Một startup có hai lần gọi vốn. Trong thiết kế hiện tại, Fact có mấy hàng? **Một hàng**; `total_raised_usd` là tổng vốn của startup trong dữ liệu nguồn. Muốn phân tích từng vòng gọi vốn phải có nguồn và Fact giao dịch mới.
+2. `Dim_Time` có `founding_year=2015` hai lần với `outcome_year=2019` và `2021`. Có phải lỗi trùng? **Không**: Dim này ở grain **cặp hai năm**, nên hai dòng khác nhau.
+3. Một ngành có 100 startup, 70 thất bại; ngành khác 10 startup, 1 thất bại. Tỷ lệ chung? **71/110 = 64,55%**, không phải trung bình của 70% và 10%.
+4. DW đã nạp lại nhưng Q5 vẫn số cũ. Kiểm gì đầu tiên? **Cube đã Process chưa?** Sau đó kiểm đúng SSAS database/cube và bộ lọc.
+5. Q5 top 3 ngành theo vốn có nói ngành đó “sống sót tốt” không? **Không**: vốn và tỷ lệ thất bại là hai measure khác, cần truy vấn/biểu đồ khác để đánh giá liên hệ.
+
+---
+
+## 18. Kịch bản báo cáo và tự kiểm từng chương
+
+### 18.1. Bài trình bày 5–7 phút theo đúng thứ tự
+
+| Thời lượng gợi ý | Nói và chỉ vào đâu | Một câu chuyển ý dễ nhớ |
+|---|---|---|
+| 0:00–0:40 | Nêu bài toán, dữ liệu mô phỏng 48.000 startup, câu hỏi về đặc điểm đi kèm thất bại. | “Trước khi phân tích, nhóm phải thống nhất một startup là một bản ghi.” |
+| 0:40–1:30 | CSV 30 cột → Python kiểm thiếu/trùng, bỏ `weekly_hours`, CSV sạch 29 cột. | “Dữ liệu sạch là đầu vào của kho, không phải kết quả phân tích cuối.” |
+| 1:30–2:30 | Sơ đồ sao: một `Fact_Startup`/startup, sáu Dim, khóa nội bộ, số đo và cờ kết cục. | “Khi cấu trúc kho đã rõ, SSIS mới có thể nạp đúng khóa.” |
+| 2:30–3:20 | Control Flow reset → nạp Dim → sáu Lookup → Fact; đối chứng 48.000 dòng, 31.587 thất bại. | “Kho giữ dòng chi tiết; Cube tổng hợp chúng theo góc nhìn.” |
+| 3:20–4:20 | DSV, ba hierarchy, `Failure Rate %`; mở Q1 hoặc Q5 và giải thích hàng/cột/measure. | “Truy vấn cho số; báo biểu làm số đó dễ so sánh và giải thích.” |
+| 4:20–5:20 | Chọn 1–2 trang PBI/LS, nói đúng tử số, mẫu số và một phát hiện kèm phạm vi lọc. | “Phân tích nhóm cho thấy liên hệ; nhóm còn thử mô hình ở cấp startup.” |
+| 5:20–6:20 | Ba mô hình, chia train/test, ROC-AUC 0,7233 của Logistic; giới hạn thời điểm feature và dữ liệu mô phỏng. | “Kết luận chỉ đúng trong mẫu và điều kiện đánh giá hiện có.” |
+
+**Bài nói mẫu ngắn:** “Nhóm dùng bộ dữ liệu mô phỏng 48.000 startup để phân tích những đặc điểm đi kèm thất bại. Python kiểm tra và làm sạch CSV; SSIS nạp vào SQL Server theo lược đồ sao với một dòng Fact cho một startup và sáu chiều mô tả. SSAS dựng `Startup Cube` để nhóm theo ngành, năm, vốn, đội ngũ, thực thi và kết cục. Chúng em kiểm số bằng truy vấn MDX, rồi trình bày bằng Power BI và Looker. Trong mẫu có 31.587 startup thất bại, khoảng 65,81%. Chương khai phá so sánh ba mô hình; Logistic Regression có ROC-AUC kiểm thử 0,7233 trong lần đánh giá đã ghi. Vì dữ liệu mô phỏng và thời điểm đo một số biến chưa xác nhận, nhóm xem đây là phân tích liên hệ, chưa khẳng định quan hệ nhân quả hay khả năng triển khai dự đoán sớm ngoài đời.”
+
+### 18.2. Trước buổi báo cáo: tự trả lời theo từng chặng
+
+| Chặng | Tự hỏi thành tiếng | Câu trả lời phải có |
+|---|---|---|
+| Nguồn | Một hàng CSV là gì, có bao nhiêu cột/dòng, dữ liệu thật hay mô phỏng? | Một startup; 48.000 × 30; mô phỏng. |
+| Làm sạch | Bỏ cột nào, vì sao còn 29 cột, xử lý NULL hiện tại ra sao? | `weekly_hours`; không có NULL hiện tại; không nói đã điền mọi số thiếu bằng 0. |
+| Kho | Grain Fact, sáu Dim và ý nghĩa `Dim_Time`? | Một startup; Time/Industry/Funding/Founder/Execution/Outcome; Time là cặp năm. |
+| SSIS | Vì sao Dim trước Fact, Lookup_Time dùng gì, chạy lại có rủi ro gì? | Fact cần khóa Dim; hai năm; reset kho đang có nên phải đúng môi trường. |
+| SSAS | Named Calculation khác Calculated Member? Process khi nào? | Cột cấp dòng khác công thức trên ô tổng hợp; DW đổi thì Process. |
+| MDX | Q5 xếp theo gì? `NON EMPTY` và `FILTER` khác gì? | Tổng vốn; bỏ ô rỗng khác lọc điều kiện. |
+| Báo biểu | PBI00 khác PBI01–03 và LS01–03 ở nguồn/cập nhật? | Live Cube / Import / snapshot CSV. |
+| Mining | Nhãn, feature, chia train/test, chỉ số chọn và giới hạn? | `failed`; 20 feature; 80/20; ROC-AUC; thời điểm feature chưa chắc là trước kết cục. |
+
+### 18.3. Câu hỏi phản biện nâng cao và cách trả lời trung thực
+
+1. **“Vì sao gọi là kho dữ liệu nếu chỉ có một CSV?”** – Nhóm tổ chức dữ liệu theo Fact/Dim, khóa, ETL và Cube để luyện quy trình OLAP. Nguồn chỉ là một CSV mô phỏng; đồ án chưa chứng minh tích hợp nhiều hệ thống thực tế.
+2. **“Có phân tích được vốn theo từng năm gọi vốn không?”** – Chưa. `total_raised_usd` là số tổng ở grain startup; `Dim_Time` giữ năm thành lập/kết cục, không có ngày của từng vòng vốn. Q12 cộng theo **năm thành lập**, không phải vốn phát sinh trong năm đó.
+3. **“Có dự đoán được startup mới thành lập sẽ thất bại?”** – Chưa thể khẳng định. Cần kiểm thời điểm đo của toàn bộ feature; vốn tổng, burn, runway, PMF có thể xuất hiện sau khi thành lập. Kết quả hiện tại là đánh giá trên tập dữ liệu được chia ngẫu nhiên.
+4. **“Dòng Unknown −1 đã xử lý hết NULL chưa?”** – DDL có dòng dự phòng; nguồn hiện không có NULL. Code Python chỉ điền `Unknown` cho bốn cột chuỗi; cần kiểm nhánh Lookup và thử với dữ liệu mới có NULL trước khi khẳng định chống lỗi hoàn chỉnh.
+5. **“Vì sao không lấy `AVG(failed)`?”** – Với cờ 0/1 và không NULL, `AVG(failed)` có thể ra cùng tỷ lệ. Nhóm dùng `SUM(failed)/COUNT(startup)` để tử số/mẫu số minh bạch và tái sử dụng nhất quán trên Cube/báo biểu.
+6. **“ROC-AUC 0,7233 nghĩa là đúng 72,33% startup?”** – Không. Đó là khả năng xếp hạng cặp ca thất bại/không thất bại, không phải accuracy ở ngưỡng 0,5.
+7. **“Nếu lấy trung bình 11 tỷ lệ ngành, có ra 65,81% không?”** – Không nhất thiết; ngành có số startup khác nhau. Phải lấy tổng thất bại chia tổng startup sau khi gộp.
+8. **“Một biểu đồ khác số Cube, kiểm theo thứ tự nào?”** – Kiểm cùng phạm vi lọc và định nghĩa measure → grain/ID trùng → thời điểm snapshot/refresh/Process → quan hệ model và phép tính.
+9. **“`vc_series_a_plus` thất bại cao hơn, có nên kết luận VC gây thất bại?”** – Không. Startup nhận VC có thể khác về tuổi, ngành, quy mô và rủi ro sẵn có; kết quả là liên hệ trong mẫu, không phải thí nghiệm nhân quả.
+10. **“Vì sao không đưa `outcome` vào mô hình?”** – `outcome` chính là trạng thái kết cục; dùng nó để đoán `failed` là lộ đáp án.
+
+### 18.4. Cách trình diễn khi có và khi không có server
+
+- **Có SQL Server và SSAS:** mở sơ đồ sao → chạy truy vấn `COUNT(*)/COUNT(DISTINCT)/SUM(failed)` chỉ đọc → mở Cube Browser hoặc Q5 MDX → mở PBI00 và một báo biểu phân tích → giải thích tử/mẫu. Không reset, deploy hay Process trong lúc báo cáo trừ khi đã chuẩn bị môi trường riêng.
+- **Không có server:** mở DDL, package, file `MDXQuery5.mdx`, ảnh/báo cáo đã lưu và tài liệu kết quả kiểm chứng. Nói rõ đang trình bày **bằng chứng đã lưu**, không gọi đó là truy vấn live. Power BI Import có thể mở offline; PBI00 Live cần Cube, Looker cần quyền và kết nối tương ứng.
+- **Máy demo khác máy phát triển:** thử trước đường dẫn file, SQL/SSAS instance, quyền mở Looker, refresh/Process và độ phân giải màn hình. Nếu chưa thử, chuẩn bị ảnh/bảng kết quả để trình bày đúng phạm vi bằng chứng.
+
+---
+
+## 19. Phạm vi đã kiểm và các giới hạn phải nói đúng
+
+| Khẳng định | Cơ sở trong repo | Cách nói chính xác |
+|---|---|---|
+| 48.000 startup, 31.587 thất bại | CSV sạch, Fact/Cube và bảng đối chứng trong mục 15 | “Đây là tổng của bộ dữ liệu đã phân tích.” Không suy rộng thành tỷ lệ thất bại của mọi startup ngoài đời. |
+| Fact một dòng/startup | [DDL](../../Database/DDL_Create_Tables.sql) có `UNIQUE(startup_id)`; kết quả nạp đã ghi ở mục 3–4 | “Thiết kế và lần nạp đã kiểm theo grain này.” |
+| 15 MDX và 24 bài luyện | File `Source/SSAS_Startup_Cube/Query/MDX`, kết quả kiểm ngày 21/11/2026 ghi ở đầu tài liệu | “Đã chạy trong lần kiểm cũ; hôm nay không tự coi là đã chạy lại trên Cube mới.” |
+| Bảy báo biểu | [hồ sơ Reporting](../Reporting/HANDOFF_REPORTING.md) và các file PBI00–03/LS01–03 | “Các phát hiện trong tài liệu thuộc mốc hồ sơ đã ghi.” Ba PBIX PBI01–03 đang có sửa đổi cục bộ chưa được đối chiếu lại trong lượt cập nhật tài liệu này. |
+| ROC-AUC 0,7233 | [bản thảo Chương 5](../DATA_MINING_BAN_THAO_CHUONG_5.md), [mã mô hình](../../Source/DataMining/dm_baseline.py) | “Kết quả test trong lần chạy đã ghi”; chưa đánh giá theo thời gian hoặc trên startup ngoài bộ dữ liệu. |
+| Dự đoán sớm | Chưa có cột thời điểm đo cho mọi feature | Chỉ nêu như **hướng ứng dụng cần kiểm chứng**, không phải tính năng đã triển khai. |
+
+**Quy tắc trả lời khi không chắc:** chỉ vào file/ô số nguồn, nói phần đã xác nhận, rồi nói phần cần kiểm thêm. Không đoán tên measure, không gộp số của đề thi bất động sản/du lịch/bán sách với số của đồ án Startup Survival.

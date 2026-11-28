@@ -221,7 +221,7 @@ FROM [Travel];</code></pre><p><code>Generate</code duyệt 4 quý. Trong mỗi q
 
 <div id="bao-cao" class="mode defense">
 <h2>Mục 2 — Hiểu toàn bộ đồ án Startup Survival</h2>
-<p>Đi theo luồng dữ liệu thật của nhóm. Mỗi bài có cùng khuôn: <strong>ý nghĩa → phần nhóm đã làm → câu hỏi tự kiểm</strong>. Sau khi học xong, luyện nói 2 phút và trả lời vấn đáp ở cuối. <a href="ON_TAP_BAO_VE_DO_AN.md">Tài liệu bảo vệ đầy đủ, gồm 15 MDX và 24 bài luyện</a>.</p>
+<p>Đi theo luồng dữ liệu thật của nhóm. Mỗi bài có cùng khuôn: <strong>ý nghĩa → phần nhóm đã làm → câu hỏi tự kiểm</strong>. Nếu bắt đầu từ số 0, đọc <a href="ON_TAP_BAO_VE_DO_AN.md#16-từ-điển-thuật-ngữ-bằng-lời-thường">từ điển thuật ngữ dễ hiểu</a> và <a href="ON_TAP_BAO_VE_DO_AN.md#17-đi-theo-một-startup-từ-csv-đến-kết-luận">ví dụ đi xuyên suốt đồ án</a> trước. Sau khi học xong, luyện nói 2 phút và trả lời vấn đáp ở cuối. <a href="ON_TAP_BAO_VE_DO_AN.md">Tài liệu bảo vệ đầy đủ, gồm 15 MDX và 24 bài luyện</a>.</p>
 <nav class="path" aria-label="Các bài học đồ án"><a href="#ban-do">2.1 Bài toán</a><a href="#du-lieu">2.2 Dữ liệu</a><a href="#kho">2.3 Kho</a><a href="#etl">2.4 SSIS</a><a href="#cube">2.5 SSAS</a><a href="#mdx">2.6 MDX</a><a href="#bao-bieu">2.7 Báo biểu</a><a href="#mining">2.8 Khai phá</a><a href="#bao-ve">2.9 Báo cáo</a></nav>
 
 <section id="ban-do" class="lesson">
@@ -244,7 +244,7 @@ FROM [Travel];</code></pre><p><code>Generate</code duyệt 4 quý. Trong mỗi q
   <h3>2.2. Dữ liệu nguồn và làm sạch (Chương 1)</h3>
   <p><span class="label">Hiểu ý</span> Dữ liệu nguồn phải được kiểm trước khi vào kho: một ID có trùng không, kiểu dữ liệu có đúng không, năm có nằm trong phạm vi không, ô trống nên xử lý thế nào. “Làm sạch” không có nghĩa là đổi số cho đẹp.</p>
   <p><span class="label">Trong đồ án</span> CSV Kaggle có 48.000 dòng, 30 cột, năm thành lập 2008–2021. Python kiểm NULL và trùng ID (nguồn hiện không có), bỏ cột <code>weekly_hours</code>, chuẩn hóa kiểu số/năm và xuất CSV sạch 29 cột cho SSIS. Dữ liệu là <strong>mô phỏng</strong>. Các cột kết cục như <code>failed</code> và <code>outcome</code> mô tả kết quả; không dùng tất cả chúng làm đầu vào dự đoán.</p>
-  <p class="note"><strong>Phân biệt hiện trạng và chính sách:</strong> nguồn hiện không thiếu giá trị; nhóm vẫn thiết kế để số đo thiếu giữ NULL, thuộc tính chiều thiếu dùng dòng Unknown khóa −1. Không được nói nguồn đã có nhiều NULL rồi được điền 0.</p>
+  <p class="note"><strong>Phân biệt hiện trạng và chính sách:</strong> nguồn hiện không thiếu giá trị; Python giữ số đo thiếu là NULL và điền Unknown cho bốn cột chuỗi. DDL có dòng Unknown khóa −1, nhưng chưa xác nhận mọi Lookup không khớp đều tự về −1. Không được nói nguồn đã có nhiều NULL rồi được điền 0.</p>
   <details><summary>Tự kiểm: tại sao không thay mọi giá trị thiếu bằng 0?</summary><p>“Không biết” khác “bằng 0”. Nếu burn rate thiếu mà điền 0, trung bình chi tiêu sẽ bị kéo xuống và sai nghĩa. Xem chính sách tại <a href="ON_TAP_BAO_VE_DO_AN.md#2-dữ-liệu-nguồn-và-làm-sạch-chương-1">Chương dữ liệu</a>.</p></details>
 </section>
 
@@ -345,7 +345,7 @@ FROM [Startup Cube]</code></pre>
 <section id="mining" class="lesson">
   <h3>2.8. Khai phá dữ liệu: dự đoán và giới hạn (Chương 5)</h3>
   <p><span class="label">Hiểu ý</span> Bài toán là phân loại hai nhãn: <code>failed=1</code> hoặc <code>failed=0</code>. Mô hình học từ dữ liệu cũ để xếp hạng rủi ro. Phải tách tập huấn luyện và kiểm thử; biến chỉ biết <em>sau</em> kết cục là rò rỉ đáp án nếu dùng để dự đoán trước.</p>
-  <p><span class="label">Trong đồ án</span> Từ DW, nhóm lấy 48.000 dòng và 20 thuộc tính; loại <code>outcome</code>, <code>failure_reason</code>, <code>years_to_outcome</code>, <code>survived_5y</code> khỏi đầu vào vì biết sau kết cục. Tách 38.400 dòng huấn luyện / 9.600 kiểm thử, phân tầng nhãn; chọn tham số bằng 5-fold CV chỉ trên tập huấn luyện.</p>
+  <p><span class="label">Trong đồ án</span> Từ DW, nhóm lấy 48.000 dòng và 20 thuộc tính; loại <code>outcome</code>, <code>failure_reason</code>, <code>years_to_outcome</code>, <code>survived_5y</code> khỏi đầu vào vì biết sau kết cục. Tách 38.400 dòng huấn luyện / 9.600 kiểm thử, phân tầng nhãn; chọn tham số bằng 5-fold CV chỉ trên tập huấn luyện. Thời điểm đo một số biến như tổng vốn, burn, runway và PMF chưa được xác nhận; chưa thể nói mô hình đã dự đoán sớm cho startup mới thành lập.</p>
   <table><thead><tr><th>Mô hình</th><th>ROC-AUC kiểm thử</th><th>Ý nghĩa khi báo cáo</th></tr></thead><tbody>
     <tr><td>Logistic Regression</td><td>0,7233</td><td>Được chọn: cao nhất trong ba mô hình, giải thích được hệ số.</td></tr>
     <tr><td>Decision Tree</td><td>0,6747</td><td>Dễ diễn đạt thành các luật phân nhánh.</td></tr>

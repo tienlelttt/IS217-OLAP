@@ -12,9 +12,11 @@ Các câu trả lời được dựng để luyện theo đề và ảnh bài c�
 
 ## 2. Ôn báo cáo đồ án
 
-1. Đọc [tài liệu bảo vệ đồ án](ON_TAP_BAO_VE_DO_AN.md) theo luồng: dữ liệu nguồn → làm sạch → kho dữ liệu → SSIS → SSAS → MDX → báo biểu → khai phá dữ liệu.
-2. Dùng mục **Báo cáo đồ án** của [trang tương tác](ON_TAP_TUONG_TAC.html) để kể lại từng bước bằng lời, học thẻ nhớ và luyện vấn đáp.
-3. Khi cần đối chiếu chi tiết triển khai, quay về [README repo](../../README.md), [mã nguồn](../../Source/) và [tài liệu thiết kế](../).
+1. Nếu chưa học môn này, bắt đầu ở [từ điển thuật ngữ](ON_TAP_BAO_VE_DO_AN.md#16-từ-điển-thuật-ngữ-bằng-lời-thường), rồi đọc [ví dụ đi từ CSV đến kết luận](ON_TAP_BAO_VE_DO_AN.md#17-đi-theo-một-startup-từ-csv-đến-kết-luận).
+2. Đọc [tài liệu bảo vệ đồ án](ON_TAP_BAO_VE_DO_AN.md) theo luồng: dữ liệu nguồn → làm sạch → kho dữ liệu → SSIS → SSAS → MDX → báo biểu → khai phá dữ liệu. Mỗi phần đều có số liệu, tên file và câu hỏi phản biện.
+3. Tập nói bằng [kịch bản 5–7 phút và bảng tự kiểm từng chương](ON_TAP_BAO_VE_DO_AN.md#18-kịch-bản-báo-cáo-và-tự-kiểm-từng-chương).
+4. Dùng mục **Báo cáo đồ án** của [trang tương tác](ON_TAP_TUONG_TAC.html) để kể lại từng bước bằng lời, học thẻ nhớ và luyện vấn đáp.
+5. Khi cần đối chiếu chi tiết triển khai, quay về [README repo](../../README.md), [mã nguồn](../../Source/) và [tài liệu thiết kế](../).
 
 ## Cấu trúc thư mục môn học
 
