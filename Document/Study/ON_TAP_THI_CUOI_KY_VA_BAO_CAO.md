@@ -51,16 +51,17 @@ Ba đề gốc đều yêu cầu thiết kế kho + ít nhất 3 độ đo + 3 M
 
 **Phân bổ thời gian gợi ý:** 20 phút thiết kế, 20 phút measure và truy vấn tự chọn, 20 phút truy vấn bắt buộc, 20 phút dữ liệu và bảng kết quả, 10 phút rà grain/tổng/tên. Đề 2017–2018 có 5 câu trắc nghiệm; nên làm trước trong khoảng 5 phút.
 
-### Đối chiếu 11 ảnh cô chữa ngày bạn gửi
+### Đối chiếu ảnh cô chữa bạn gửi: đâu là mẫu cô, đâu là phương án tự giải
 
 | Nội dung trong ảnh | Lời giải trước | Sau đối chiếu |
 |---|---|---|
 | Đề bất động sản: cô vẽ Fact bán ở giữa, các Dim BĐS, công ty, khách hàng, thời gian; có phân cấp thời gian. | Đã chọn đúng chủ đề và bốn chiều nhưng chỉ mô tả bằng chữ. | Ghi rõ khóa và các cấp `Năm → Quý → Tháng → Ngày` ở mục 4.2. |
 | Cô viết measure bằng `SUM`, `COUNT`, `AVG` trên các cột của Fact. | Có `SUM` và trung bình `SUM/COUNT`, nhưng chưa nêu `AVG` theo cách cô trình bày. | Bổ sung `AVG(GiaThoaThuan)` khi giá không NULL; chỉ rõ cách tính lại trung bình sau khi gộp. |
 | Cô minh họa `DrillDownLevel` trên phân cấp ngày bán và chạy trong SSMS. | Dùng `.Children`, cùng ý tưởng drill-down nhưng không giống mẫu cô dạy. | Đổi câu mẫu 2017 sang `DrillDownLevel`. |
-| Đề du lịch: lược đồ có khách, tour, hướng dẫn viên, điểm đến, ngày, loại hình; truy vấn top theo quý và top HDV hai năm. | Đề xuất hai Fact để tránh đếm lặp tour, nhưng chưa giải theo cách một Fact thường vẽ trên bảng. | Mục 5.1 đưa ra **một Fact ở grain lượt tham gia** và measure `DISTINCTCOUNT(MaTour)`; hai Fact là phương án mở rộng. |
+| Đề du lịch: ảnh cho thấy một Fact trung tâm, các chiều khách, hướng dẫn viên, điểm đến, ngày, loại hình và MDX theo yêu cầu đề. | Từng đề xuất hai Fact rồi đổi sang một Fact. | **Không đọc chắc grain và từng cột Fact từ ảnh**. Mục 5 dùng một Fact ở grain lượt tham gia và `DISTINCTCOUNT(MaTour)` như **một bài giải có giải thích**, không gắn nhãn đây là grain cô đã viết. |
+| Đề bán sách: ảnh mới nhìn rõ Fact bán với các chiều khách, sách, khuyến mãi, ngày; ba `SUM` và khuôn `Generate`/`TopCount`, `DrillDownLevel`. | Ba MDX tự chọn của mình khác ví dụ trên bảng. | Mục 6.2 đổi câu tự chọn đầu thành **top sách theo từng tác giả** theo cấu trúc `Generate`/`TopCount` đọc được; tên cấp/measure vẫn là giả định do ảnh lóa. |
 
-Ảnh chụp bảng có chữ nhỏ và bị lóa ở vài vị trí, nên **không thể xác nhận chính xác mọi tên cột/tên Cube hay từng ký tự MDX cô viết**. Những chỗ đó được đối chiếu với PDF đề gốc và đánh dấu là thiết kế/cú pháp đề xuất, không chép thành “đáp án cô” khi chưa đọc rõ.
+Ảnh chụp bảng có chữ nhỏ và bị lóa ở vài vị trí, nên **không thể xác nhận chính xác mọi tên cột/tên Cube hay từng ký tự MDX cô viết**. PDF chỉ cho **đề**, không chứa đáp án cô. Vì vậy các đoạn dưới đây là **bài giải tham khảo đầy đủ**, còn những cấu trúc nhìn rõ trong ảnh được ghi riêng ở bảng trên; không được học tên giả định như thể cô viết đúng từng chữ đó.
 
 ## 4. Đề HK1 2017–2018: bất động sản — lời giải tham khảo
 
@@ -137,13 +138,21 @@ Tên Cube giả định `[RealEstate Sales]`; Dimension và Measure trong MDX sa
 
 **Truy vấn 1 — doanh số và số giao dịch theo thành phố BĐS.**
 
+- Câu hỏi có hai số: `Sale Count` và `Agreed Sales`, nên đặt cả hai measure trên `ON COLUMNS`.
+- “Theo thành phố BĐS” nghĩa là lấy các thành viên City của **Dim bất động sản** lên `ON ROWS`, không nhầm với thành phố khách hàng/công ty cũng có trong đề.
+
 ```mdx
 SELECT {[Measures].[Sale Count], [Measures].[Agreed Sales]} ON COLUMNS,
        NON EMPTY [Property].[City].[City].Members ON ROWS
 FROM [RealEstate Sales];
 ```
 
+**Tính tay mẫu:** TP.HCM có B1+B2 → 2 giao dịch, 100+300 = **400**; Hà Nội có B3+B4 → 2 giao dịch, 150+250 = **400**.
+
 **Truy vấn 2 — loại BĐS có doanh số lớn nhất; đáp ứng TopCount.**
+
+- Tập ứng viên là các loại bất động sản; con số xếp hạng là **tổng giá thỏa thuận**, không phải giá đề nghị hay số giao dịch.
+- `TopCount(types,1,Agreed Sales)` trả đúng một loại đứng đầu (nếu hòa hạng, cần quy ước thứ tự phụ).
 
 ```mdx
 SELECT {[Measures].[Agreed Sales]} ON COLUMNS,
@@ -152,13 +161,20 @@ SELECT {[Measures].[Agreed Sales]} ON COLUMNS,
 FROM [RealEstate Sales];
 ```
 
+**Tính tay mẫu:** căn hộ B1+B3 = 100+150 = **250**; biệt thự B2+B4 = 300+250 = **550**. Vì 550 > 250, kết quả là biệt thự.
+
 **Truy vấn 3 — drill-down từ năm 2023 xuống quý; yếu tố là thời gian.** Theo mẫu cô dùng `DrillDownLevel`. Hierarchy `[Calendar]` có các level Year → Quarter → Month → Date; nếu dùng tên tiếng Việt trong Cube, thay bằng tên metadata thật.
+
+- Bắt đầu từ thành viên năm 2023; `DrillDownLevel` thêm **các quý con** vì đó là cấp kế tiếp trong hierarchy, không nhảy thẳng tới tháng.
+- Cột vẫn là `Sale Count` và `Agreed Sales`; do vậy bạn có thể đối chiếu tổng năm với các quý.
 
 ```mdx
 SELECT {[Measures].[Sale Count], [Measures].[Agreed Sales]} ON COLUMNS,
        DrillDownLevel({[Date].[Calendar].[Year].&[2023]}) ON ROWS
 FROM [RealEstate Sales];
 ```
+
+**Tính tay mẫu:** năm 2023 có B1–B4 = **4 giao dịch, 800**; Q1 có B1+B3 = **2, 250**; Q2 có B2+B4 = **2, 550**. `250+550=800` chứng tỏ các quý khớp tổng năm trong mẫu.
 
 ### 4.4. Câu 3: dữ liệu mẫu và kết quả tính tay
 
@@ -270,7 +286,12 @@ FROM [Travel];
 
 **Bài làm:** Mỗi ý có truy vấn và giải thích ngay sau đây.
 
-**3a. Với mỗi quý năm 2023, top 2 loại hình theo số tour.** `Generate` duyệt từng quý; `TopCount` tính trong ngữ cảnh của chính quý đó. Tuple `(quý, loại hình)` tránh mất nhãn quý khi kết quả gộp thành một trục.
+**3a. Với mỗi quý năm 2023, top 2 loại hình theo số tour.**
+
+1. Lấy bốn quý là `[Year].&[2023].Children`.
+2. Với **quý đang xét**, bỏ loại hình không có tour bằng `NONEMPTY`, rồi xếp các loại còn lại bằng `TopCount(...,2,Tour Count)`.
+3. `Generate` lặp bước 2 cho từng quý; `CrossJoin` gắn nhãn quý để hàng kết quả không mất ngữ cảnh.
+4. `Tour Count` phải là số `MaTour` **duy nhất**, không phải số khách tham gia.
 
 ```mdx
 SELECT {[Measures].[Tour Count]} ON COLUMNS,
@@ -289,9 +310,16 @@ SELECT {[Measures].[Tour Count]} ON COLUMNS,
 FROM [Travel];
 ```
 
-Nếu công cụ SSAS không chấp nhận `CurrentMember` khi dùng trong tập `Generate`, đặt tập quý và phần TopCount trong `WITH SET` có ngữ cảnh rõ, hoặc trình bày thuật toán “với từng quý q, `TopCount(types,2,(Tour Count,q))`” và kiểm lại trên Cube. Không lấy `TopCount(types,2,Tour Count)` một lần cho cả năm: nó không trả top **riêng từng quý**. Quý rỗng không có top 2; khi hòa hạng, `TopCount(...,2,...)` chỉ chọn hai theo thứ tự Cube.
+**Tính tay trên mẫu câu 4:** Q1/2023 có T3,T4 văn hóa (**2**) và T5 sinh thái (**1**); Q2 có T6 sinh thái (**1**) và T7 nghỉ dưỡng (**1**); Q3 chỉ T8 thể thao (**1**); Q4 chỉ T9 khám phá (**1**). Không lấy `TopCount` toàn năm một lần: Q1 và Q2 có top khác nhau. Quý rỗng không có top 2; khi hòa hạng, thứ tự cần quy ước thêm nếu đề đòi thứ hạng xác định.
 
-**3b. Top 3 HDV theo tổng số tour trong hai năm 2022 và 2023.** Hiểu “trong cả hai năm” là **cộng số tour của hai năm**, không buộc HDV phải có tour ở từng năm. Nếu giảng viên muốn điều kiện có tour ở *mỗi* năm, thêm `FILTER` kiểm hai năm đều > 0.
+Nếu công cụ SSAS không chấp nhận `CurrentMember` khi dùng trong tập `Generate`, đặt tập quý và phần TopCount trong `WITH SET` có ngữ cảnh rõ, hoặc trình bày thuật toán “với từng quý q, `TopCount(types,2,(Tour Count,q))`” và kiểm lại trên Cube. Đây là cú pháp luyện thi, chưa có Cube Travel để chạy đối chứng.
+
+**3b. Top 3 HDV theo tổng số tour trong hai năm 2022 và 2023.**
+
+1. Cắt đúng hai thành viên năm 2022 và 2023; không lấy 2021 hoặc 2024.
+2. Với từng HDV, cộng `Tour Count` của hai năm thành `Tours 2022 2023`.
+3. `TopCount(HDV.Members,3,Tours 2022 2023)` xếp trên cùng con số tổng đó.
+4. Hiểu “trong cả hai năm” là **cộng số tour hai năm**, không buộc HDV phải có tour ở từng năm. Nếu giảng viên yêu cầu HDV có tour ở **mỗi** năm, thêm `FILTER` kiểm từng năm > 0 trước khi xếp.
 
 ```mdx
 WITH MEMBER [Measures].[Tours 2022 2023] AS
@@ -302,6 +330,8 @@ SELECT {[Measures].[Tours 2022 2023]} ON COLUMNS,
                 [Measures].[Tours 2022 2023]) ON ROWS
 FROM [Travel];
 ```
+
+**Tính tay trên mẫu câu 4:** A dẫn T1,T3,T5,T6 → **4 tour**; B dẫn T2,T4,T8 → **3**; C dẫn T7,T9 → **2**. T1 có hai khách nhưng vẫn là một tour của A. Kết quả top ba: A, B, C theo thứ tự 4, 3, 2.
 
 ### 5.4. Câu 4: dữ liệu mẫu và kết quả của **cả năm** truy vấn
 
@@ -326,18 +356,18 @@ Mỗi dòng sau là **một khách tham gia một tour** trong `FactDuLich`. `T1
 
 **Kết quả câu 2A — số tour theo loại hình:**
 
-- Văn hóa: **3**; Sinh thái: **3**.
-- Nghỉ dưỡng: **1**; Thể thao: **1**; Khám phá: **1**.
+- Văn hóa: T1,T3,T4 → **3**; Sinh thái: T2,T5,T6 → **3**.
+- Nghỉ dưỡng: T7 → **1**; Thể thao: T8 → **1**; Khám phá: T9 → **1**.
 - Tổng 3 + 3 + 1 + 1 + 1 = **9 tour khác nhau**.
 
 **Kết quả câu 2B — Top 2 điểm đến:**
 
-- D1 có **4 tour**, D2 có **3 tour**, D3 có 2. Kết quả: **D1 và D2**.
+- D1 có T1,T3,T4,T8 → **4 tour**; D2 có T2,T5,T6 → **3 tour**; D3 có T7,T9 → 2. Kết quả: **D1 và D2**.
 
 **Kết quả câu 2C — drill năm xuống quý:**
 
-- 2022: **2 tour** → Q1: 1, Q3: 1.
-- 2023: **7 tour** → Q1: 3, Q2: 2, Q3: 1, Q4: 1.
+- 2022: T1,T2 → **2 tour**; Q1 có T1 = 1, Q3 có T2 = 1.
+- 2023: T3–T9 → **7 tour**; Q1 T3,T4,T5 = 3; Q2 T6,T7 = 2; Q3 T8 = 1; Q4 T9 = 1.
 
 **Kết quả câu 3a — Top 2 loại hình theo từng quý 2023:**
 
@@ -384,8 +414,8 @@ Các mục 6.1–6.5 là lời giải luyện thi. Ảnh cô sửa giúp đối 
 | Bảng | Khóa và dữ liệu cần giữ | Vai trò |
 |---|---|---|
 | `Fact_Ban` | Khóa đến bốn Dim; giữ `SOHD`, `SOLUONG`, `DONGIA`, `TIENKHUYENMAI`, `TIENTHANHTOAN` | Mỗi dòng là một dòng bán sách. |
-| `Dim_KhachHang` | `MaKH`, tên, thành phố, địa chỉ, số điện thoại, email | Phân tích theo thành phố → khách hàng. |
-| `Dim_Sach` | `MaSach`, tên sách, tác giả, nhà xuất bản | Phân tích theo sách, tác giả, NXB. |
+| `Dim_KhachHang` | `MaKH`, tên, thành phố, địa chỉ, số điện thoại, email | Phân tích theo Thành phố → Khách hàng. |
+| `Dim_Sach` | `MaSach`, tên sách, tác giả, nhà xuất bản | Phân tích theo Tác giả → Sách và theo nhà xuất bản. |
 | `Dim_KhuyenMai` | `MaKM`, tên, phần trăm, loại khuyến mãi | Phân tích theo chương trình. |
 | `Dim_Ngay` | khóa ngày, ngày, tháng, quý, năm | Hierarchy `Năm → Quý → Tháng → Ngày`; mã tháng nên chứa cả năm, ví dụ `2025-12`. |
 
@@ -404,17 +434,34 @@ Trong ảnh cô có ba độ đo `SUM`; ba độ đo đầu đáp ứng yêu c�
 
 **Đề bài:** Tạo ba MDX khác câu 3a/3b; có hàm top/lọc và một drill-down hoặc roll-up ghi rõ yếu tố.
 
-**Bài làm:** A theo sách, B theo nhà xuất bản, C theo thời gian.
+**Bài làm:** A theo mẫu `Generate`/top sách **trong từng tác giả** thấy trên bảng cô; B đi sâu theo thời gian bằng `DrillDownLevel`; C là câu top nhà xuất bản **tự chọn để hoàn tất đủ ba MDX**, vì phần chữ của câu thứ ba trong ảnh không đọc đủ rõ. Tên các chiều là tên giả định tự đặt; không xem ba câu dưới là bản chép nguyên văn đáp án cô.
 
-**A — số sách và doanh số theo tên sách.**
+**A — với mỗi tác giả, lấy tối đa 3 sách có số lượng bán lớn nhất.** Trước tiên tạo hierarchy `[Book].[Author Title]` có cấp `Author → Title` trong câu 1. `Generate` đi qua từng tác giả; với mỗi tác giả, `CurrentMember.Children` lấy các sách của riêng người ấy; `TopCount` xếp sách theo `Books Sold`. Đây là cách viết cùng **ý tưởng** với mẫu cô sửa, không chép nguyên tên metadata không đọc rõ trong ảnh.
 
 ```mdx
-SELECT {[Measures].[Books Sold], [Measures].[Sales]} ON COLUMNS,
-       NON EMPTY [Book].[Title].[Title].Members ON ROWS
+SELECT {[Measures].[Books Sold]} ON COLUMNS,
+       NON EMPTY Generate(
+         [Book].[Author Title].[Author].Members,
+         TopCount(
+           [Book].[Author Title].CurrentMember.Children,
+           3,
+           [Measures].[Books Sold]
+         )
+       ) ON ROWS
 FROM [Book Sales];
 ```
 
-**B — nhà xuất bản có doanh số cao nhất, dùng `TopCount`.**
+**Vì sao không dùng `TopCount` một lần trên mọi sách?** Cách đó lấy ba sách toàn cửa hàng, không đảm bảo tác giả nào cũng có kết quả. Nếu một tác giả chỉ có một hoặc hai sách trong dữ liệu mẫu, kết quả của tác giả ấy chỉ có bấy nhiêu dòng, không tự tạo sách còn thiếu.
+
+**B — drill-down Năm 2025 → Tháng, yếu tố thời gian.** Hierarchy ví dụ có cấp Năm → Tháng; nếu tạo đủ Năm → Quý → Tháng, `DrillDownLevel` từ Năm chỉ xuống **Quý**, muốn thấy Tháng cần drill thêm một cấp.
+
+```mdx
+SELECT {[Measures].[Sales]} ON COLUMNS,
+       DrillDownLevel({[Date].[Year Month].[Year].&[2025]}) ON ROWS
+FROM [Book Sales];
+```
+
+**C — nhà xuất bản có doanh số cao nhất, dùng `TopCount`.** Đây là **câu tự chọn của lời giải**, không khẳng định trùng câu 3 trên bảng cô.
 
 ```mdx
 SELECT {[Measures].[Sales]} ON COLUMNS,
@@ -423,15 +470,7 @@ SELECT {[Measures].[Sales]} ON COLUMNS,
 FROM [Book Sales];
 ```
 
-**C — drill-down Năm 2025 → Tháng, yếu tố thời gian.** Hierarchy ví dụ có cấp Năm → Tháng; nếu tạo đủ Năm → Quý → Tháng, `DrillDownLevel` từ Năm chỉ xuống **Quý**, muốn thấy Tháng cần drill thêm một cấp.
-
-```mdx
-SELECT {[Measures].[Sales]} ON COLUMNS,
-       DrillDownLevel({[Date].[Year Month].[Year].&[2025]}) ON ROWS
-FROM [Book Sales];
-```
-
-Ba truy vấn này không lặp lại câu 3a (top khách theo thành phố) hoặc 3b (top khuyến mãi tháng 12). Khi viết trên giấy, ghi rõ hierarchy dùng trong C là `Year Month: Year → Month`; đây là một hierarchy hợp lệ bên cạnh `Calendar: Year → Quarter → Month → Day`.
+Ba truy vấn này không lặp lại câu 3a (top khách theo thành phố) hoặc 3b (top khuyến mãi tháng 12). Khi viết trên giấy, ghi rõ hierarchy dùng trong B là `Year Month: Year → Month`; đây là một hierarchy hợp lệ bên cạnh `Calendar: Year → Quarter → Month → Day`.
 
 ### 6.3. Câu 3a (1 điểm): top 3 khách nhiều hóa đơn nhất **theo từng thành phố**
 
@@ -439,7 +478,10 @@ Ba truy vấn này không lặp lại câu 3a (top khách theo thành phố) ho�
 
 **Bài làm và cách nghĩ:**
 
-Tạo hierarchy `[Customer].[City Customer]` với hai cấp `City → Customer`. `Generate` lần lượt xét từng thành phố; `.CurrentMember.Children` lấy khách của chính thành phố đó; `TopCount(...,3,Invoice Count)` xếp khách trong thành phố. Khóa khách phải duy nhất dù hai người trùng tên.
+1. **Đọc chữ “theo từng thành phố”:** kết quả phải có top riêng cho TP.HCM, Hà Nội, …; top ba toàn bộ kho là sai phạm vi.
+2. **Tạo đường phân cấp:** `[Customer].[City Customer]` có hai cấp `City → Customer`; mỗi khách thuộc đúng một thành phố trong bài mẫu. Khóa khách phải duy nhất dù hai người trùng tên.
+3. **Chọn con số để xếp:** `Invoice Count = DISTINCTCOUNT(SOHD)`, vì H1 có thể chứa hai dòng sách nhưng chỉ là một lần mua.
+4. **Dịch sang MDX:** `Generate` lần lượt xét từng City; `CurrentMember.Children` lấy khách của City hiện tại; `TopCount(...,3,Invoice Count)` chọn tối đa ba khách trong **chính** tập đó.
 
 ```mdx
 SELECT {[Measures].[Invoice Count]} ON COLUMNS,
@@ -451,6 +493,8 @@ SELECT {[Measures].[Invoice Count]} ON COLUMNS,
 FROM [Book Sales];
 ```
 
+**Tính tay trên mẫu câu 4:** TP.HCM có K1 = `H1,H2,H3` → **3 hóa đơn**, K2 = `H4,H5` → 2, K3 = `H6,H7` → 2, K7 = `H16` → 1. Vì vậy top ba là K1, K2, K3. Hà Nội: K4 = `H8,H9,H10` → 3; K6 = `H13,H14,H15` → 3; K5 = `H11,H12` → 2. Nếu hòa hạng, thứ tự hai người cùng số hóa đơn tùy khóa/sort; ghi rõ điều này khi trình bày.
+
 **Không** dùng một `TopCount(Customer.Members,3,...)` cho toàn kho: cách đó chỉ cho top 3 chung và có thể bỏ hết khách của một thành phố. Nếu Cube có City và Customer là hai hierarchy riêng, phải viết tập và điều kiện quan hệ phù hợp với metadata thực tế; câu trên dựa vào hierarchy City → Customer đã định nghĩa ở câu 1.
 
 ### 6.4. Câu 3b (1 điểm): tháng 12/2025, top 2 khuyến mãi doanh số cao nhất **và có hơn 5 hóa đơn**
@@ -459,7 +503,10 @@ FROM [Book Sales];
 
 **Bài làm và cách nghĩ:**
 
-Lọc `Invoice Count > 5` **trong tháng 12/2025**, sau đó mới xếp theo `Sales` **cùng tháng**. Month key `2025-12` là ví dụ thiết kế để tránh gộp tháng 12 của nhiều năm.
+1. **Chốt lát thời gian:** chỉ lấy tháng 12/2025, không gộp mọi tháng 12. Month key `2025-12` là ví dụ thiết kế.
+2. **Chọn điều kiện đủ tư cách:** `Invoice Count > 5` nghĩa là **từ 6 hóa đơn khác nhau trở lên**. Tính điều kiện ngay trong lát tháng 12/2025.
+3. **Xếp hạng:** sau khi lọc, dùng `TopCount(...,2,Sales)` với doanh số **cùng tháng**. Nếu xếp trước rồi lọc, có thể bỏ sót ứng viên hợp lệ.
+4. **Hiển thị để tự kiểm:** đưa cả `Sales` và `Invoice Count` lên cột; nhìn kết quả phải thấy cả doanh số lẫn số hóa đơn của hai chương trình.
 
 ```mdx
 SELECT {[Measures].[Sales], [Measures].[Invoice Count]} ON COLUMNS,
@@ -475,7 +522,9 @@ FROM [Book Sales]
 WHERE ([Date].[Year Month].[Month].&[2025-12]);
 ```
 
-`> 5` nghĩa là **ít nhất 6**, không phải `>= 5`. Đặt điều kiện `Invoice Count` sau `TopCount` có thể chỉ còn ít hơn hai khuyến mãi dù còn ứng viên hợp lệ khác; vì vậy phải `Filter` trước. Measure `Invoice Count` phải đếm **SOHD duy nhất**.
+**Tính tay trên mẫu câu 4:** KM1 có H1–H6 = **6 hóa đơn** và `100+100+4×200+200 = 1.200`; KM2 có H7–H12 = **6 hóa đơn**, `6×150 = 900`; KM3 tháng 12 chỉ có H13–H15 = **3 hóa đơn**, doanh số 600. Sau bước lọc còn KM1/KM2, rồi xếp 1.200 > 900. H16 thuộc tháng 11 nên không được tính vào KM3 tháng 12.
+
+`> 5` nghĩa là **ít nhất 6**, không phải `>= 5`. Measure `Invoice Count` phải đếm **SOHD duy nhất**.
 
 ### 6.5. Câu 4 (2 điểm): dữ liệu mẫu và kết quả của đủ năm truy vấn
 
@@ -483,7 +532,7 @@ WHERE ([Date].[Year Month].[Month].&[2025-12]);
 
 **Bài làm:**
 
-Mẫu dưới là **dữ liệu tự tạo để minh họa**, đơn vị tiền giả định. `S1` thuộc NXB `P1`, `S2` thuộc NXB `P2`. Khách `K1,K2,K3,K7` ở TP.HCM; `K4,K5,K6` ở Hà Nội. Mỗi dòng bán 1 cuốn, `TIENKHUYENMAI=0`, `DONGIA=TIENTHANHTOAN`; H1 có **hai dòng sách nhưng một hóa đơn**. Ngày `2025-12-02` ở các hàng gộp nghĩa là từng hóa đơn trong hàng đều bán ngày đó.
+Mẫu dưới là **dữ liệu tự tạo để minh họa**, đơn vị tiền giả định. `S1,S3,S4` cùng tác giả `TG1`, NXB `P1`; `S2` thuộc `TG2`, NXB `P2`. Như vậy có đủ **ba sách của TG1** để thấy thật sự thứ tự top 3 theo tác giả. Khách `K1,K2,K3,K7` ở TP.HCM; `K4,K5,K6` ở Hà Nội. Mỗi dòng bán 1 cuốn, `TIENKHUYENMAI=0`, `DONGIA=TIENTHANHTOAN`; H1 có **hai dòng sách nhưng một hóa đơn**. Ngày `2025-12-02` ở các hàng gộp nghĩa là từng hóa đơn trong hàng đều bán ngày đó.
 
 | Hóa đơn | Khách | Khuyến mãi | Ngày | Sách/dòng | Thành tiền |
 |---|---|---|---|---|---:|
@@ -491,29 +540,29 @@ Mẫu dưới là **dữ liệu tự tạo để minh họa**, đơn vị tiền
 | H1 | K1 | KM1 | 2025-12-01 | S2 | 100 |
 | H2, H3 | K1 | KM1 | 2025-12-02 | S1, mỗi HĐ 1 dòng | 200 mỗi HĐ |
 | H4, H5 | K2 | KM1 | 2025-12-02 | S1, mỗi HĐ 1 dòng | 200 mỗi HĐ |
-| H6 | K3 | KM1 | 2025-12-02 | S1 | 200 |
+| H6 | K3 | KM1 | 2025-12-02 | S4 | 200 |
 | H7 | K3 | KM2 | 2025-12-02 | S2 | 150 |
 | H8, H9, H10 | K4 | KM2 | 2025-12-02 | S2, mỗi HĐ 1 dòng | 150 mỗi HĐ |
 | H11, H12 | K5 | KM2 | 2025-12-02 | S2, mỗi HĐ 1 dòng | 150 mỗi HĐ |
-| H13, H14, H15 | K6 | KM3 | 2025-12-02 | S1, mỗi HĐ 1 dòng | 200 mỗi HĐ |
+| H13, H14, H15 | K6 | KM3 | 2025-12-02 | S3, mỗi HĐ 1 dòng | 200 mỗi HĐ |
 | H16 | K7 | KM3 | 2025-11-30 | S2 | 50 |
 
 Mỗi mã hóa đơn được ngăn bằng dấu phẩy trong bảng là **những hóa đơn riêng**. Kết quả tính tay:
 
-**Kết quả câu 2A — theo tên sách:**
+**Kết quả câu 2A — top sách theo từng tác giả:**
 
-- S1: **9 cuốn, doanh số 1.700**.
-- S2: **8 cuốn, doanh số 1.050**.
-- Kiểm tổng: 17 cuốn, doanh số 2.750.
+- TG1: **S1 = 5 cuốn** (H1,H2,H3,H4,H5), **S3 = 3** (H13–H15), **S4 = 1** (H6). Vậy top 3 của TG1 theo thứ tự là S1, S3, S4.
+- TG2: **S2 = 8 cuốn** (H1,H7–H12,H16). Tác giả này chỉ có một sách trong mẫu nên kết quả của TG2 chỉ có một dòng.
+- Kiểm từ Fact: 5 + 3 + 1 + 8 = **17 cuốn**. Đây là **top trong từng tác giả**; nếu xếp toàn cửa hàng một lần, S2=8 sẽ đứng đầu chung và không trả đủ ba sách của TG1.
 
-**Kết quả câu 2B — Top 1 nhà xuất bản:**
-
-- P1: **1.700**, P2: 1.050. Vì vậy Top 1 là **P1**.
-
-**Kết quả câu 2C — drill năm xuống tháng:**
+**Kết quả câu 2B — drill năm xuống tháng:**
 
 - Năm 2025: **2.750** → tháng 11: **50**, tháng 12: **2.700**.
 - Kiểm tổng: 50 + 2.700 = 2.750.
+
+**Kết quả câu 2C — Top 1 nhà xuất bản:**
+
+- P1: S1 `100+4×200 = 900`, S3 `3×200 = 600`, S4 `200` → **1.700**. P2 (S2): 1.050. Vì vậy Top 1 là **P1**.
 
 **Kết quả câu 3a — Top 3 khách theo từng thành phố:**
 

@@ -41,7 +41,7 @@
   pre { overflow-x: auto; padding: 12px; background: #f0f4f7; border-radius: 8px; }
   .path { display: flex; flex-wrap: wrap; gap: 5px 16px; margin: 18px 0; padding: 12px 0; border-top: 1px solid #d4e0e8; border-bottom: 1px solid #d4e0e8; }
   .path a { border: 0; padding: 2px 0; color: #075b99; text-decoration: underline; background: transparent; }
-  .path a[aria-current="step"] { color: #172b40; font-weight: 700; text-decoration: none; }
+  header nav a[aria-current="page"] { border-color: #3278a5; font-weight: 700; }
   .lesson { border: 0; }
   .lesson h3 { margin-top: 0; }
   .lesson h4 { margin-bottom: .2em; }
@@ -50,27 +50,23 @@
   .check { padding: 12px; border-left: 4px solid #25835e; background: #edf8f2; }
   .result { font-weight: 700; color: #0b704a; }
   .compact li { margin: 5px 0; }
-  .part-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; border-top: 1px solid #d4e0e8; }
-  .part-controls button { min-width: 115px; }
-  #study-progress { font-weight: 700; }
-  @media (max-width: 650px) { .arrow { display: none; } body { padding: 16px; } .part-controls { flex-wrap: wrap; } table { font-size: .9em; } }
+  @media (max-width: 650px) { .arrow { display: none; } body { padding: 16px; } table { font-size: .9em; } }
 </style>
 </head>
 <body>
 <header>
   <h1>Ôn thi cuối kỳ và báo cáo đồ án IS217</h1>
-  <p class="muted">Chọn một lộ trình rồi học từng phần. Mỗi bài đi theo <strong>hiểu ý → ví dụ → tự trả lời → kiểm đáp án</strong>. Trang dùng được khi không có mạng.</p>
+  <p class="muted">Chọn Ôn thi hoặc Hiểu đồ án, rồi đọc từ trên xuống. Mục lục giúp nhảy thẳng đến chương cần xem. Trang dùng được khi không có mạng.</p>
   <nav aria-label="Hai mục ôn tập">
     <a href="#thi">1. Ôn thi cuối kỳ</a><a href="#bao-cao">2. Hiểu toàn bộ đồ án và báo cáo</a>
   </nav>
-  <p><strong>Cách dùng:</strong> Nếu báo cáo trước, chọn mục 2. Nếu thi trước, chọn mục 1. Dùng mục lục hoặc nút Trước/Tiếp để chuyển bài.</p>
-  <p id="study-progress" aria-live="polite"></p>
+  <p><strong>Cách dùng:</strong> Nếu báo cáo trước, chọn mục 2. Nếu thi trước, chọn mục 1. Mỗi mục là một trang đọc liên tục; bài tập và đáp án chỉ mở khi bạn cần.</p>
 </header>
 
 <div id="thi" class="mode exam">
 <h2>Mục 1 — Ôn thi cuối kỳ theo format đề</h2>
-<p>Đây là lộ trình ôn bài thi viết theo thang <strong>10 điểm</strong>. Đi theo các bài 1.1–1.8, làm trên giấy trước khi mở gợi ý. Số liệu Startup Survival ở mục 2 không dùng cho ba đề bất động sản, du lịch và bán sách. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#3-khuôn-làm-bài-thi-90-phút">Tài liệu lời giải và ba đề PDF</a>.</p>
-<nav class="path" aria-label="Các bài ôn thi"><a href="#format">1.1 Thang điểm</a><a href="#kien-thuc-thi">1.2 Cách làm</a><a href="#de-bds">1.3 BĐS</a><a href="#de-tour">1.4 Du lịch</a><a href="#de-sach">1.5 Bán sách</a><a href="#luyen-de">1.6 Tự luyện</a><a href="#trac-nghiem-thi">1.7 Trắc nghiệm</a><a href="#thi-thu">1.8 Thi thử</a></nav>
+<p>Đây là lộ trình ôn bài thi viết theo thang <strong>10 điểm</strong>. Đọc liên tục hoặc nhảy tới một đề, tự làm trước khi xem bài giải. Số liệu Startup Survival ở mục 2 không dùng cho ba đề bất động sản, du lịch và bán sách. <a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#3-khuôn-làm-bài-thi-90-phút">Đề đầy đủ, lời giải từng bước và ba PDF gốc</a>. Ảnh cô sửa bị lóa ở vài dòng; tài liệu phân biệt phần đọc chắc với phương án tự giải.</p>
+<nav class="path" aria-label="Mục lục ôn thi"><a href="#format">Format và cách làm</a><a href="#de-bds">Đề BĐS</a><a href="#de-tour">Đề du lịch</a><a href="#de-sach">Đề bán sách</a><a href="#luyen-de">Luyện tập và thi thử</a></nav>
 
 <section id="format" class="lesson examlesson">
   <h3>1.1. Đề hỏi gì và chấm ở đâu?</h3>
@@ -179,7 +175,7 @@ FROM [Travel];</code></pre><p><code>Generate</code duyệt 4 quý. Trong mỗi q
   <h4>Đáp án theo từng câu</h4>
   <p><span class="label">Đọc đề</span> Thiết kế kho 3 điểm; ba MDX tự chọn 3; hai MDX bắt buộc 2; dữ liệu mẫu và 5 kết quả 2. Câu 3a hỏi <strong>top 3 khách có nhiều số hóa đơn nhất theo từng thành phố</strong>. Câu 3b hỏi <strong>tháng 12/2025, top 2 khuyến mãi có doanh số cao nhất và hơn 5 hóa đơn</strong>.</p>
   <p><span class="label">Thiết kế</span> Một dòng Fact = một dòng sách bán trong hóa đơn <code>BAN</code>. Fact nối bốn Dim: Khách hàng (Thành phố → Khách), Sách, Khuyến mãi, Ngày (Năm → Quý → Tháng → Ngày). Theo ảnh bảng, ba measure tổng: <code>SUM(TIENTHANHTOAN)</code>, <code>SUM(SOLUONG)</code>, <code>SUM(TIENKHUYENMAI)</code>. Thêm <code>DISTINCTCOUNT(SOHD)</code> vì một hóa đơn có thể nhiều dòng sách.</p>
-  <p><span class="label">Năm MDX</span> Ba câu tự chọn: doanh số và số sách theo tên sách; top nhà xuất bản theo doanh số; drill năm 2025 xuống tháng. Hai câu bắt buộc: <code>Generate(City.Members, TopCount(khách của City hiện tại,3,Invoice Count))</code>; và <code>TopCount(Filter(khuyến mãi, Invoice Count tháng 12 &gt; 5),2,Sales tháng 12)</code>. Lọc trước, xếp hạng sau.</p>
+  <p><span class="label">Năm MDX</span> Ba câu tự chọn: <strong>với mỗi tác giả, top 3 sách theo số cuốn bán</strong> bằng <code>Generate</code>/<code>TopCount</code>; drill năm 2025 xuống tháng bằng <code>DrillDownLevel</code>; top nhà xuất bản theo doanh số là câu bổ sung vì ảnh không đọc rõ câu thứ ba. Hai câu bắt buộc: top 3 khách <em>từng thành phố</em> và top 2 khuyến mãi tháng 12 có <em>hơn 5 hóa đơn</em>. Lọc trước, xếp hạng sau.</p>
   <p class="check"><strong>Dữ liệu mẫu trong Docs:</strong> 17 dòng bán nhưng chỉ 16 hóa đơn. Tháng 12 có 15 hóa đơn, doanh số 2.700; tháng 11 có 1 hóa đơn, 50. KM1 có 6 hóa đơn/1.200, KM2 có 6/900 nên đạt top 2; KM3 tháng 12 chỉ 3 hóa đơn/600 nên bị loại. TP.HCM top khách: K1 3, K2 2, K3 2.</p>
   <details><summary>Tự kiểm: nếu dùng COUNT(SOHD) cho KM1, vì sao sai?</summary><p>Hóa đơn H1 bán hai sách nên có hai dòng Fact. <code>COUNT(SOHD)</code> cho KM1 là 7 dòng, nhưng <code>DISTINCTCOUNT(SOHD)</code> là 6 hóa đơn. Đề hỏi số hóa đơn.</p></details>
   <p><a href="ON_TAP_THI_CUOI_KY_VA_BAO_CAO.md#6-đề-hk1-20252026-bán-sách--đối-chiếu-bài-cô-sửa-và-lời-giải-luyện-thi">Xem 5 MDX, dữ liệu mẫu và đối chiếu ảnh cô sửa</a></p>
@@ -231,8 +227,8 @@ FROM [Travel];</code></pre><p><code>Generate</code duyệt 4 quý. Trong mỗi q
 
 <div id="bao-cao" class="mode defense">
 <h2>Mục 2 — Hiểu toàn bộ đồ án Startup Survival</h2>
-<p>Đi theo luồng dữ liệu thật của nhóm. Mỗi bài có cùng khuôn: <strong>ý nghĩa → phần nhóm đã làm → câu hỏi tự kiểm</strong>. Nếu bắt đầu từ số 0, đọc <a href="ON_TAP_BAO_VE_DO_AN.md#16-từ-điển-thuật-ngữ-bằng-lời-thường">từ điển thuật ngữ dễ hiểu</a> và <a href="ON_TAP_BAO_VE_DO_AN.md#17-đi-theo-một-startup-từ-csv-đến-kết-luận">ví dụ đi xuyên suốt đồ án</a> trước. Sau khi học xong, luyện nói 2 phút và trả lời vấn đáp ở cuối. <a href="ON_TAP_BAO_VE_DO_AN.md">Tài liệu bảo vệ đầy đủ, gồm 15 MDX và 24 bài luyện</a>.</p>
-<nav class="path" aria-label="Các bài học đồ án"><a href="#ban-do">2.1 Bài toán</a><a href="#du-lieu">2.2 Dữ liệu</a><a href="#kho">2.3 Kho</a><a href="#etl">2.4 SSIS</a><a href="#cube">2.5 SSAS</a><a href="#mdx">2.6 MDX</a><a href="#bao-bieu">2.7 Báo biểu</a><a href="#mining">2.8 Khai phá</a><a href="#bao-ve">2.9 Báo cáo</a></nav>
+<p>Đọc từ tổng quan đến chi tiết theo luồng dữ liệu thật của nhóm: <strong>bài toán → nguồn → kho → SSIS → SSAS/MDX → báo biểu → khai phá → tập trình bày</strong>. Nếu bắt đầu từ số 0, đọc <a href="ON_TAP_BAO_VE_DO_AN.md#16-từ-điển-thuật-ngữ-bằng-lời-thường">từ điển thuật ngữ</a> và <a href="ON_TAP_BAO_VE_DO_AN.md#17-đi-theo-một-startup-từ-csv-đến-kết-luận">ví dụ đi xuyên suốt đồ án</a>. <a href="ON_TAP_BAO_VE_DO_AN.md">Tài liệu bảo vệ chi tiết</a> có 15 MDX, 24 bài luyện và câu hỏi phản biện.</p>
+<nav class="path" aria-label="Mục lục đồ án"><a href="#ban-do">Bài toán và dữ liệu</a><a href="#kho">Kho và SSIS</a><a href="#cube">SSAS và MDX</a><a href="#bao-bieu">Báo biểu và khai phá</a><a href="#bao-ve">Tập báo cáo</a></nav>
 
 <section id="ban-do" class="lesson">
   <h3>2.1. Bài toán và bản đồ toàn đồ án</h3>
@@ -413,11 +409,6 @@ FROM [Startup Cube]</code></pre>
 
 </div>
 
-<nav class="part-controls" aria-label="Chuyển bài học">
-  <button id="previous-part" type="button">← Bài trước</button>
-  <button id="next-part" type="button">Bài tiếp →</button>
-</nav>
-
 <script>
 const cards = [
   ['Grain là gì?', 'Ý nghĩa chính xác của một dòng Fact. Trong đồ án: một dòng Fact_Startup = một startup.'],
@@ -505,37 +496,19 @@ byId('next-question').addEventListener('click', () => {
 });
 showCard();
 showQuestion();
-const groups = [...document.querySelectorAll('.mode')].map(mode => ({
-  mode,
-  parts: [...mode.querySelectorAll(':scope > section')]
-}));
-let activeGroup, activeIndex;
-function showPart() {
+function showMode() {
   const requested = document.getElementById(location.hash.slice(1));
-  activeGroup = groups.find(group => group.mode === requested || group.parts.includes(requested)) || groups[1];
-  activeIndex = activeGroup.parts.indexOf(requested);
-  if (activeIndex < 0) activeIndex = 0;
-  groups.forEach(group => {
-    group.mode.hidden = group !== activeGroup;
-    group.parts.forEach((part, index) => { part.hidden = group !== activeGroup || index !== activeIndex; });
-    group.mode.querySelectorAll('.path a').forEach(link => {
-      if (link.hash === '#' + activeGroup.parts[activeIndex].id && group === activeGroup) {
-        link.setAttribute('aria-current', 'step');
-      } else {
-        link.removeAttribute('aria-current');
-      }
-    });
+  const activeMode = requested?.closest('.mode') || byId('bao-cao');
+  document.querySelectorAll('.mode').forEach(mode => { mode.hidden = mode !== activeMode; });
+  document.querySelectorAll('header nav a').forEach(link => {
+    if (link.hash === '#' + activeMode.id) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   });
-  const part = activeGroup.parts[activeIndex];
-  byId('study-progress').textContent = `${activeGroup.mode.id === 'thi' ? 'Ôn thi cuối kỳ' : 'Hiểu đồ án'} · Phần ${activeIndex + 1}/${activeGroup.parts.length}: ${part.querySelector('h3').textContent}`;
-  byId('previous-part').disabled = activeIndex === 0;
-  byId('next-part').disabled = activeIndex === activeGroup.parts.length - 1;
-  requestAnimationFrame(() => window.scrollTo(0, 0));
+  if (requested && requested !== activeMode) requestAnimationFrame(() => requested.scrollIntoView());
+  else requestAnimationFrame(() => window.scrollTo(0, 0));
 }
-byId('previous-part').addEventListener('click', () => { location.hash = activeGroup.parts[activeIndex - 1].id; });
-byId('next-part').addEventListener('click', () => { location.hash = activeGroup.parts[activeIndex + 1].id; });
-window.addEventListener('hashchange', showPart);
-showPart();
+window.addEventListener('hashchange', showMode);
+showMode();
 </script>
 </body>
 </html>
